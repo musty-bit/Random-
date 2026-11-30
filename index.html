@@ -218,6 +218,11 @@ nav .shootbtn i::after{content:"";width:26px;height:26px;border-radius:50%;borde
 .jtag.ai{color:#111;background:var(--lime)}
 .toast{position:fixed;left:50%;bottom:calc(96px + var(--safeB));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#111;font-weight:800;padding:12px 18px;border-radius:14px;z-index:30;transition:.25s;max-width:min(440px,calc(100% - 32px));text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.more{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--mute);font-size:20px;font-weight:800;margin-right:-6px}
+.more:hover{background:var(--card2)}
+.rep{margin:0 14px 12px;padding:12px;border-radius:16px;background:var(--card2);display:grid;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.link{color:var(--lime);font-weight:800;font-size:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -236,8 +241,12 @@ nav .shootbtn i::after{content:"";width:26px;height:26px;border-radius:50%;borde
 
 <script>
 {
+// Filled in by build-public.js for the public site. Empty means demo mode: everything stays on this phone.
+const CFG = {"url":"","key":""};
 const INVITE_URL = "https://musty-bit.github.io/Random-/";
 const INVITE_QR = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 29' shape-rendering='crispEdges'><path fill='#ffffff' d='M0 0h29v29H0z'/><path stroke='#0e0e11' d='M0 0.5h7m1 0h2m2 0h2m1 0h1m3 0h2m1 0h7M0 1.5h1m5 0h1m1 0h1m1 0h1m1 0h2m2 0h3m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h2m4 0h1m2 0h2m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m4 0h1m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m2 0h2m3 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m2 0h1m1 0h3m3 0h1m1 0h1m2 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h1m1 0h1m3 0h2M0 8.5h1m1 0h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h1m1 0h2M0 9.5h2m1 0h2m3 0h1m4 0h2m2 0h4m1 0h3m3 0h1M0 10.5h2m1 0h7m3 0h1m2 0h1m1 0h1m3 0h2m2 0h2M4 11.5h2m1 0h6m6 0h1m1 0h3m4 0h1M0 12.5h2m1 0h5m3 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2M1 13.5h4m2 0h2m1 0h1m3 0h3m2 0h1m2 0h1m3 0h3M1 14.5h2m1 0h3m4 0h3m5 0h3m1 0h2m1 0h3M0 15.5h1m3 0h2m2 0h2m1 0h2m1 0h1m1 0h1m2 0h2m3 0h1m2 0h1M1 16.5h2m2 0h2m2 0h1m1 0h1m2 0h2m2 0h1m1 0h2m2 0h2m1 0h1M4 17.5h1m2 0h1m4 0h1m1 0h2m1 0h1m2 0h1m2 0h1m1 0h3M0 18.5h1m4 0h2m1 0h1m4 0h3m1 0h1m3 0h1m1 0h2m1 0h1M2 19.5h2m3 0h4m2 0h2m1 0h4m2 0h1m3 0h1M1 20.5h1m1 0h2m1 0h2m1 0h6m1 0h2m2 0h7M8 21.5h2m6 0h3m1 0h1m3 0h5M0 22.5h7m1 0h1m5 0h1m3 0h3m1 0h1m1 0h2m1 0h1M0 23.5h1m5 0h1m1 0h8m2 0h3m3 0h2m2 0h1M0 24.5h1m1 0h3m1 0h1m3 0h2m8 0h5m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h4m1 0h2m2 0h2m2 0h1M0 26.5h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h1m5 0h1m2 0h1m1 0h1M0 27.5h1m5 0h1m5 0h1m1 0h2m2 0h8m1 0h1M0 28.5h7m1 0h1m1 0h3m1 0h1m3 0h4m2 0h1m2 0h1'/></svg>";
+
+const ONLINE = !!(CFG.url && CFG.key);
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -248,7 +257,7 @@ const LS = {
   del(k) { try { localStorage.removeItem("lagta:" + k); } catch (e) {} }
 };
 
-/* ---------- posts live in IndexedDB on this phone ---------- */
+/* ---------- your own shots live in IndexedDB on this phone (the vault) ---------- */
 const store = (() => {
   const mem = new Map(); let dbp = null;
   const open = () => dbp || (dbp = new Promise((res, rej) => {
@@ -275,8 +284,16 @@ const hash = s => { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length;
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const fmtLeft = ms => { ms = Math.max(0, ms); const h = Math.floor(ms / HOUR), m = Math.floor(ms % HOUR / 60e3), s = Math.floor(ms % 60e3 / 1e3); return h ? `${h}h ${m}m` : `${m}:${String(s).padStart(2, "0")}`; };
 const fmtNum = n => Math.round(n).toLocaleString("en-US");
+const fmtShort = v => v >= 10000 ? Math.round(v / 1000) + "k" : v >= 1000 ? (v / 1000).toFixed(1) + "k" : fmtNum(v);
+function nextStreak(days, today) {
+  const set = new Set(days);
+  if (set.has(today)) { let n = 0, k = today; while (set.has(k)) { n++; k = prevKey(k); } return n; }
+  let n = 1, k = prevKey(today);
+  while (set.has(k)) { n++; k = prevKey(k); }
+  return n;
+}
 
-/* ---------- content ---------- */
+/* ---------- content (the quest lists must match supabase/functions/judge/quests.ts) ---------- */
 const AREAS = ["A'Ali","Adliya","Amwaj","Budaiya","Busaiteen","Diyar","Galali","Hamad Town","Hidd","Isa Town","Janabiya","Juffair","Manama","Muharraq","Riffa","Saar","Sanad","Seef","Sitra","Tubli","Zallaq"];
 const DROPS = [
   "Main character energy: make an ordinary moment look like a movie poster",
@@ -324,6 +341,14 @@ const VERDICTS = {
   aesthetic: ["The lighting is doing everything right here.", "Clean frame, good colour, core memory vibes.", "This could be a poster. Aesthetic locked in."]
 };
 const EMO = ["😂","🔥","🎨","💀"];
+const JUDGE_ERRORS = {
+  already_posted: "You already posted this quest today.",
+  too_many_tries: "You've used your 3 tries on this quest. Try another one.",
+  quest_closed: "This quest isn't open right now. Pick another one.",
+  not_signed_in: "You've been signed out. Reload the app.",
+  no_profile: "Finish setting up your profile first.",
+  bad_image: "That photo didn't upload properly. Try again."
+};
 
 /* ---------- daily drop ---------- */
 function dropFor(k) {
@@ -347,7 +372,7 @@ const dropState = () => {
   return {s: "open", left: dayStart(dayKey()) + DAY - now, d};
 };
 
-/* ---------- sample players and posts (clearly marked) ---------- */
+/* ---------- sample players and posts (demo mode only, clearly marked) ---------- */
 function samplesFor(k) {
   const r = rng(hash("s" + k)), pool = SAMPLE_POOL.map((p, i) => ({...p, i})), hours = [8.2, 11.5, 13.1, 16.4, 19.8, 22.3], out = [];
   for (let n = 0; n < 5; n++) {
@@ -365,19 +390,59 @@ const liveSamples = () => { const now = Date.now(), k = dayKey(), seen = new Set
 const demoAura = (u, scope) => scope === "today" ? (rng(hash(u.handle + dayKey()))() < .2 ? 0 : Math.floor(rng(hash(u.handle + dayKey()))() * 720)) : 1500 + Math.floor(rng(hash(u.handle))() * 11000);
 
 /* ---------- state ---------- */
-let me = LS.get("me", null);
-let done = LS.get("done", {});
-let reacts = LS.get("reacts", {});
-let ledger = LS.get("ledger", []);
+let me = ONLINE ? null : LS.get("me", null);
+let vaultOn = LS.get("vault", me && me.vault === false ? false : true);
+let done = ONLINE ? {} : LS.get("done", {});
+let reacts = ONLINE ? {} : LS.get("reacts", {});
+let ledger = ONLINE ? [] : LS.get("ledger", []);
 let posts = [];
 let tab = "feed", rankScope = "today", rankArea = "bh";
 let shoot = null;
 let sampleApi = null, sampleImages = false;
+let sb = null, uid = null, loadErr = null, goSeq = 0;
+const view = {feed: null, ranks: null, wars: null};
 
-const saveMe = () => LS.set("me", me) || toast("Phone storage is full. Your profile may not be saved.");
-const todayAura = () => ledger.filter(l => l.day === dayKey()).reduce((s, l) => s + l.total, 0);
-const streakNow = () => { if (!me?.streak) return 0; const k = dayKey(); return me.streak.last === k || me.streak.last === prevKey(k) ? me.streak.n : 0; };
-const nextStreak = () => { const k = dayKey(); if (!me.streak) return 1; if (me.streak.last === k) return me.streak.n; if (me.streak.last === prevKey(k)) return me.streak.n + 1; return 1; };
+const saveMe = () => ONLINE || LS.set("me", me) || toast("Phone storage is full. Your profile may not be saved.");
+const todayAura = () => ONLINE ? (me.today || 0) : ledger.filter(l => l.day === dayKey()).reduce((s, l) => s + l.total, 0);
+const postedDays = () => ONLINE ? (me.days || []) : [...new Set(ledger.map(l => l.day))];
+const streakNow = () => { const days = postedDays(), set = new Set(days), k = dayKey(); return set.has(k) ? nextStreak(days, k) : set.has(prevKey(k)) ? nextStreak(days, prevKey(k)) : 0; };
+const pubUrl = (bucket, path) => path ? `${CFG.url}/storage/v1/object/public/${bucket}/${String(path).split("/").map(encodeURIComponent).join("/")}` : "";
+
+/* ---------- backend (Supabase) ---------- */
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function loadMe() {
+  const {data: prof, error} = await sb.from("profiles").select("handle,fareej,pfp_path,hue,created_at").eq("id", uid).maybeSingle();
+  if (error) throw error;
+  if (!prof) { me = null; return; }
+  const [st, mine] = await Promise.all([sb.rpc("my_stats"), sb.from("posts").select("quest_key").eq("user_id", uid).eq("published", true).like("quest_key", dayKey() + ":%")]);
+  if (st.error) throw st.error;
+  me = {handle: prof.handle, fareej: prof.fareej, pfpPath: prof.pfp_path, pfp: pubUrl("pfps", prof.pfp_path), hue: prof.hue, joined: Date.parse(prof.created_at),
+    aura: st.data.aura, today: st.data.today, best: st.data.best, days: st.data.days};
+  done = Object.fromEntries((mine.data || []).map(r => [r.quest_key, true]));
+}
+function mapPost(p) {
+  const mine = new Set(p.mine || []);
+  reacts[p.id] = Object.fromEntries([...mine].map(e => [e, true]));
+  return {id: p.id, own: p.user_id === uid, user: {handle: p.handle, fareej: p.fareej, pfp: pubUrl("pfps", p.pfp_path), hue: p.hue},
+    img: pubUrl("shots", p.image_path), prompt: p.prompt, caption: p.caption, total: p.total, createdAt: Date.parse(p.created_at),
+    result: {funny: p.funny, creative: p.creative, aesthetic: p.aesthetic, comment: p.comment, judge: p.judge},
+    base: Object.fromEntries(EMO.map(e => [e, ((p.reacts || {})[e] || 0) - (mine.has(e) ? 1 : 0)]))};
+}
+async function loadTab(t) {
+  if (t === "feed") { const {data, error} = await sb.rpc("feed"); if (error) throw error; view.feed = data.map(mapPost); }
+  if (t === "ranks") {
+    const [a, b] = await Promise.all([sb.rpc("leaderboard", {p_scope: rankScope, p_area: rankArea === "mine" ? me.fareej : null}), sb.rpc("fareej_wars")]);
+    if (a.error) throw a.error; if (b.error) throw b.error;
+    view.ranks = a.data; view.wars = b.data;
+  }
+}
+async function refresh(t) {
+  const seq = ++goSeq;
+  try { await Promise.all([loadMe(), loadTab(t)]); loadErr = null; } catch (e) { console.error(e); loadErr = e; }
+  if (seq !== goSeq || tab !== t || shoot || $("#onbForm")) return;
+  if (!me && !loadErr) return renderOnboarding(false);
+  const y = window.scrollY; paint(); window.scrollTo(0, y);
+}
 
 /* ---------- small renderers ---------- */
 function av(u, cls = "") {
@@ -388,28 +453,32 @@ function ring(createdAt) {
   const left = createdAt + DAY - Date.now(), f = clamp(left / DAY, 0, 1), C = 2 * Math.PI * 9;
   return `<span class="ring" title="Vanishes in ${fmtLeft(left)}"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="none" stroke="#2c2c36" stroke-width="3"/><circle cx="11" cy="11" r="9" fill="none" stroke="${f < .2 ? "#ff2d4b" : "#c8ff2e"}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}"/></svg>${left > HOUR ? Math.floor(left / HOUR) + "h" : Math.max(1, Math.floor(left / 60e3)) + "m"}</span>`;
 }
-function dropCard(compact) {
+function dropCard() {
   const st = dropState(), q = quests()[0];
   const label = st.s === "soon" ? `Drops in <span data-cd="${st.d.at}">${fmtLeft(st.left)}</span>` : st.s === "live" ? `<span class="state live">LIVE · <span data-cd="${st.d.at + HOUR}">${fmtLeft(st.left)}</span></span>` : "Open till midnight";
   const btn = q.done ? `<button class="btn" disabled>Posted ✓</button>` : st.s === "soon" ? `<button class="btn" data-go="quests">Warm up with a side quest</button>` : `<button class="btn" data-shoot="${esc(q.key)}">Shoot the Drop</button>`;
   const speed = st.s === "live" && st.speed > 0 ? `<small>Speed bonus +50 for <span data-cd="${st.d.at + 600e3}">${fmtLeft(st.speed)}</span> more</small>` : st.s === "live" ? `<small>Speed bonus gone. Still ×2 for nailing the prompt.</small>` : st.s === "open" ? `<small>×2 multiplier for nailing the prompt. No speed bonus now.</small>` : `<small>Nobody knows when it lands. Be ready.</small>`;
   return `<section class="drop"><div class="row"><b>Today's Drop</b>${st.s === "live" ? label : `<span class="state">${label}</span>`}</div>
-    <p class="q ${st.s === "soon" ? "blur" : ""}">${st.s === "soon" ? "Nice try, no peeking at the prompt" : esc(q.prompt)}</p>${compact ? "" : speed}${btn}</section>`;
+    <p class="q ${st.s === "soon" ? "blur" : ""}">${st.s === "soon" ? "Nice try, no peeking at the prompt" : esc(q.prompt)}</p>${speed}${btn}</section>`;
 }
 function postCard(p) {
-  const u = p.sample ? p.user : me, r = p.result, mine = reacts[p.id] || {};
-  const img = p.sample ? art(p.art, p.id) : `<img src="${esc(p.img)}" alt="${esc(p.caption || "Photo")}">`;
-  return `<article class="post"><header>${av(u)}<div class="who"><b>@${esc(u.handle)}</b><small>${esc(u.fareej)} · ${new Date(p.createdAt + BH).toISOString().slice(11, 16)}</small></div>${ring(p.createdAt)}</header>
+  const u = p.user || me, r = p.result, mine = reacts[p.id] || {};
+  const img = p.sample ? art(p.art, p.id) : `<img src="${esc(p.img)}" alt="${esc(p.caption || "Photo")}" loading="lazy">`;
+  const canReport = ONLINE && !p.own && !p.mineLocal;
+  return `<article class="post" data-post="${esc(p.id)}"><header>${av(u)}<div class="who"><b>@${esc(u.handle)}</b><small>${esc(u.fareej)} · ${new Date(p.createdAt + BH).toISOString().slice(11, 16)}</small></div>${ring(p.createdAt)}${canReport ? `<button class="more" data-report="${esc(p.id)}" aria-label="Report this post">⋯</button>` : ""}</header>
+  ${canReport ? `<div class="rep" hidden><b>Report this post?</b><small class="mute">Moderators will review it. Three reports hide it straight away.</small><div class="two"><button class="btn ghost sm" data-rep-no>Cancel</button><button class="btn sm" data-rep-yes="${esc(p.id)}">Report</button></div></div>` : ""}
   <div class="shot">${img}<span class="score">+${fmtNum(p.total)}<small>AURA</small></span>${p.sample ? `<span class="tag">Sample post</span>` : ""}</div>
   <div class="body"><span class="prompt">${esc(p.prompt)}</span>${p.caption ? `<p class="cap">${esc(p.caption)}</p>` : ""}
-  <div class="chips"><span class="chip">😂 Funny ${r.funny}</span><span class="chip">🎨 Creative ${r.creative}</span><span class="chip">✨ Aesthetic ${r.aesthetic}</span></div>
+  <div class="chips"><span class="chip">😂 Funny ${Number(r.funny)}</span><span class="chip">🎨 Creative ${Number(r.creative)}</span><span class="chip">✨ Aesthetic ${Number(r.aesthetic)}</span></div>
   <p class="verdict"><b>Judge:</b> ${esc(r.comment)}</p>
-  <div class="reacts">${EMO.map(e => `<button class="react ${mine[e] ? "on" : ""}" data-react="${esc(p.id)}" data-e="${e}">${e} ${(p.base?.[e] || 0) + (mine[e] ? 1 : 0)}</button>`).join("")}</div></div></article>`;
+  <div class="reacts">${EMO.map(e => `<button class="react ${mine[e] ? "on" : ""}" data-react="${esc(p.id)}" data-e="${e}">${e} ${((p.base && p.base[e]) || 0) + (mine[e] ? 1 : 0)}</button>`).join("")}</div></div></article>`;
 }
+const loadingView = () => `<p class="mute" style="padding:40px 0;text-align:center">Loading…</p>`;
+const errorView = () => `<div class="empty" style="margin-top:20px"><b>Couldn't reach Lagta</b><span class="small mute">Check your connection and try again.</span><button class="btn sm" data-go="${esc(tab)}">Try again</button></div>`;
 
 /* ---------- screens ---------- */
-function topBar(title) {
-  return `<div class="top wrap"><span class="logo">${title || "lagta"}<i></i></span><span class="pill">${me ? av(me, "mini") : ""}<b>${fmtNum(me?.aura || 0)}</b> aura</span></div>`;
+function topBar() {
+  return `<div class="top wrap"><span class="logo">lagta<i></i></span><span class="pill">${me ? av(me, "mini") : ""}<b>${fmtNum(me?.aura || 0)}</b> aura</span></div>`;
 }
 function renderOnboarding(edit) {
   const d = edit ? me : {handle: "", pfp: "", fareej: ""};
@@ -421,126 +490,211 @@ function renderOnboarding(edit) {
     <div class="field"><label for="areaIn">Your fareej</label><select class="input" id="areaIn"><option value="">Pick your area</option>${AREAS.map(a => `<option ${a === d.fareej ? "selected" : ""}>${esc(a)}</option>`).join("")}</select><small class="mute">Only your area shows publicly, never your exact location.</small></div>
     ${edit ? "" : `<label class="check"><input type="checkbox" id="okIn"> <span>I'm 16 or older, and I'll keep it fun: no photos of strangers, nothing unsafe, nothing I wouldn't show my family.</span></label>`}
     <p class="err" id="onbErr"></p>
-    <button class="btn lime full" type="submit">${edit ? "Save" : "Let's go"}</button>
-    ${edit ? "" : `<p class="small mute" style="text-align:center">You stay signed in on this phone. No password, no email.</p>`}
+    <button class="btn lime full" type="submit" id="onbGo">${edit ? "Save" : "Let's go"}</button>
+    ${edit ? "" : `<p class="small mute" style="text-align:center">No password, no email. You stay signed in on this phone${ONLINE ? ", so don't clear your browser data or you'll lose your account" : ""}.</p>`}
   </form>`;
-  let pfp = d.pfp;
+  let pfp = d.pfp, pfpBlob = null;
   $("#pfpBtn").onclick = () => $("#pfpIn").click();
   $("#pfpIn").onchange = async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-    try { const c = await toCanvas(f, 320, 1); pfp = c.toDataURL("image/jpeg", .82); $("#pfpBtn").innerHTML = `<img src="${pfp}" alt="">`; } catch (err) { $("#onbErr").textContent = "Couldn't read that photo. Try another one."; }
+    try {
+      const c = await toCanvas(f, 320, 1); pfp = c.toDataURL("image/jpeg", .82);
+      pfpBlob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
+      $("#pfpBtn").innerHTML = `<img src="${pfp}" alt="">`;
+    } catch (err) { $("#onbErr").textContent = "Couldn't read that photo. Try another one."; }
   };
   if (edit) $("#cancelEdit").onclick = () => go("me");
-  $("#onbForm").onsubmit = e => {
+  $("#onbForm").onsubmit = async e => {
     e.preventDefault();
-    const handle = $("#handleIn").value.trim().toLowerCase().replace(/^@/, ""), fareej = $("#areaIn").value, err = $("#onbErr");
+    const handle = $("#handleIn").value.trim().toLowerCase().replace(/^@/, ""), fareej = $("#areaIn").value, err = $("#onbErr"), btn = $("#onbGo");
+    err.textContent = "";
     if (!/^[a-z0-9._]{3,16}$/.test(handle)) return err.textContent = "Username needs 3 to 16 letters, numbers, dots or underscores.";
-    if (DEMO.some(u => u.handle === handle)) return err.textContent = "That username is taken. Try another.";
+    if (!ONLINE && DEMO.some(u => u.handle === handle)) return err.textContent = "That username is taken. Try another.";
     if (!fareej) return err.textContent = "Pick your fareej so you can rep your area.";
     if (!edit && !$("#okIn").checked) return err.textContent = "Tick the box to agree to the rules.";
-    me = edit ? {...me, handle, fareej, pfp} : {handle, fareej, pfp, hue: hash(handle) % 360, aura: 0, best: 0, shots: 0, joined: Date.now(), vault: true, streak: null};
-    if (!saveMe() && pfp) { me.pfp = ""; saveMe(); }
+    if (ONLINE) {
+      btn.disabled = true; btn.textContent = edit ? "Saving…" : "Setting you up…";
+      const msg = await saveProfileOnline(edit, handle, fareej, pfpBlob);
+      if (msg) { err.textContent = msg; btn.disabled = false; btn.textContent = edit ? "Save" : "Let's go"; return; }
+    } else {
+      me = edit ? {...me, handle, fareej, pfp} : {handle, fareej, pfp, hue: hash(handle) % 360, aura: 0, best: 0, shots: 0, joined: Date.now()};
+      if (!saveMe() && pfp) { me.pfp = ""; saveMe(); }
+    }
     toast(edit ? "Profile saved" : `Welcome to Lagta, @${handle}`);
     go(edit ? "me" : "feed");
   };
 }
-function renderFeed() {
-  const now = Date.now();
-  const mine = posts.filter(p => !p.vaulted && now - p.createdAt < DAY);
-  const all = [...mine, ...liveSamples()].sort((a, b) => b.createdAt - a.createdAt);
-  const qs = quests().slice(1);
-  return topBar() + `<div class="wrap">${dropCard(false)}
-    <div class="sec"><div class="sec-h"><h3>Side quests</h3><small class="mute">Open all day</small></div><div class="sides">${qs.map(q => `<button class="side ${q.done ? "done" : ""}" ${q.done ? "disabled" : `data-shoot="${esc(q.key)}"`}><span class="k">${q.done ? "Done ✓" : "×1.5 max"}</span><b>${esc(q.prompt)}</b></button>`).join("")}</div></div>
-    <div class="sec"><div class="sec-h"><h3>Last 24 hours</h3><small class="mute">${all.length} shots live</small></div>
-    <div class="feed">${mine.length ? "" : `<div class="empty"><b>You haven't posted today</b><span class="small mute">Shoot a quest and your photo shows up here for 24 hours.</span></div>`}${all.map(postCard).join("")}</div></div></div>`;
+async function saveProfileOnline(edit, handle, fareej, pfpBlob) {
+  try {
+    if (!uid) {
+      const {data, error} = await sb.auth.signInAnonymously();
+      if (error) return error.status === 429 ? "Too many sign-ups from this network right now. Try again in a few minutes." : "Couldn't sign you up. Check your connection and try again.";
+      uid = data.user.id;
+    }
+    let pfp_path = edit ? me.pfpPath : null;
+    if (pfpBlob) {
+      const path = `${uid}/${Date.now()}.jpg`;
+      const up = await sb.storage.from("pfps").upload(path, pfpBlob, {contentType: "image/jpeg"});
+      if (up.error) return "Couldn't upload your pfp. Try again.";
+      if (edit && me.pfpPath) sb.storage.from("pfps").remove([me.pfpPath]);
+      pfp_path = path;
+    }
+    const row = {handle, fareej, pfp_path};
+    const {error} = edit ? await sb.from("profiles").update(row).eq("id", uid) : await sb.from("profiles").insert({id: uid, hue: hash(handle) % 360, ...row});
+    if (error) return error.code === "23505" ? "That username is taken. Try another." : "Couldn't save your profile. Try again.";
+    await loadMe();
+    return me ? "" : "Couldn't load your profile. Try again.";
+  } catch (e) { console.error(e); return "Couldn't reach Lagta. Check your connection and try again."; }
 }
-function rankRows(scope, area) {
-  const meRow = me && {id: "me", ...me, isMe: true, pts: scope === "today" ? todayAura() : me.aura};
-  let rows = DEMO.map(u => ({...u, pts: demoAura(u, scope)}));
-  if (meRow) rows.push(meRow);
-  if (area !== "bh") rows = rows.filter(r => r.fareej === area);
-  return rows.sort((a, b) => b.pts - a.pts);
+function renderFeed() {
+  const now = Date.now(), qs = quests().slice(1);
+  let list;
+  if (ONLINE) list = view.feed;
+  else list = [...posts.filter(p => !p.vaulted && now - p.createdAt < DAY).map(p => ({...p, mineLocal: true})), ...liveSamples()].sort((a, b) => b.createdAt - a.createdAt);
+  const postedToday = Object.keys(done).some(k => k.startsWith(dayKey()));
+  const feed = list === null ? loadingView() : `${!postedToday ? `<div class="empty"><b>You haven't posted today</b><span class="small mute">Shoot a quest and your photo shows up here for 24 hours.</span></div>` : ""}${list.length ? list.map(postCard).join("") : ONLINE ? `<div class="empty"><b>No shots in the last 24 hours</b><span class="small mute">Be the first in Bahrain today.</span></div>` : ""}`;
+  return topBar() + `<div class="wrap">${dropCard()}
+    <div class="sec"><div class="sec-h"><h3>Side quests</h3><small class="mute">Open all day</small></div><div class="sides">${qs.map(q => `<button class="side ${q.done ? "done" : ""}" ${q.done ? "disabled" : `data-shoot="${esc(q.key)}"`}><span class="k">${q.done ? "Done ✓" : "×1.5 max"}</span><b>${esc(q.prompt)}</b></button>`).join("")}</div></div>
+    <div class="sec"><div class="sec-h"><h3>Last 24 hours</h3>${ONLINE ? `<button class="link" data-go="feed">Refresh</button>` : `<small class="mute">${list.length} shots live</small>`}</div>
+    <div class="feed">${loadErr && list === null ? errorView() : feed}</div></div></div>`;
+}
+function rankData() {
+  if (ONLINE) {
+    if (!view.ranks) return null;
+    const map = x => ({handle: x.handle, fareej: x.fareej, pfp: pubUrl("pfps", x.pfp_path), hue: x.hue, pts: x.pts, rk: x.rk, isMe: x.user_id === uid});
+    return {rows: view.ranks.top.map(map), meRow: view.ranks.me ? map(view.ranks.me) : null,
+      wars: (view.wars || []).map(w => [w.fareej, w.pts])};
+  }
+  const area = rankArea === "mine" ? me.fareej : null;
+  let rows = DEMO.map(u => ({...u, pts: demoAura(u, rankScope)}));
+  rows.push({...me, isMe: true, pts: rankScope === "today" ? todayAura() : me.aura});
+  if (area) rows = rows.filter(r => r.fareej === area);
+  rows.sort((a, b) => b.pts - a.pts).forEach((r, i) => r.rk = i + 1);
+  const areas = {};
+  [...DEMO.map(u => ({...u, pts: demoAura(u, "all")})), {...me, pts: me.aura}].forEach(r => areas[r.fareej] = (areas[r.fareej] || 0) + r.pts);
+  return {rows, meRow: rows.find(r => r.isMe && r.pts > 0) || null, wars: Object.entries(areas).sort((a, b) => b[1] - a[1])};
 }
 function renderRanks() {
-  const area = rankArea === "mine" ? me.fareej : "bh";
-  const rows = rankRows(rankScope, area), top = rows.slice(0, 3), rest = rows.slice(3, 15), myIdx = rows.findIndex(r => r.isMe);
-  const pod = (r, n) => r ? `<div class="pod p${n}">${av(r)}<b>@${esc(r.handle)}</b><span class="num">${fmtNum(r.pts)}</span><div class="blk">${n}</div></div>` : `<div class="pod p${n}"></div>`;
-  const lrow = (r, i) => `<div class="lrow ${r.isMe ? "me" : ""}"><span class="rk">${i + 1}</span>${av(r)}<span class="nm"><b>@${esc(r.handle)}${r.isMe ? " (you)" : ""}</b><small>${esc(r.fareej)}</small></span><span class="pts">${fmtNum(r.pts)}</span></div>`;
-  const areas = {}; rankRows("all", "bh").forEach(r => areas[r.fareej] = (areas[r.fareej] || 0) + r.pts);
-  const wars = Object.entries(areas).sort((a, b) => b[1] - a[1]).slice(0, 8), max = wars[0][1];
-  if (!wars.some(w => w[0] === me.fareej)) wars.push([me.fareej, areas[me.fareej] || 0]);
-  return topBar() + `<div class="wrap" style="display:grid;gap:16px">
-    <h1>Leaderboard</h1>
+  const d = rankData();
+  const head = `<h1>Leaderboard</h1>
     <div class="seg"><button data-scope="today" class="${rankScope === "today" ? "on" : ""}">Today</button><button data-scope="all" class="${rankScope === "all" ? "on" : ""}">All-time</button></div>
-    <div class="seg"><button data-area="bh" class="${rankArea === "bh" ? "on" : ""}">All Bahrain</button><button data-area="mine" class="${rankArea === "mine" ? "on" : ""}">${esc(me.fareej)}</button></div>
-    <div class="podium">${pod(top[1], 2)}${pod(top[0], 1)}${pod(top[2], 3)}</div>
-    <div class="list">${rest.map((r, i) => lrow(r, i + 3)).join("")}${myIdx >= 15 ? lrow(rows[myIdx], myIdx) : ""}</div>
+    <div class="seg"><button data-area="bh" class="${rankArea === "bh" ? "on" : ""}">All Bahrain</button><button data-area="mine" class="${rankArea === "mine" ? "on" : ""}">${esc(me.fareej)}</button></div>`;
+  if (!d) return topBar() + `<div class="wrap" style="display:grid;gap:16px">${head}${loadErr ? errorView() : loadingView()}</div>`;
+  const {rows, meRow} = d, top = rows.slice(0, 3), rest = rows.slice(3, 15);
+  const pod = (r, n) => r ? `<div class="pod p${n}">${av(r)}<b>@${esc(r.handle)}</b><span class="num">${fmtNum(r.pts)}</span><div class="blk">${n}</div></div>` : `<div class="pod p${n}"></div>`;
+  const lrow = r => `<div class="lrow ${r.isMe ? "me" : ""}"><span class="rk">${Number(r.rk)}</span>${av(r)}<span class="nm"><b>@${esc(r.handle)}${r.isMe ? " (you)" : ""}</b><small>${esc(r.fareej)}</small></span><span class="pts">${fmtNum(r.pts)}</span></div>`;
+  let wars = d.wars.slice(0, 8);
+  if (!wars.some(w => w[0] === me.fareej)) wars.push([me.fareej, (d.wars.find(w => w[0] === me.fareej) || [0, 0])[1]]);
+  const max = Math.max(1, ...wars.map(w => w[1]));
+  const board = rows.length ? `<div class="podium">${pod(top[1], 2)}${pod(top[0], 1)}${pod(top[2], 3)}</div>
+    <div class="list">${rest.map(lrow).join("")}${meRow && !rows.slice(0, 15).some(r => r.isMe) ? lrow(meRow) : ""}</div>` : `<div class="empty"><b>Nobody's scored ${rankScope === "today" ? "today" : "yet"}</b><span class="small mute">Shoot a quest and take the top spot.</span></div>`;
+  return topBar() + `<div class="wrap" style="display:grid;gap:16px">${head}${board}
+    ${!meRow && rows.length ? `<p class="small mute">You're not on this board yet. Post a shot to get ranked.</p>` : ""}
     <div class="card" style="display:grid;gap:14px"><div class="sec-h"><h2>Fareej wars</h2><small class="mute">All-time aura</small></div>
-    <div class="bars">${wars.map(([a, v]) => `<div class="bar ${a === me.fareej ? "me" : ""}"><span>${esc(a)}</span><span class="tr"><i style="width:${Math.max(2, v / max * 100).toFixed(1)}%"></i></span><span class="v">${fmtNum(v / 1000)}k</span></div>`).join("")}</div></div>
-    <p class="small mute">Other players here are sample accounts so you can see how the boards look. Real rankings need the shared backend.</p></div>`;
+    <div class="bars">${wars.map(([a, v]) => `<div class="bar ${a === me.fareej ? "me" : ""}"><span>${esc(a)}</span><span class="tr"><i style="width:${Math.max(2, v / max * 100).toFixed(1)}%"></i></span><span class="v">${fmtShort(v)}</span></div>`).join("")}</div></div>
+    ${ONLINE ? "" : `<p class="small mute">Other players here are sample accounts so you can see how the boards look.</p>`}</div>`;
 }
 function renderQuests() {
-  const qs = quests(), st = dropState(), k = dayKey(), days = [];
-  const posted = new Set(ledger.map(l => l.day));
+  const qs = quests(), k = dayKey(), days = [], posted = new Set(postedDays());
   for (let i = 6; i >= 0; i--) { const d = prevKey(k, i); days.push(`<div class="${posted.has(d) ? "y" : ""} ${i === 0 ? "t" : ""}"><i></i>${new Date(dayStart(d) + BH).toUTCString().slice(0, 2)}</div>`); }
-  return topBar() + `<div class="wrap" style="display:grid;gap:16px"><h1>Quests</h1>${dropCard(false)}
+  const sn = streakNow();
+  return topBar() + `<div class="wrap" style="display:grid;gap:16px"><h1>Quests</h1>${dropCard()}
     <div class="card"><div class="sec-h"><h2>Side quests</h2><small class="mute">New ones daily</small></div>
     ${qs.slice(1).map(q => `<div class="qrow"><div><b>${esc(q.prompt)}</b><small>${q.done ? "Done today" : "Up to ×1.5 for nailing it"}</small></div>${q.done ? `<span class="chip">✓</span>` : `<button class="btn sm" data-shoot="${esc(q.key)}">Shoot</button>`}</div>`).join("")}</div>
-    <div class="card" style="display:grid;gap:12px"><div class="sec-h"><h2>Streak</h2><b style="color:var(--lime)">${streakNow()} day${streakNow() === 1 ? "" : "s"}</b></div><div class="week">${days.join("")}</div><small class="mute">Post every day for +10 aura a day, up to +50.</small></div>
+    <div class="card" style="display:grid;gap:12px"><div class="sec-h"><h2>Streak</h2><b style="color:var(--lime)">${sn} day${sn === 1 ? "" : "s"}</b></div><div class="week">${days.join("")}</div><small class="mute">Post every day for +10 aura a day, up to +50.</small></div>
     <div class="card"><h2 style="margin-bottom:6px">How aura works</h2><div class="rules">
       <div><span>Funny, Creative, Aesthetic</span><b>0–100 each</b></div>
       <div><span>Daily Drop, matched to the prompt</span><b>×1 to ×2</b></div>
       <div><span>Side quest, matched to the prompt</span><b>×1 to ×1.5</b></div>
       <div><span>Shot in the first 10 min of the Drop</span><b>+50</b></div>
       <div><span>Daily streak</span><b>+10/day, max +50</b></div>
+      ${ONLINE ? `<div><span>Each reaction on your post</span><b>+2, max +100</b></div>` : ""}
       <div><span>Photo older than 15 minutes</span><b>×0.5</b></div>
     </div></div>
-    <div class="card"><h2 style="margin-bottom:8px">House rules</h2><p class="mute">No photos of strangers. Nothing dangerous, no trespassing. Keep it respectful and something you'd show your family. The judge blocks shots that break these.</p></div></div>`;
+    <div class="card"><h2 style="margin-bottom:8px">House rules</h2><p class="mute">No photos of strangers. Nothing dangerous, no trespassing. Keep it respectful and something you'd show your family. The judge blocks shots that break these, and anyone can report a post.</p></div></div>`;
 }
 function renderMe() {
   const now = Date.now(), live = posts.filter(p => !p.vaulted && now - p.createdAt < DAY).sort((a, b) => b.createdAt - a.createdAt), vault = posts.filter(p => p.vaulted).sort((a, b) => b.createdAt - a.createdAt);
   const tile = (p, lbl) => `<div class="tile"><img src="${esc(p.img)}" alt=""><span>${lbl}</span></div>`;
   return topBar() + `<div class="wrap" style="display:grid;gap:16px">
     <div class="prof">${av(me)}<h2>@${esc(me.handle)}</h2><span class="mute">${esc(me.fareej)} · joined ${new Date(me.joined).toLocaleDateString("en-GB", {day: "numeric", month: "short"})}</span></div>
-    <div class="stats"><div class="stat hl"><b>${fmtNum(me.aura)}</b><small>Aura</small></div><div class="stat"><b>${fmtNum(todayAura())}</b><small>Today</small></div><div class="stat"><b>${streakNow()}</b><small>Streak</small></div><div class="stat"><b>${fmtNum(me.best || 0)}</b><small>Best shot</small></div></div>
-    <div class="sec" style="margin:0"><div class="sec-h"><h3>Live now</h3><small class="mute">Public for 24h</small></div>${live.length ? `<div class="grid3">${live.map(p => tile(p, fmtLeft(p.createdAt + DAY - now) + " left")).join("")}</div>` : `<div class="empty"><span class="small mute">Nothing live. Your shots appear here until they vanish.</span><button class="btn sm" data-shoot>Shoot one</button></div>`}</div>
-    <div class="card" style="display:grid;gap:12px"><div class="toggle"><div><b>Private vault</b><small class="mute" style="display:block">Keep your own shots after they vanish from the feed. Only you can see them.</small></div><label class="sw"><input type="checkbox" id="vaultSw" ${me.vault ? "checked" : ""} aria-label="Private vault"><i></i></label></div>
+    <div class="stats"><div class="stat hl"><b>${fmtShort(me.aura)}</b><small>Aura</small></div><div class="stat"><b>${fmtShort(todayAura())}</b><small>Today</small></div><div class="stat"><b>${streakNow()}</b><small>Streak</small></div><div class="stat"><b>${fmtShort(me.best || 0)}</b><small>Best shot</small></div></div>
+    <div class="sec" style="margin:0"><div class="sec-h"><h3>Live now</h3><small class="mute">Public for 24h</small></div>${live.length ? `<div class="grid3">${live.map(p => tile(p, fmtLeft(p.createdAt + DAY - now) + " left")).join("")}</div>` : `<div class="empty"><span class="small mute">Nothing live from this phone. Your shots appear here until they vanish.</span><button class="btn sm" data-shoot>Shoot one</button></div>`}</div>
+    <div class="card" style="display:grid;gap:12px"><div class="toggle"><div><b>Private vault</b><small class="mute" style="display:block">Keep your own shots on this phone after they vanish from the feed. Only you can see them.</small></div><label class="sw"><input type="checkbox" id="vaultSw" ${vaultOn ? "checked" : ""} aria-label="Private vault"><i></i></label></div>
     ${vault.length ? `<div class="grid3">${vault.map(p => tile(p, "+" + fmtNum(p.total))).join("")}</div>` : `<small class="mute">Your vault is empty.</small>`}</div>
     <div class="card qr">${INVITE_QR ? `<div class="code">${INVITE_QR}</div>` : `<div class="code"></div>`}<div style="display:grid;gap:6px"><h3>Invite your duo</h3><small class="mute">They scan this, pick a name and a pfp, and they're in.</small>${INVITE_URL ? `<span class="url">${esc(INVITE_URL)}</span>` : ""}</div></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn ghost" id="editBtn">Edit profile</button><button class="btn ghost" id="outBtn">Sign out</button></div>
-    <div class="card" id="outConfirm" hidden style="display:grid;gap:10px"><b>Sign out of this phone?</b><small class="mute">In this test version your account only lives on this phone, so signing out deletes it, your aura and your vault.</small><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn ghost sm" id="outNo">Keep me in</button><button class="btn sm" id="outYes">Sign out</button></div></div>
+    ${ONLINE ? `<div class="card"><h3 style="margin-bottom:6px">Privacy</h3><p class="small mute">Public: your username, pfp, area, posts and aura. Posts and their photos are deleted after 24 hours. Lagta never tracks your location.</p></div>` : ""}
+    <div class="two"><button class="btn ghost" id="editBtn">Edit profile</button><button class="btn ghost" id="outBtn">${ONLINE ? "Delete account" : "Sign out"}</button></div>
+    <div class="card" id="outConfirm" hidden style="display:grid;gap:10px"><b>${ONLINE ? "Delete your account?" : "Sign out of this phone?"}</b><small class="mute">${ONLINE ? "There's no password, so this can't be undone. Your profile, aura and posts are deleted for good." : "In this test version your account only lives on this phone, so signing out deletes it, your aura and your vault."}</small><div class="two"><button class="btn ghost sm" id="outNo">Keep me in</button><button class="btn sm" id="outYes">${ONLINE ? "Delete" : "Sign out"}</button></div></div>
   </div>`;
 }
 
 /* ---------- navigation ---------- */
+function paint() {
+  $("#app").innerHTML = tab === "ranks" ? renderRanks() : tab === "quests" ? renderQuests() : tab === "me" ? renderMe() : renderFeed();
+  if (tab === "me") wireMe();
+}
 function go(t) {
   if (!me) return renderOnboarding(false);
   tab = t; try { history.replaceState(null, "", "#" + t); } catch (e) {}
   $("#nav").hidden = false;
   $("#nav").querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === t));
-  $("#app").innerHTML = t === "ranks" ? renderRanks() : t === "quests" ? renderQuests() : t === "me" ? renderMe() : renderFeed();
-  if (t === "me") wireMe();
-  window.scrollTo(0, 0);
+  paint(); window.scrollTo(0, 0);
+  if (ONLINE) refresh(t);
 }
 function wireMe() {
-  $("#vaultSw").onchange = e => { me.vault = e.target.checked; saveMe(); toast(me.vault ? "Vault on: your shots stay with you" : "Vault off: shots disappear for good"); };
+  $("#vaultSw").onchange = e => { vaultOn = e.target.checked; LS.set("vault", vaultOn); toast(vaultOn ? "Vault on: your shots stay with you" : "Vault off: shots disappear for good"); };
   $("#editBtn").onclick = () => renderOnboarding(true);
   $("#outBtn").onclick = () => { const c = $("#outConfirm"); c.hidden = false; c.scrollIntoView({behavior: "smooth", block: "center"}); };
   $("#outNo").onclick = () => $("#outConfirm").hidden = true;
-  $("#outYes").onclick = async () => { ["me", "done", "reacts", "ledger"].forEach(LS.del); await store.clear(); me = null; posts = []; done = {}; reacts = {}; ledger = []; renderOnboarding(false); };
+  $("#outYes").onclick = async () => {
+    if (ONLINE) {
+      $("#outYes").disabled = true;
+      try {
+        const {data: rows} = await sb.from("posts").select("image_path").eq("user_id", uid);
+        if (rows && rows.length) await sb.storage.from("shots").remove(rows.map(r => r.image_path));
+        if (me.pfpPath) await sb.storage.from("pfps").remove([me.pfpPath]);
+        const {error} = await sb.from("profiles").delete().eq("id", uid);
+        if (error) throw error;
+        await sb.auth.signOut();
+      } catch (e) { console.error(e); $("#outYes").disabled = false; return toast("Couldn't delete your account. Try again."); }
+      uid = null; view.feed = view.ranks = view.wars = null;
+    }
+    ["me", "done", "reacts", "ledger"].forEach(LS.del); await store.clear();
+    me = null; posts = []; done = {}; reacts = {}; ledger = [];
+    renderOnboarding(false);
+  };
 }
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) return go(g.dataset.go);
   const s = e.target.closest("[data-shoot]"); if (s) return openShoot(s.dataset.shoot);
-  const sc = e.target.closest("[data-scope]"); if (sc) { rankScope = sc.dataset.scope; return go("ranks"); }
-  const ar = e.target.closest("[data-area]"); if (ar) { rankArea = ar.dataset.area; return go("ranks"); }
+  const sc = e.target.closest("[data-scope]"); if (sc) { rankScope = sc.dataset.scope; view.ranks = null; return go("ranks"); }
+  const ar = e.target.closest("[data-area]"); if (ar) { rankArea = ar.dataset.area; view.ranks = null; return go("ranks"); }
+  const rp = e.target.closest("[data-report]"); if (rp) { const box = rp.closest(".post").querySelector(".rep"); box.hidden = !box.hidden; return; }
+  const rn = e.target.closest("[data-rep-no]"); if (rn) { rn.closest(".rep").hidden = true; return; }
+  const ry = e.target.closest("[data-rep-yes]");
+  if (ry) {
+    const id = ry.dataset.repYes, card = ry.closest(".post");
+    ry.disabled = true;
+    sb.from("reports").insert({post_id: id, user_id: uid}).then(({error}) => {
+      if (error && error.code !== "23505") { ry.disabled = false; return toast("Couldn't send the report. Try again."); }
+      if (view.feed) view.feed = view.feed.filter(p => p.id !== id);
+      card.remove(); toast("Reported. Thanks for keeping Lagta fun.");
+    });
+    return;
+  }
   const r = e.target.closest("[data-react]");
   if (r) {
     const id = r.dataset.react, em = r.dataset.e, m = reacts[id] = reacts[id] || {};
-    m[em] = !m[em]; LS.set("reacts", reacts);
-    r.classList.toggle("on", m[em]); r.textContent = `${em} ${parseInt(r.textContent.split(" ")[1]) + (m[em] ? 1 : -1)}`;
+    const paintBtn = on => { r.classList.toggle("on", on); r.textContent = `${em} ${parseInt(r.textContent.split(" ")[1]) + (on ? 1 : -1)}`; };
+    m[em] = !m[em]; paintBtn(m[em]);
+    if (!ONLINE) return LS.set("reacts", reacts);
+    const on = m[em];
+    (on ? sb.from("reactions").insert({post_id: id, user_id: uid, emoji: em}) : sb.from("reactions").delete().match({post_id: id, user_id: uid, emoji: em}))
+      .then(({error}) => { if (error && error.code !== "23505") { m[em] = !on; paintBtn(!on); toast("Couldn't save that reaction."); } });
   }
 });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ONLINE && me && !shoot && !$("#onbForm")) refresh(tab); });
 
 /* ---------- photos ---------- */
 async function toCanvas(file, max, ratio) {
@@ -566,7 +720,7 @@ function imgStats(c) {
   return {mean, std, colour: Math.sqrt(srg ** 2 + syb ** 2) + .3 * Math.sqrt(mrg ** 2 + myb ** 2), edge: edge / (60 * 47)};
 }
 
-/* ---------- the judge ---------- */
+/* ---------- the judge (demo mode runs it on the phone; online it runs on the server) ---------- */
 function demoJudge(st, caption, seed) {
   const r = rng(hash(seed)), cap = caption.toLowerCase();
   let funny = 35 + Math.round(r() * 52), creative = 38 + Math.round(r() * 50);
@@ -593,7 +747,7 @@ function tally(j, quest, fresh) {
   const st = dropState(), base = j.funny + j.creative + j.aesthetic;
   const mult = +(quest.type === "drop" ? 1 + j.onPrompt : 1 + j.onPrompt * .5).toFixed(2);
   const speed = quest.type === "drop" && st.s === "live" && st.speed > 0 ? 50 : 0;
-  const streak = Math.min(50, (nextStreak() - 1) * 10);
+  const streak = Math.min(50, (nextStreak(postedDays(), dayKey()) - 1) * 10);
   const fmul = fresh ? 1 : .5;
   return {...j, base, mult, speed, streak, fmul, total: Math.round(base * mult * fmul) + speed + streak};
 }
@@ -608,6 +762,7 @@ function openShoot(key) {
   drawShoot();
 }
 function closeShoot() { shoot = null; $("#sheet").hidden = true; $("#sheet").innerHTML = ""; document.body.style.overflow = ""; }
+function judgeLabel() { return ONLINE ? "Judge" : sampleApi && sampleImages ? "AI judge" : "Demo judge"; }
 function drawShoot() {
   const s = shoot, q = s.quest, qs = quests();
   let stage = "", below = "";
@@ -618,30 +773,32 @@ function drawShoot() {
     stage = `<img src="${s.img}" alt="Your shot">`;
     below = `<span class="fresh ${s.fresh ? "ok" : "bad"}">${s.fresh ? "Fresh shot ✓" : "Old photo: scores ×0.5"}</span>
       <div class="field"><label for="capIn">Caption</label><input class="input" id="capIn" maxlength="80" placeholder="say something unserious" value="${esc(s.caption)}"></div>
-      <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><button class="btn ghost" id="retake">Retake</button><button class="btn lime" id="judgeBtn">Send to the judge</button></div>`;
+      <div class="two" style="grid-template-columns:1fr 2fr"><button class="btn ghost" id="retake">Retake</button><button class="btn lime" id="judgeBtn">Send to the judge</button></div>
+      ${ONLINE ? `<small class="mute" style="text-align:center">You get 3 tries per quest.</small>` : ""}`;
   } else if (s.stage === "judging") {
-    stage = `<img src="${s.img}" alt="Your shot"><div class="scan"></div><div class="judging"><span>The judge is looking…</span><span class="jtag ${sampleApi && sampleImages ? "ai" : ""}">${sampleApi && sampleImages ? "AI judge" : "Demo judge"}</span></div>`;
+    stage = `<img src="${s.img}" alt="Your shot"><div class="scan"></div><div class="judging"><span>The judge is looking…</span><span class="jtag ${judgeLabel() === "Demo judge" ? "" : "ai"}">${judgeLabel()}</span></div>`;
   } else if (s.stage === "blocked") {
     stage = `<img src="${s.img}" alt="Your shot" style="filter:blur(18px) brightness(.5)">`;
-    below = `<div class="card" style="display:grid;gap:8px"><h2>Judge blocked this one</h2><p class="mute">${esc(s.result.why || "It breaks the house rules.")}</p></div><button class="btn lime full" id="retake">Shoot something else</button>`;
+    below = `<div class="card" style="display:grid;gap:8px"><h2>Judge blocked this one</h2><p class="mute">${esc(s.result.why || "It breaks the house rules.")}</p>${s.triesLeft != null ? `<small class="mute">${s.triesLeft} ${s.triesLeft === 1 ? "try" : "tries"} left on this quest.</small>` : ""}</div><button class="btn lime full" id="retake">Shoot something else</button>`;
   } else if (s.stage === "result") {
     const r = s.result;
     stage = `<img src="${s.img}" alt="Your shot">`;
     below = `<div class="card sc">
       <div class="sec-h"><h2>Scorecard</h2><span class="jtag ${r.judge === "AI" ? "ai" : ""}">${r.judge === "AI" ? "AI judge" : "Demo judge"}</span></div>
-      ${[["😂 Funny", r.funny, "var(--pink)"], ["🎨 Creative", r.creative, "#5ad1ff"], ["✨ Aesthetic", r.aesthetic, "var(--lime)"]].map(([l, v, c]) => `<div class="line"><span>${l}</span><span class="tr"><i data-w="${v}" style="background:${c}"></i></span><span class="n">${v}</span></div>`).join("")}
-      <div class="extra"><span>Matched the prompt</span><b>×${r.mult.toFixed(2)}</b></div>
+      ${[["😂 Funny", r.funny, "var(--pink)"], ["🎨 Creative", r.creative, "#5ad1ff"], ["✨ Aesthetic", r.aesthetic, "var(--lime)"]].map(([l, v, c]) => `<div class="line"><span>${l}</span><span class="tr"><i data-w="${Number(v)}" style="background:${c}"></i></span><span class="n">${Number(v)}</span></div>`).join("")}
+      <div class="extra"><span>Matched the prompt</span><b>×${Number(r.mult).toFixed(2)}</b></div>
       ${r.speed ? `<div class="extra"><span>Speed bonus</span><b>+50</b></div>` : ""}
-      ${r.streak ? `<div class="extra"><span>Streak bonus</span><b>+${r.streak}</b></div>` : ""}
+      ${r.streak ? `<div class="extra"><span>Streak bonus</span><b>+${Number(r.streak)}</b></div>` : ""}
       ${r.fmul < 1 ? `<div class="extra"><span>Old photo</span><b>×0.5</b></div>` : ""}
       <p class="verdict"><b>Judge:</b> ${esc(r.comment)}</p>
       <div class="total"><span class="mute" style="font-weight:800">Total</span><b id="tot">+0</b></div>
-      ${r.judge === "Demo" ? `<small class="mute">Demo judge: aesthetic is read from your photo's light and colour, funny and creative are placeholders until the AI judge is connected.</small>` : ""}
+      ${r.judge === "Demo" ? `<small class="mute">Demo judge: the AI judge isn't connected yet, so these scores are placeholders.</small>` : ""}
+      ${s.triesLeft != null ? `<small class="mute">Bin it to try again: ${s.triesLeft} ${s.triesLeft === 1 ? "try" : "tries"} left on this quest.</small>` : ""}
     </div>
-    <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><button class="btn ghost" id="binIt">Bin it</button><button class="btn" id="postIt">Post it · vanishes in 24h</button></div>`;
+    <div class="two" style="grid-template-columns:1fr 2fr"><button class="btn ghost" id="binIt">Bin it</button><button class="btn" id="postIt">Post it · vanishes in 24h</button></div>`;
   }
   $("#sheet").innerHTML = `<div class="in"><div class="bar1"><button class="x" id="closeShoot" aria-label="Close">×</button><b>${q.type === "drop" ? "Today's Drop" : "Side quest"}</b><span style="width:44px"></span></div>
-    ${s.stage === "pick" ? `<div class="qpick">${qs.map(x => `<button data-q="${esc(x.key)}" class="${x.key === q.key ? "on" : ""}" ${!x.open || x.done ? "disabled" : ""}>${x.type === "drop" ? "Drop" : "Side " + x.key.slice(-1).replace(/\d/, m => +m + 1)}${x.done ? " ✓" : ""}</button>`).join("")}</div>` : `<p style="font-weight:800">${esc(q.prompt)}</p>`}
+    ${s.stage === "pick" ? `<div class="qpick">${qs.map(x => `<button data-q="${esc(x.key)}" class="${x.key === q.key ? "on" : ""}" ${!x.open || x.done ? "disabled" : ""}>${x.type === "drop" ? "Drop" : "Side " + (Number(x.key.slice(-1)) + 1)}${x.done ? " ✓" : ""}</button>`).join("")}</div>` : `<p style="font-weight:800">${esc(q.prompt)}</p>`}
     <div class="vf">${stage}<div class="corners"><i></i><i></i><i></i><i></i></div></div>${below}</div>`;
   $("#closeShoot").onclick = closeShoot;
   $("#sheet").querySelectorAll("[data-q]").forEach(b => b.onclick = () => { shoot.quest = quests().find(x => x.key === b.dataset.q); drawShoot(); });
@@ -649,7 +806,7 @@ function drawShoot() {
   const rt = $("#retake"); if (rt) rt.onclick = () => { shoot.stage = "pick"; drawShoot(); };
   const ci = $("#capIn"); if (ci) ci.oninput = e => shoot.caption = e.target.value;
   const jb = $("#judgeBtn"); if (jb) jb.onclick = runJudge;
-  const bi = $("#binIt"); if (bi) bi.onclick = () => { toast("Binned. No aura, no post."); closeShoot(); };
+  const bi = $("#binIt"); if (bi) bi.onclick = binShot;
   const pi = $("#postIt"); if (pi) pi.onclick = postShot;
   if (s.stage === "result") animateScore();
 }
@@ -666,6 +823,7 @@ $("#cam").onchange = async e => {
 };
 async function runJudge() {
   const s = shoot; s.stage = "judging"; drawShoot();
+  if (ONLINE) return runJudgeOnline(s);
   const started = Date.now();
   let j = null;
   if (sampleApi && sampleImages && s.blob) {
@@ -677,31 +835,68 @@ async function runJudge() {
   s.result = j.safe ? tally(j, s.quest, s.fresh) : j;
   s.stage = j.safe ? "result" : "blocked"; drawShoot();
 }
+async function runJudgeOnline(s) {
+  const fail = msg => { if (shoot !== s) return; s.stage = "preview"; drawShoot(); toast(msg); };
+  try {
+    const path = `${uid}/${(crypto.randomUUID ? crypto.randomUUID() : Date.now() + "x" + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9]/g, "")}.jpg`;
+    const up = await sb.storage.from("shots").upload(path, s.blob, {contentType: "image/jpeg"});
+    if (up.error) return fail("Couldn't upload your photo. Check your connection and try again.");
+    const {data, error} = await sb.functions.invoke("judge", {body: {quest_key: s.quest.key, caption: s.caption.trim(), image_path: path, fresh: s.fresh}});
+    if (error) {
+      let code = ""; try { code = (await error.context.json()).error; } catch (e2) {}
+      sb.storage.from("shots").remove([path]);
+      if (code === "already_posted") done[s.quest.key] = true;
+      return fail(JUDGE_ERRORS[code] || "The judge is having a moment. Try again.");
+    }
+    if (shoot !== s) return;
+    s.triesLeft = data.tries_left;
+    if (data.blocked) { s.result = {why: data.why}; s.stage = "blocked"; return drawShoot(); }
+    s.postId = data.post.id; s.imagePath = path; s.result = data.post; s.stage = "result"; drawShoot();
+  } catch (e) { console.error(e); fail("Couldn't reach the judge. Check your connection and try again."); }
+}
 function animateScore() {
   requestAnimationFrame(() => document.querySelectorAll(".sc .tr i").forEach(i => i.style.width = i.dataset.w + "%"));
   const el = $("#tot"), end = shoot.result.total, t0 = performance.now();
   const step = t => { const p = Math.min(1, (t - t0) / 1100); el.textContent = "+" + fmtNum(end * (1 - (1 - p) ** 3)); if (p < 1 && el.isConnected) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+function binShot() {
+  const s = shoot;
+  if (ONLINE && s.postId) { sb.from("posts").delete().eq("id", s.postId).then(() => {}); sb.storage.from("shots").remove([s.imagePath]).then(() => {}); }
+  toast("Binned. No aura, no post."); closeShoot();
+}
 async function postShot() {
-  const s = shoot, r = s.result;
-  const p = {id: "p" + Date.now(), img: s.img, caption: s.caption.trim(), prompt: s.quest.prompt, quest: s.quest.key, result: r, total: r.total, createdAt: Date.now(), base: {}};
+  const s = shoot, r = s.result, btn = $("#postIt");
+  if (ONLINE) {
+    btn.disabled = true; btn.textContent = "Posting…";
+    const {error} = await sb.rpc("publish_post", {p_id: s.postId});
+    if (error) {
+      btn.disabled = false; btn.textContent = "Post it · vanishes in 24h";
+      const m = String(error.message || "");
+      return toast(m.includes("expired") ? "That score expired. Shoot it again." : m.includes("already_posted") ? "You already posted this quest today." : "Couldn't post. Check your connection and try again.");
+    }
+  }
+  const p = {id: s.postId || "p" + Date.now(), img: s.img, caption: s.caption.trim(), prompt: s.quest.prompt, quest: s.quest.key, result: r, total: r.total, createdAt: Date.now(), base: {}};
   await store.put(p); posts.push(p);
-  me.aura += r.total; me.best = Math.max(me.best || 0, r.total); me.shots = (me.shots || 0) + 1;
-  me.streak = {last: dayKey(), n: nextStreak()};
-  saveMe();
-  done[s.quest.key] = true; LS.set("done", done);
-  ledger.push({day: dayKey(), total: r.total}); ledger = ledger.slice(-400); LS.set("ledger", ledger);
+  done[s.quest.key] = true;
+  if (!ONLINE) {
+    me.aura += r.total; me.best = Math.max(me.best || 0, r.total); me.shots = (me.shots || 0) + 1;
+    saveMe(); LS.set("done", done);
+    ledger.push({day: dayKey(), total: r.total}); ledger = ledger.slice(-400); LS.set("ledger", ledger);
+  } else {
+    me.aura += r.total; me.today = (me.today || 0) + r.total; me.best = Math.max(me.best || 0, r.total);
+    if (!(me.days || []).includes(dayKey())) me.days = [dayKey(), ...(me.days || [])];
+  }
   closeShoot(); go("feed"); toast(`+${fmtNum(r.total)} aura. Your shot vanishes in 24h.`);
 }
 
-/* ---------- vanish after 24h ---------- */
+/* ---------- vanish after 24h (your own copies on this phone) ---------- */
 async function sweep() {
   const now = Date.now(); let changed = false;
   for (const p of posts) {
     if (p.vaulted || now - p.createdAt < DAY) continue;
     changed = true;
-    if (me?.vault) { p.vaulted = true; await store.put(p); } else { await store.del(p.id); p.gone = true; }
+    if (vaultOn) { p.vaulted = true; await store.put(p); } else { await store.del(p.id); p.gone = true; }
   }
   if (changed) { posts = posts.filter(p => !p.gone); return true; }
   return false;
@@ -711,7 +906,7 @@ async function sweep() {
 let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600); }
 let lastState = dropState().s;
-setInterval(async () => {
+setInterval(() => {
   document.querySelectorAll("[data-cd]").forEach(el => el.textContent = fmtLeft(+el.dataset.cd - Date.now()));
   const s = dropState().s;
   if (s !== lastState) { lastState = s; if (me && !shoot && !$("#onbForm")) go(tab); if (s === "live") toast("The Drop just landed. Shoot it now for +50."); }
@@ -740,8 +935,24 @@ function art(kind, uid) {
 (async () => {
   posts = await store.all();
   await sweep();
-  const h = (location.hash || "").slice(1);
-  if (me) go(["feed", "ranks", "quests", "me"].includes(h) ? h : "feed"); else renderOnboarding(false);
+  const h = (location.hash || "").slice(1), first = ["feed", "ranks", "quests", "me"].includes(h) ? h : "feed";
+  if (ONLINE) {
+    $("#app").innerHTML = `<div class="wrap onb"><span class="logo">lagta<i></i></span>${loadingView()}</div>`;
+    try {
+      await loadScript(CFG.lib || "vendor/supabase.js");
+      sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: false}});
+      const {data: {session}} = await sb.auth.getSession();
+      if (session) { uid = session.user.id; await loadMe(); }
+    } catch (e) {
+      console.error(e);
+      $("#app").innerHTML = `<div class="wrap onb"><span class="logo">lagta<i></i></span><div class="empty"><b>Couldn't reach Lagta</b><span class="small mute">Check your connection and try again.</span><button class="btn sm" id="reloadBtn">Try again</button></div></div>`;
+      $("#reloadBtn").onclick = () => location.reload();
+      return;
+    }
+    if (me) go(first); else renderOnboarding(false);
+    return;
+  }
+  if (me) go(first); else renderOnboarding(false);
   try {
     if (window.claude && window.claude.use) {
       const api = await window.claude.use("sample");

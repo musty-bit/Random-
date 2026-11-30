@@ -13,27 +13,21 @@ A photo game for Gen Z in Bahrain. Every day a **Drop** lands at a random time w
 
 `app/index.html` is the source. `index.html` at the root is the standalone build for GitHub Pages. Rebuild it after editing with `npm i qrcode && node build-public.js`. The public site always uses the demo judge.
 
-## What's in this version (`app/index.html`)
+## How it works
 
-- **Sign up:** username, profile photo and area (fareej). You stay signed in on that phone. No password.
-- **Daily Drop:** one prompt a day at a random time between 11:00 and 21:00 Bahrain time. Live for an hour, with a +50 speed bonus in the first 10 minutes.
-- **Side quests:** three extra prompts a day.
-- **Shoot flow:** opens the phone camera. Photos older than 15 minutes score half.
-- **Judge:** an AI vision judge where available. Otherwise a demo judge that reads light and colour from the photo.
-- **Scoring:** Funny + Creative + Aesthetic (0–100 each), times a prompt match (×1–2 for the Drop, ×1–1.5 for side quests), plus the speed and streak bonuses.
-- **24-hour posts:** a countdown ring on each post. After 24 hours the shot moves to your private vault, or is deleted if the vault is off.
-- **Leaderboards:** today and all-time, all of Bahrain or just your fareej, plus Fareej Wars.
-- **Profile:** your stats, live shots, the vault and an invite QR code.
+- **`app/index.html`**: the whole app in one file. With no backend configured it runs in demo mode on the phone, which is what the claude.ai link uses. With a Supabase project in `public-config.json` it runs online: shared accounts, feed, reactions, reports and leaderboards.
+- **`index.html`**: the public build for GitHub Pages. Make it with `npm i qrcode && node build-public.js`.
+- **`supabase/schema.sql`**: tables, leaderboard functions, photo storage and security rules. Players can only change their own rows. Scores and aura can only be written by the judge.
+- **`supabase/functions/judge/`**: the judge, a server function. It checks the quest is open, scores the photo with Claude (or a demo judge without an API key), blocks unsafe photos, adds the bonuses, saves a draft, and deletes photos older than 24 hours. Each player gets 3 tries per quest.
+- **`supabase/judge-paste.ts`**: the same function as a single file, for pasting into the Supabase dashboard. Regenerate it with `python3 scripts/make-paste-function.py`.
+- **`vendor/supabase.js`**: the Supabase browser library (supabase-js 2.118.0, MIT licence).
 
-## Limits of this test version
+To set up the backend, follow **[SETUP.md](SETUP.md)**.
 
-- Accounts, posts and aura are stored **on each phone only**. Players can't see each other's posts yet. The other players in the feed and on the leaderboards are clearly marked samples.
-- The AI judge only runs for people signed in to claude.ai who have access to the page. Everyone else gets the demo judge.
+## Game rules
 
-## Next step: going public
-
-To let strangers play together, the app needs a shared backend and its own domain:
-
-1. **Supabase** (free tier): accounts, Postgres for posts and aura, file storage with a 24-hour delete job.
-2. **AI judge** in a server function, so the API key never reaches the phone.
-3. **Hosting** on Vercel or Netlify with a domain such as `lagta.app`, set up as an installable web app.
+- **Daily Drop:** one prompt a day at a random time between 11:00 and 21:00 Bahrain time. It's live for an hour, with a +50 speed bonus in the first 10 minutes, and stays open until midnight.
+- **Side quests:** three more prompts each day.
+- **Score:** Funny + Creative + Aesthetic (0–100 each) times a prompt match (×1–2 for the Drop, ×1–1.5 for side quests), plus a streak bonus (+10 a day, up to +50). Photos older than 15 minutes score half. Each reaction on your post earns +2, up to +100.
+- **24 hours:** posts and their photos are deleted after a day. Aura stays. Your own copies can stay in a private vault on your phone.
+- **Safety:** players confirm they're 16 or older, the judge blocks unsafe photos, and three reports hide a post.
