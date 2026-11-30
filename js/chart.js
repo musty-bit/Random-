@@ -17,7 +17,7 @@ const Chart = (() => {
 
     const levels = [];
     if (sig.action !== "WAIT") {
-      levels.push({ p: sig.entry, c: "#6d8cff", label: sig.entryType === "limit" ? "LIMIT ENTRY" : "ENTRY" });
+      levels.push({ p: sig.entry, c: "#e2e8f0", label: sig.entryType === "limit" ? "LIMIT ENTRY" : "ENTRY" });
       levels.push({ p: sig.sl, c: "#ff5c70", label: "STOP LOSS" });
       sig.tps.forEach((tp, i) => levels.push({ p: tp, c: "#2fcf7f", label: `TP${i + 1}` }));
     }

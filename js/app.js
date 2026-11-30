@@ -44,8 +44,8 @@
   }
 
   const MARKET_NAME = { forex: "Forex", crypto: "Crypto", stocks: "Stocks" };
-  const short = (a) => (a.market === "forex" ? a.base : a.market === "crypto" ? a.ticker : a.id).slice(0, 4);
   const sizeText = (sz) => (sz.unitLabel === "lots" ? `${sz.lots.toFixed(2)} lots` : `${sz.units} ${sz.unitLabel}`);
+  const logo = (a, cls = "") => `<img class="logo ${cls}" src="assets/logos/${a.id}.svg" alt="" loading="lazy" width="36" height="36">`;
   const actionWord = (sig) => (sig.action === "BUY" ? "Buy" : sig.action === "SELL" ? "Sell" : "Wait");
 
   // ------------------------------------------------------------------
@@ -173,8 +173,8 @@
     const color = sig.action === "BUY" ? "var(--buy)" : "var(--sell)";
     return `<button class="sig-card" data-open="${id}">
       <div class="sig-head">
-        <div><div class="sig-name">${esc(a.name)}</div>
-        <div class="sig-meta">${MARKET_NAME[a.market]} · ${STYLES[sig.styleKey].label}${data.source === "demo" ? " · demo prices" : ""}</div></div>
+        <div class="sig-id">${logo(a, "lg")}<div><div class="sig-name">${esc(a.name)}</div>
+        <div class="sig-meta">${MARKET_NAME[a.market]} · ${STYLES[sig.styleKey].label}</div></div></div>
         <span class="tag ${sig.action}">${sig.action}</span>
       </div>
       <div class="sig-levels">
@@ -194,7 +194,7 @@
     const r = resultFor(id);
     const sub = !r ? "Analysing…" : `${r.sig.leaning ? `Leaning ${r.sig.leaning.toLowerCase()} · ` : ""}${r.sig.reason}`;
     return `<button class="row" data-open="${id}">
-      <span class="mk-badge">${esc(short(a))}</span>
+      ${logo(a)}
       <span class="grow"><span class="title">${esc(a.name)}</span><span class="sub" style="display:block">${esc(sub)}</span></span>
       <span class="end num">${r ? fmt(r.sig.ctx.price, a) : ""}</span>
       <span class="chev">${CHEV}</span>
@@ -330,7 +330,7 @@
       const a = ASSET_BY_ID[h.assetId];
       const d = new Date(h.at);
       return `<div class="row">
-        <span class="mk-badge">${esc(short(a))}</span>
+        ${logo(a)}
         <span class="grow"><span class="title">${esc(a.name)}</span> <span class="tag ${h.action}" style="margin-left:6px">${h.action}</span>
           <span class="sub" style="display:block">${d.toLocaleDateString([], { day: "numeric", month: "short" })} ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${STYLES[h.styleKey].label} · at ${fmt(h.entry, a)}${h.demo ? " · demo" : ""}</span></span>
         <span class="end status ${cls[h.status]}">${label(h)}</span>
@@ -364,7 +364,7 @@
   function setDetailHeader() {
     const a = ASSET_BY_ID[detailKey.id];
     const style = STYLES[detailKey.styleKey];
-    $("#detailTitle").innerHTML = `<b>${esc(a.name)}</b><span>${MARKET_NAME[a.market]} · ${style.tfLabel} chart</span>`;
+    $("#detailTitle").innerHTML = `<div class="sig-id">${logo(a, "sm")}<div><b>${esc(a.name)}</b><span>${MARKET_NAME[a.market]} · ${style.tfLabel} chart</span></div></div>`;
     $("#detailFav").classList.toggle("on", state.favourites.includes(a.id));
   }
 
@@ -538,7 +538,7 @@
       html += `<div class="section-title">${MARKET_NAME[m]}</div><div class="list">${list.map((a) => {
         const fav = state.favourites.includes(a.id);
         return `<div class="row clickable" data-analyze="${a.id}" style="cursor:pointer">
-          <span class="mk-badge">${esc(short(a))}</span>
+          ${logo(a)}
           <span class="grow"><span class="title">${esc(a.name)}</span><span class="sub" style="display:block">${a.market === "crypto" ? a.ticker + " / USDT" : a.market === "forex" ? "Currency pair" : a.id}</span></span>
           <button class="star-btn ${fav ? "on" : ""}" data-fav="${a.id}" aria-label="${fav ? "Remove from" : "Add to"} favourites">${STAR}</button>
         </div>`;
@@ -906,4 +906,9 @@
   }
 
   init();
+
+  // Installable app + offline shell (only works over https or localhost)
+  if ("serviceWorker" in navigator && /^(https:|http:\/\/localhost)/.test(location.href)) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 })();

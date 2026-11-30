@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">
+<clipPath id="qclip"><circle cx="21" cy="21" r="10.5"/></clipPath>
+<g clip-path="url(#qclip)"><svg x="10.5" y="10.5" width="21" height="21" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid slice">
+  <path fill="#bd3d44" d="M0 0h512v512H0"/>
+  <path stroke="#fff" stroke-width="40" d="M0 58h512M0 137h512M0 216h512M0 295h512M0 374h512M0 453h512"/>
+  <path fill="#192f5d" d="M0 0h390v275H0z"/>
+  <marker id="qus-a" markerHeight="30" markerWidth="30">
+    <path fill="#fff" d="m15 0 9.3 28.6L0 11h30L5.7 28.6"/>
+  </marker>
+  <path fill="none" marker-mid="url(#qus-a)" d="m0 0 18 11h65 65 65 65 66L51 39h65 65 65 65L18 66h65 65 65 65 66L51 94h65 65 65 65L18 121h65 65 65 65 66L51 149h65 65 65 65L18 177h65 65 65 65 66L51 205h65 65 65 65L18 232h65 65 65 65 66z"/>
+</svg></g>
+<circle cx="11" cy="11" r="12" fill="#111827"/>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#e3a92b"/><stop offset="1" stop-color="#a86f12"/></linearGradient></defs>
+<circle cx="11" cy="11" r="10.5" fill="url(#g)"/><circle cx="11" cy="11" r="8.5" fill="none" stroke="#fff3c4" stroke-opacity=".6" stroke-width="1"/>
+<text x="11" y="14.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="8.924999999999999" fill="#6b4306">Au</text>
+</svg>
