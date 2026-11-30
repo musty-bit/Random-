@@ -6,8 +6,12 @@ A photo game for Gen Z in Bahrain. Every day a **Drop** lands at a random time w
 
 ## Try it
 
-- Live test version: https://claude.ai/artifact/M3GyVZKiARLGUHcp3MozPH
-- QR code for that link: [`lagta-qr.png`](lagta-qr.png)
+- Public site (after GitHub Pages is switched on): https://musty-bit.github.io/Random-/
+  QR code: [`lagta-qr-public.png`](lagta-qr-public.png)
+- claude.ai version, which has the real AI judge for signed-in viewers: https://claude.ai/artifact/M3GyVZKiARLGUHcp3MozPH
+  QR code: [`lagta-qr.png`](lagta-qr.png)
+
+`app/index.html` is the source. `index.html` at the root is the standalone build for GitHub Pages. Rebuild it after editing with `npm i qrcode && node build-public.js`. The public site always uses the demo judge.
 
 ## What's in this version (`app/index.html`)
 
