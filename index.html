@@ -3,99 +3,110 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1220" />
+  <meta name="theme-color" content="#0a0f1c" />
   <title>SignalPilot</title>
   <meta name="description" content="Personal trading signal assistant for forex, crypto and stocks. It tells you what to do, you decide and execute." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b1220'/><path d='M5 22l7-8 5 5 10-11' stroke='%2322d3a6' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23121a2c'/><path d='M6 21l6-7 5 5 9-10' stroke='%236d8cff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--panel-2)"/><path d="M5 22l7-8 5 5 10-11" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>SignalPilot</span>
-    </div>
-    <div class="mode-switch" role="radiogroup" aria-label="Risk mode">
-      <button data-mode="safe" role="radio">🛡️ Extra Safe</button>
-      <button data-mode="balanced" role="radio">⚖️ Balanced</button>
-      <button data-mode="risky" role="radio">🔥 Risky</button>
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--surface-2)"/><path d="M6 21l6-7 5 5 9-10" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>SignalPilot</span>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <button data-tab="signals" class="active">
+          <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Signals</span>
+        </button>
+        <button data-tab="markets">
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Markets</span>
+        </button>
+        <button data-tab="history">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span>
+        </button>
+        <button data-tab="profile">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Profile</span>
+        </button>
+      </nav>
+      <div class="seg mode-switch" role="radiogroup" aria-label="Risk mode">
+        <button data-mode="safe" role="radio"><i class="dot safe"></i>Safe</button>
+        <button data-mode="balanced" role="radio"><i class="dot balanced"></i>Balanced</button>
+        <button data-mode="risky" role="radio"><i class="dot risky"></i>Risky</button>
+      </div>
     </div>
   </header>
 
-  <div id="dataStatus" class="data-status"></div>
-
-  <nav class="tabs" role="tablist">
-    <button data-tab="signals" class="active">📡 My Signals</button>
-    <button data-tab="markets">⭐ Markets</button>
-    <button data-tab="history">📒 History</button>
-    <button data-tab="profile">👤 Profile</button>
-  </nav>
-
   <main>
     <section id="tab-signals" class="tab active">
-      <div class="section-head">
+      <div class="page-head">
         <div>
-          <h2 id="greeting">Your signals</h2>
-          <p class="muted" id="signalsSub">Signals for your favourite markets, sized for your account.</p>
+          <h1 id="greeting">Your signals</h1>
+          <p class="muted" id="signalsSub"></p>
         </div>
-        <button id="refreshBtn" class="btn ghost">↻ Refresh</button>
+        <button id="refreshBtn" class="icon-btn" aria-label="Refresh">
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>
+        </button>
       </div>
-      <div id="contextBar" class="context-bar"></div>
-      <div id="signalList" class="card-grid"></div>
+      <div id="notice"></div>
+      <div id="signalList"></div>
     </section>
 
     <section id="tab-markets" class="tab">
-      <div class="section-head">
+      <div class="page-head">
         <div>
-          <h2>Markets</h2>
-          <p class="muted">Tap ⭐ to add a market to your favourites. The bot watches your favourites for you.</p>
+          <h1>Markets</h1>
+          <p class="muted">Star the markets you want the bot to watch.</p>
         </div>
       </div>
-      <div class="filters">
-        <input id="marketSearch" type="search" placeholder="Search EUR/USD, BTC, AAPL…" />
-        <div class="chips" id="marketFilter">
-          <button data-f="all" class="chip on">All</button>
-          <button data-f="forex" class="chip">💱 Forex</button>
-          <button data-f="crypto" class="chip">🪙 Crypto</button>
-          <button data-f="stocks" class="chip">📈 Stocks</button>
-        </div>
+      <input id="marketSearch" class="search" type="search" placeholder="Search EUR/USD, Bitcoin, Apple…" />
+      <div class="seg wide" id="marketFilter">
+        <button data-f="all" class="on">All</button>
+        <button data-f="forex">Forex</button>
+        <button data-f="crypto">Crypto</button>
+        <button data-f="stocks">Stocks</button>
       </div>
-      <div id="marketList" class="market-list"></div>
+      <div id="marketList"></div>
     </section>
 
     <section id="tab-history" class="tab">
-      <div class="section-head">
+      <div class="page-head">
         <div>
-          <h2>Signal history</h2>
-          <p class="muted">Every signal the bot gave you, and whether price hit the target or the stop afterwards.</p>
+          <h1>History</h1>
+          <p class="muted">Every signal, and whether it hit the target or the stop.</p>
         </div>
-        <button id="clearHistory" class="btn ghost">Clear</button>
+        <button id="clearHistory" class="text-btn">Clear</button>
       </div>
-      <div id="historyStats" class="stats-row"></div>
+      <div id="historyStats" class="stats"></div>
       <div id="historyList"></div>
     </section>
 
     <section id="tab-profile" class="tab">
-      <div class="section-head">
+      <div class="page-head">
         <div>
-          <h2>Your trading profile</h2>
-          <p class="muted">The bot uses this to size trades and write instructions for your platform.</p>
+          <h1>Profile</h1>
+          <p class="muted">Used to size your trades and write instructions for your platform.</p>
         </div>
-        <button id="redoOnboarding" class="btn ghost">Redo questions</button>
       </div>
-      <form id="profileForm" class="profile-form"></form>
+      <form id="profileForm"></form>
     </section>
+
+    <p class="disclaimer">SignalPilot gives educational technical analysis, not financial advice. Signals can lose. You decide and you place every trade.</p>
   </main>
 
-  <footer class="disclaimer">
-    ⚠️ SignalPilot gives educational, rule-based technical analysis, not financial advice. Signals can and do lose.
-    You decide and you execute every trade. Never risk money you can't afford to lose.
-  </footer>
-
-  <!-- Signal detail drawer -->
+  <!-- Signal detail -->
   <div id="detail" class="overlay" hidden>
     <div class="sheet" role="dialog" aria-modal="true">
-      <button class="close" data-close aria-label="Close">✕</button>
+      <div class="sheet-bar">
+        <button class="icon-btn" data-close aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div class="sheet-title" id="detailTitle"></div>
+        <button class="icon-btn" id="detailFav" aria-label="Favourite">
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>
+        </button>
+      </div>
       <div id="detailBody"></div>
     </div>
   </div>
@@ -104,7 +115,7 @@
   <div id="onboarding" class="overlay onboarding" hidden>
     <div class="chat">
       <div class="chat-head">
-        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--panel-2)"/><path d="M5 22l7-8 5 5 10-11" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--surface-2)"/><path d="M6 21l6-7 5 5 9-10" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div><b>SignalPilot</b><div class="muted small">Setting up your profile</div></div>
         <div class="progress"><span id="obProgress"></span></div>
       </div>

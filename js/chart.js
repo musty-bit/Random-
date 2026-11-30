@@ -17,9 +17,9 @@ const Chart = (() => {
 
     const levels = [];
     if (sig.action !== "WAIT") {
-      levels.push({ p: sig.entry, c: "#60a5fa", label: sig.entryType === "limit" ? "LIMIT ENTRY" : "ENTRY" });
-      levels.push({ p: sig.sl, c: "#f43f5e", label: "STOP LOSS" });
-      sig.tps.forEach((tp, i) => levels.push({ p: tp, c: "#22c55e", label: `TP${i + 1}` }));
+      levels.push({ p: sig.entry, c: "#6d8cff", label: sig.entryType === "limit" ? "LIMIT ENTRY" : "ENTRY" });
+      levels.push({ p: sig.sl, c: "#ff5c70", label: "STOP LOSS" });
+      sig.tps.forEach((tp, i) => levels.push({ p: tp, c: "#2fcf7f", label: `TP${i + 1}` }));
     }
 
     let hi = Math.max(...cs.map((k) => k.h), ...levels.map((l) => l.p));
@@ -35,7 +35,7 @@ const Chart = (() => {
     const x = (i) => i * barW + barW / 2;
 
     // grid
-    ctx.strokeStyle = "rgba(139,152,180,0.08)";
+    ctx.strokeStyle = "rgba(138,150,173,0.07)";
     ctx.lineWidth = 1;
     ctx.fillStyle = "#8b98b4";
     ctx.font = "11px system-ui, sans-serif";
@@ -49,16 +49,16 @@ const Chart = (() => {
     // risk / reward zones
     if (sig.action !== "WAIT") {
       const x0 = x(showN - 1);
-      ctx.fillStyle = "rgba(244,63,94,0.10)";
+      ctx.fillStyle = "rgba(255,92,112,0.08)";
       ctx.fillRect(x0, Math.min(y(sig.entry), y(sig.sl)), plotW - x0, Math.abs(y(sig.entry) - y(sig.sl)));
-      ctx.fillStyle = "rgba(34,197,94,0.10)";
+      ctx.fillStyle = "rgba(47,207,127,0.08)";
       ctx.fillRect(x0, Math.min(y(sig.entry), y(sig.tps[2])), plotW - x0, Math.abs(y(sig.entry) - y(sig.tps[2])));
     }
 
     // candles
     cs.forEach((k, i) => {
       const up = k.c >= k.o;
-      ctx.strokeStyle = ctx.fillStyle = up ? "#22c55e" : "#f43f5e";
+      ctx.strokeStyle = ctx.fillStyle = up ? "#2fcf7f" : "#ff5c70";
       ctx.beginPath();
       ctx.moveTo(Math.round(x(i)) + 0.5, y(k.h));
       ctx.lineTo(Math.round(x(i)) + 0.5, y(k.l));

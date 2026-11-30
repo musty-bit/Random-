@@ -140,12 +140,13 @@ const Engine = (() => {
     const dir = score > 0 ? 1 : -1;
 
     // ---- Mode filters ----
-    const blockers = [];
-    if (confidence < mode.minConfidence) blockers.push(`Confidence ${confidence}% is below the ${mode.label} minimum of ${mode.minConfidence}%.`);
-    if (mode.needHtf && htfTrend !== dir) blockers.push(`${mode.label} mode needs the ${style.htfLabel} trend to agree – it doesn't right now.`);
-    if (!isNaN(adx) && adx < mode.minAdx) blockers.push(`Trend strength (ADX ${adx.toFixed(0)}) is below ${mode.minAdx}; ${mode.label} mode avoids choppy markets.`);
-    if (volPct > mode.maxVolPct) blockers.push(`Volatility is unusually high (top ${100 - volPct}% of recent bars) – too unpredictable for ${mode.label} mode.`);
-    if (modeKey === "safe" && ((dir === 1 && r > 70) || (dir === -1 && r < 30))) blockers.push(`RSI is stretched in the trade direction – waiting for a pullback.`);
+    const blockers = [], shorts = [];
+    const block = (short, text) => { shorts.push(short); blockers.push(text); };
+    if (confidence < mode.minConfidence) block("Signal too weak", `Confidence ${confidence}% is below the ${mode.label} minimum of ${mode.minConfidence}%.`);
+    if (mode.needHtf && htfTrend !== dir) block("Bigger trend disagrees", `${mode.label} mode needs the ${style.htfLabel} trend to agree – it doesn't right now.`);
+    if (!isNaN(adx) && adx < mode.minAdx) block("Choppy market", `Trend strength (ADX ${adx.toFixed(0)}) is below ${mode.minAdx}; ${mode.label} mode avoids choppy markets.`);
+    if (volPct > mode.maxVolPct) block("Too volatile", `Volatility is unusually high (top ${100 - volPct}% of recent bars) – too unpredictable for ${mode.label} mode.`);
+    if (modeKey === "safe" && ((dir === 1 && r > 70) || (dir === -1 && r < 30))) block("Waiting for a pullback", `RSI is stretched in the trade direction – waiting for a pullback.`);
 
     const ctx = { price, atr, adx, rsi: r, volPct, htfTrend, e20, e50, e200, swingHigh, swingLow, score };
     const base = { asset, styleKey, modeKey, at: Date.now(), lastBarTime: candles[n - 1].t, confidence, factors, ctx };
@@ -156,6 +157,7 @@ const Engine = (() => {
         action: "WAIT",
         leaning: score > 10 ? "BUY" : score < -10 ? "SELL" : null,
         blockers,
+        reason: shorts[0],
       };
     }
 

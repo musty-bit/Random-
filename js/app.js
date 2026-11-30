@@ -26,6 +26,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const STAR = `<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>`;
+  const CHEV = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>`;
 
   function load() {
     try {
@@ -40,6 +42,11 @@
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignore */ }
   }
+
+  const MARKET_NAME = { forex: "Forex", crypto: "Crypto", stocks: "Stocks" };
+  const short = (a) => (a.market === "forex" ? a.base : a.market === "crypto" ? a.ticker : a.id).slice(0, 4);
+  const sizeText = (sz) => (sz.unitLabel === "lots" ? `${sz.lots.toFixed(2)} lots` : `${sz.units} ${sz.unitLabel}`);
+  const actionWord = (sig) => (sig.action === "BUY" ? "Buy" : sig.action === "SELL" ? "Sell" : "Wait");
 
   // ------------------------------------------------------------------
   // Market context (sessions, open/closed)
@@ -61,57 +68,42 @@
     if (inS(ny, 8, 17)) sessions.push("New York");
     const stocksOpen = !["Sat", "Sun"].includes(ny.wd) && ny.h >= 9.5 && ny.h < 16;
     const overlap = sessions.includes("London") && sessions.includes("New York");
-    const cryptoWeekend = ["Sat", "Sun"].includes(ny.wd);
-    return { forexOpen: !weekend, sessions, overlap, stocksOpen, cryptoWeekend, nyWd: ny.wd };
+    return { forexOpen: !weekend, sessions, overlap, stocksOpen, cryptoWeekend: ["Sat", "Sun"].includes(ny.wd) };
   }
   function contextAdvice(market, styleKey) {
     const c = context();
     if (market === "forex") {
-      if (!c.forexOpen) return "Forex is closed for the weekend. Signals use Friday's close – re-check when it opens Sunday evening (NY time).";
-      if (styleKey === "scalp" && !c.overlap && !c.sessions.includes("London") && !c.sessions.includes("New York"))
-        return `Only the ${c.sessions.join(" & ") || "quiet"} session is open – spreads are wider and moves smaller. Scalping works best in the London / New York sessions.`;
-      if (c.overlap) return "London & New York overlap – the most liquid time of the day. Good for scalping and short-term entries.";
-      return `Active session: ${c.sessions.join(", ") || "none"}.`;
+      if (!c.forexOpen) return "Forex is closed for the weekend. These levels use Friday's close, so check again when it reopens on Sunday evening (New York time).";
+      if (styleKey === "scalp" && !c.sessions.includes("London") && !c.sessions.includes("New York"))
+        return `Only the ${c.sessions.join(" & ") || "quiet"} session is open, so spreads are wider and moves smaller. Scalping works best during London and New York hours.`;
+      if (c.overlap) return "London and New York are both open. This is the busiest, most liquid time of the day.";
+      return `Open now: ${c.sessions.join(", ") || "no major session"}.`;
     }
     if (market === "stocks") {
-      if (!c.stocksOpen) return "US stock market is closed now (opens 9:30 New York time). Place a limit order for the open, or wait for the new data.";
-      return "US market is open (9:30–16:00 New York time). Avoid entering in the first 15 minutes – it's the most erratic part of the day.";
+      if (!c.stocksOpen) return "The US stock market is closed (it's open 9:30–16:00 New York time). You can place a limit order for the open.";
+      return "The US market is open. Avoid entering in the first 15 minutes after the open, when prices jump around the most.";
     }
-    if (c.cryptoWeekend) return "Crypto trades 24/7, but weekend liquidity is thinner – expect sudden spikes. Keep sizes small.";
-    return "Crypto trades 24/7. The biggest moves usually come when US markets are open.";
+    if (c.cryptoWeekend) return "Crypto trades all weekend, but with fewer traders, so sudden spikes are more likely. Keep sizes small.";
+    return "Crypto trades 24/7. The biggest moves usually happen while US markets are open.";
   }
-
-  function renderContext() {
+  function contextLine() {
     const c = context();
-    const pills = [];
-    pills.push(`<span class="pill"><span class="dot ${c.forexOpen ? "live" : ""}"></span>Forex ${c.forexOpen ? "open" : "closed"}${c.sessions.length ? " · " + c.sessions.join(" + ") : ""}</span>`);
-    pills.push(`<span class="pill"><span class="dot ${c.stocksOpen ? "live" : ""}"></span>US stocks ${c.stocksOpen ? "open" : "closed"}</span>`);
-    pills.push(`<span class="pill"><span class="dot live"></span>Crypto 24/7${c.cryptoWeekend ? " (weekend)" : ""}</span>`);
-    pills.push(`<span class="pill">Mode: <b>${MODES[state.mode].label}</b> · risk ${MODES[state.mode].riskPct}% / trade</span>`);
-    $("#contextBar").innerHTML = pills.join("");
-  }
-
-  function renderDataStatus() {
-    const hasKey = !!state.profile.apiKey;
-    const items = [`<span class="pill"><span class="dot live"></span>Crypto: live (Binance)</span>`];
-    if (hasKey) items.push(`<span class="pill"><span class="dot live"></span>Forex & stocks: live (Twelve Data)</span>`);
-    else items.push(`<span class="pill"><span class="dot demo"></span>Forex & stocks: DEMO data · <button class="linkish" data-goto-key>add free API key</button></span>`);
-    const demoNow = [...results.values()].some((r) => r.data.source === "demo" && r.sig.asset.market === "crypto");
-    if (demoNow) items[0] = `<span class="pill"><span class="dot demo"></span>Crypto: Binance unreachable – DEMO data</span>`;
-    $("#dataStatus").innerHTML = items.join("");
-    const btn = $("[data-goto-key]");
-    if (btn) btn.onclick = () => { switchTab("profile"); setTimeout(() => $("#pf-apiKey")?.focus(), 50); };
+    const bits = [];
+    if (state.profile.markets.includes("forex")) bits.push(c.forexOpen ? `${c.sessions.length ? c.sessions.join(" + ") : "Forex"} session open` : "Forex closed");
+    if (state.profile.markets.includes("stocks")) bits.push(c.stocksOpen ? "US stocks open" : "US stocks closed");
+    return bits.join(" · ");
   }
 
   // ------------------------------------------------------------------
   // Tabs / mode
   // ------------------------------------------------------------------
   function switchTab(t) {
-    $$(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
+    $$(".nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
     $$(".tab").forEach((s) => s.classList.toggle("active", s.id === "tab-" + t));
     if (t === "history") renderHistory();
     if (t === "profile") renderProfile();
     if (t === "markets") renderMarkets();
+    window.scrollTo(0, 0);
   }
   function renderMode() {
     $$(".mode-switch button").forEach((b) => {
@@ -120,9 +112,11 @@
     });
   }
   function setMode(m) {
-    state.mode = m; save(); renderMode(); renderContext();
+    if (m === state.mode) return;
+    state.mode = m; save(); renderMode();
     reanalyzeAll();
-    toast(`${MODES[m].label} mode: risk ${MODES[m].riskPct}% per trade, min confidence ${MODES[m].minConfidence}%.`);
+    const d = { safe: "Fewer signals, only the strongest setups.", balanced: "A mix of safety and opportunity.", risky: "More signals, bigger targets, more losses." }[m];
+    toast(`<b>${MODES[m].label}</b>: ${MODES[m].riskPct}% risk per trade. ${d}`);
   }
 
   // ------------------------------------------------------------------
@@ -133,6 +127,7 @@
     if (s && STYLES[s]) return s;
     return state.profile.styles[0] || "short";
   }
+  const resultFor = (id) => results.get(`${id}|${styleFor(id)}`);
 
   async function analyzeOne(id, styleKey) {
     const asset = ASSET_BY_ID[id];
@@ -147,8 +142,7 @@
 
   function reanalyzeAll() {
     for (const [k, r] of results) {
-      const sig = Engine.analyze(r.sig.asset, r.data.candles, r.sig.styleKey, state.mode);
-      results.set(k, { sig, data: r.data });
+      results.set(k, { sig: Engine.analyze(r.sig.asset, r.data.candles, r.sig.styleKey, state.mode), data: r.data });
     }
     renderSignals();
     if (detailKey) renderDetail();
@@ -158,85 +152,102 @@
   async function refreshAll() {
     if (refreshing) return;
     refreshing = true;
-    $("#refreshBtn").disabled = true;
-    $("#refreshBtn").textContent = "↻ Updating…";
-    renderSignals(true);
-    const jobs = state.favourites.map((id) => analyzeOne(id, styleFor(id)).then(() => renderSignals()).catch((e) => console.warn(id, e)));
-    await Promise.all(jobs);
-    refreshing = false;
-    $("#refreshBtn").disabled = false;
-    $("#refreshBtn").textContent = "↻ Refresh";
+    $("#refreshBtn").classList.add("spin");
     renderSignals();
-    renderDataStatus();
-    renderContext();
+    await Promise.all(state.favourites.map((id) => analyzeOne(id, styleFor(id)).then(renderSignals).catch((e) => console.warn(id, e))));
+    refreshing = false;
+    $("#refreshBtn").classList.remove("spin");
+    renderSignals();
     scheduleRefresh();
   }
-
   function scheduleRefresh() {
     clearTimeout(refreshTimer);
     const usesScalp = state.favourites.some((id) => styleFor(id) === "scalp");
     refreshTimer = setTimeout(refreshAll, usesScalp ? 60e3 : 5 * 60e3);
   }
 
-  function cardHTML(id) {
-    const asset = ASSET_BY_ID[id];
-    const styleKey = styleFor(id);
-    const r = results.get(`${id}|${styleKey}`);
-    const styleChips = Object.entries(STYLES).map(([k, s]) =>
-      `<button class="chip ${k === styleKey ? "on" : ""}" data-style="${k}" data-id="${id}">${s.label}</button>`).join("");
-    const head = (badge, cls) => `
-      <div class="card-top">
-        <div><div class="asset-name">${esc(asset.name)}${r && r.data.source === "demo" ? '<span class="demo-tag">DEMO</span>' : ""}</div>
-        <div class="asset-sub">${marketLabel(asset.market)} · ${STYLES[styleKey].tfLabel} chart</div></div>
-        <span class="badge ${cls}">${badge}</span>
-      </div>
-      <div class="style-chips">${styleChips}</div>`;
-    if (!r) return `<div class="card" data-open="${id}">${head("…", "LOADING")}<div class="wait-text">Analysing ${esc(asset.name)}…</div></div>`;
-    const { sig } = r;
-    const confColor = sig.action === "WAIT" ? "var(--wait)" : sig.action === "BUY" ? "var(--buy)" : "var(--sell)";
-    const conf = `<div class="conf">Confidence <div class="conf-bar"><span style="width:${sig.confidence}%;background:${confColor}"></span></div> ${sig.confidence}%</div>`;
-    if (sig.action === "WAIT") {
-      return `<div class="card" data-open="${id}">${head("WAIT", "WAIT")}${conf}
-        <div class="wait-text">${sig.leaning ? `Leaning <b>${sig.leaning}</b>, but ` : ""}${esc(sig.blockers[0])}</div>
-        <div class="card-foot"><span>Price ${fmt(sig.ctx.price, asset)}</span><span>Tap for full analysis →</span></div></div>`;
-    }
+  function tradeCard(id) {
+    const { sig, data } = resultFor(id);
+    const a = sig.asset;
     const sz = Engine.size(sig, state.profile);
-    return `<div class="card" data-open="${id}">${head(sig.action === "BUY" ? "▲ BUY" : "▼ SELL", sig.action)}${conf}
-      <div class="levels">
-        <div class="lvl en"><div class="k">${sig.entryType === "limit" ? "Limit entry" : "Entry"}</div><div class="v">${fmt(sig.entry, asset)}</div></div>
-        <div class="lvl sl"><div class="k">Stop loss</div><div class="v">${fmt(sig.sl, asset)}</div></div>
-        <div class="lvl tp"><div class="k">TP1 / TP2</div><div class="v">${fmt(sig.tps[0], asset)}</div></div>
+    const color = sig.action === "BUY" ? "var(--buy)" : "var(--sell)";
+    return `<button class="sig-card" data-open="${id}">
+      <div class="sig-head">
+        <div><div class="sig-name">${esc(a.name)}</div>
+        <div class="sig-meta">${MARKET_NAME[a.market]} · ${STYLES[sig.styleKey].label}${data.source === "demo" ? " · demo prices" : ""}</div></div>
+        <span class="tag ${sig.action}">${sig.action}</span>
       </div>
-      <div class="card-foot">
-        <span>Size <b>${sizeText(sz)}</b> · risk ${money(sz.risk, sz.ccy)}</span>
-        <span>Hold ${STYLES[styleKey].hold}</span>
-      </div></div>`;
+      <div class="sig-levels">
+        <div><div class="k">${sig.entryType === "limit" ? "Limit at" : "Entry"}</div><div class="v entry">${fmt(sig.entry, a)}</div></div>
+        <div><div class="k">Stop loss</div><div class="v stop">${fmt(sig.sl, a)}</div></div>
+        <div><div class="k">Target</div><div class="v target">${fmt(sig.tps[0], a)}</div></div>
+      </div>
+      <div class="sig-foot">
+        <span><b>${sizeText(sz)}</b> · risk ${money(sz.risk, sz.ccy)}</span>
+        <span class="meter"><i><span style="width:${sig.confidence}%;background:${color}"></span></i>${sig.confidence}%</span>
+      </div>
+    </button>`;
   }
 
-  function sizeText(sz) {
-    return sz.unitLabel === "lots" ? `${sz.lots.toFixed(2)} lots` : `${sz.units} ${sz.unitLabel}`;
+  function watchRow(id) {
+    const a = ASSET_BY_ID[id];
+    const r = resultFor(id);
+    const sub = !r ? "Analysing…" : `${r.sig.leaning ? `Leaning ${r.sig.leaning.toLowerCase()} · ` : ""}${r.sig.reason}`;
+    return `<button class="row" data-open="${id}">
+      <span class="mk-badge">${esc(short(a))}</span>
+      <span class="grow"><span class="title">${esc(a.name)}</span><span class="sub" style="display:block">${esc(sub)}</span></span>
+      <span class="end num">${r ? fmt(r.sig.ctx.price, a) : ""}</span>
+      <span class="chev">${CHEV}</span>
+    </button>`;
   }
-  function marketLabel(m) { return { forex: "💱 Forex", crypto: "🪙 Crypto", stocks: "📈 Stocks" }[m]; }
 
   function renderSignals() {
     const list = $("#signalList");
-    const name = state.profile.name ? `, ${esc(state.profile.name)}` : "";
-    $("#greeting").innerHTML = `Your signals${name}`;
+    const h = new Date().getHours();
+    const hello = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+    $("#greeting").textContent = state.profile.name ? `${hello}, ${state.profile.name}` : "Your signals";
+
     if (!state.favourites.length) {
-      list.innerHTML = `<div class="empty">You have no favourite markets yet.<br>Pick the markets you trade and the bot will watch them for you.<br><button class="btn" data-goto="markets">⭐ Choose markets</button></div>`;
+      $("#signalsSub").textContent = contextLine();
+      $("#notice").innerHTML = "";
+      list.innerHTML = `<div class="empty"><h3>No markets yet</h3>Pick the markets you trade and the bot will watch them for you.<br><button class="btn" data-goto="markets">Choose markets</button></div>`;
       $("[data-goto]", list).onclick = () => switchTab("markets");
       return;
     }
-    // Actionable signals first, then by confidence
-    const order = [...state.favourites].sort((a, b) => {
-      const ra = results.get(`${a}|${styleFor(a)}`), rb = results.get(`${b}|${styleFor(b)}`);
-      const sa = ra ? (ra.sig.action === "WAIT" ? 0 : 100) + ra.sig.confidence : -1;
-      const sb = rb ? (rb.sig.action === "WAIT" ? 0 : 100) + rb.sig.confidence : -1;
-      return sb - sa;
-    });
-    list.innerHTML = order.map(cardHTML).join("");
-    const active = order.filter((id) => results.get(`${id}|${styleFor(id)}`)?.sig.action !== "WAIT" && results.has(`${id}|${styleFor(id)}`)).length;
-    $("#signalsSub").textContent = `${active} active signal${active === 1 ? "" : "s"} across ${state.favourites.length} favourite${state.favourites.length === 1 ? "" : "s"} · sized for ${money(+state.profile.balance, state.profile.currency)}`;
+
+    const loaded = state.favourites.filter((id) => resultFor(id));
+    const trades = loaded.filter((id) => resultFor(id).sig.action !== "WAIT")
+      .sort((x, y) => resultFor(y).sig.confidence - resultFor(x).sig.confidence);
+    const watching = state.favourites.filter((id) => !trades.includes(id));
+
+    const n = trades.length;
+    $("#signalsSub").textContent = (loaded.length ? `${n} trade${n === 1 ? "" : "s"} ready` : "Checking your markets…") +
+      (contextLine() ? ` · ${contextLine()}` : "");
+
+    // demo notice
+    const demoMarkets = new Set(loaded.filter((id) => resultFor(id).data.source === "demo").map((id) => ASSET_BY_ID[id].market));
+    if (demoMarkets.size) {
+      const names = [...demoMarkets].map((m) => MARKET_NAME[m].toLowerCase());
+      const what = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+      const fixable = [...demoMarkets].some((m) => m !== "crypto") && !state.profile.apiKey;
+      $("#notice").innerHTML = `<div class="notice"><span>Prices for ${what} are <b>demo data</b>, not the real market. Don't trade from them.</span>${fixable ? `<button data-key>Get live prices</button>` : ""}</div>`;
+      const k = $("[data-key]");
+      if (k) k.onclick = () => { switchTab("profile"); setTimeout(() => $("#pf-apiKey")?.focus(), 60); };
+    } else $("#notice").innerHTML = "";
+
+    let html = "";
+    if (!loaded.length) {
+      html = `<div class="cards">${state.favourites.slice(0, 3).map(() => `<div class="skeleton"></div>`).join("")}</div>`;
+    } else {
+      html += `<div class="section-title">Ready to trade · ${n}</div>`;
+      html += n
+        ? `<div class="cards">${trades.map(tradeCard).join("")}</div>`
+        : `<div class="empty"><h3>Nothing worth trading right now</h3>None of your markets has a strong enough setup in <b>${MODES[state.mode].label}</b> mode. Waiting is fine. You'll get an alert when that changes.</div>`;
+      if (watching.length) {
+        html += `<div class="section-title">Watching · ${watching.length}</div><div class="list">${watching.map(watchRow).join("")}</div>`;
+      }
+    }
+    list.innerHTML = html;
   }
 
   // ------------------------------------------------------------------
@@ -257,13 +268,13 @@
     });
     state.history = state.history.slice(0, 300);
     save();
-    if (prev !== undefined) notify(sig); // don't spam on the very first analysis
+    if (prev !== undefined) notify(sig); // don't alert on the very first analysis
   }
 
   function notify(sig) {
     const a = sig.asset;
-    const text = `${sig.action} ${a.name} @ ${fmt(sig.entry, a)} · SL ${fmt(sig.sl, a)} · TP ${fmt(sig.tps[0], a)} (${STYLES[sig.styleKey].label})`;
-    toast(`<b>New signal:</b> ${esc(text)}`, sig.action, () => openDetail(a.id, sig.styleKey));
+    const text = `${sig.action} ${a.name} at ${fmt(sig.entry, a)} · stop ${fmt(sig.sl, a)} · target ${fmt(sig.tps[0], a)}`;
+    toast(`<b>New signal</b><br>${esc(text)}`, sig.action, () => openDetail(a.id, sig.styleKey));
     if (state.notify && "Notification" in window && Notification.permission === "granted") {
       try { new Notification(`SignalPilot: ${sig.action} ${a.name}`, { body: text }); } catch (e) { /* ignore */ }
     }
@@ -304,29 +315,27 @@
     const H = state.history;
     const closed = H.filter((h) => h.status === "win" || h.status === "loss");
     const wins = closed.filter((h) => h.status === "win").length;
-    const real = H.filter((h) => !h.demo).length;
+    const running = H.filter((h) => h.status === "open" || h.status === "pending").length;
     $("#historyStats").innerHTML = `
-      <div class="stat"><div class="muted small">Signals</div><div class="v">${H.length}</div></div>
-      <div class="stat"><div class="muted small">Hit a target</div><div class="v" style="color:var(--buy)">${wins}</div></div>
-      <div class="stat"><div class="muted small">Stopped out</div><div class="v" style="color:var(--sell)">${closed.length - wins}</div></div>
-      <div class="stat"><div class="muted small">Win rate (closed)</div><div class="v">${closed.length ? Math.round((wins / closed.length) * 100) + "%" : "–"}</div></div>
-      <div class="stat"><div class="muted small">On live data</div><div class="v">${real}</div></div>`;
-    if (!H.length) { $("#historyList").innerHTML = `<div class="empty">No signals yet. When the bot gives a BUY or SELL on one of your favourites it will be logged here and checked against what price did next.</div>`; return; }
-    const label = (h) => ({
-      open: "● Running", pending: "◌ Waiting for fill", expired: "Expired", loss: "✕ Stop loss",
-      win: `✓ TP${h.hit} hit`,
-    }[h.status]);
-    $("#historyList").innerHTML = H.map((h) => {
+      <div class="stat"><small>Signals</small><b>${H.length}</b></div>
+      <div class="stat"><small>Win rate</small><b>${closed.length ? Math.round((wins / closed.length) * 100) + "%" : "–"}</b></div>
+      <div class="stat"><small>Running</small><b>${running}</b></div>`;
+    if (!H.length) {
+      $("#historyList").innerHTML = `<div class="empty"><h3>No signals yet</h3>Every BUY or SELL on your favourites will be saved here and checked against what the price did next.</div>`;
+      return;
+    }
+    const label = (h) => ({ open: "Running", pending: "Waiting to fill", expired: "Expired", loss: "Stopped out", win: `Hit target ${h.hit}` }[h.status]);
+    const cls = { open: "open", pending: "open", expired: "expired", loss: "loss", win: "win" };
+    $("#historyList").innerHTML = `<div class="list">${H.map((h) => {
       const a = ASSET_BY_ID[h.assetId];
-      const cls = { open: "open", pending: "open", expired: "expired", loss: "loss", win: "win" }[h.status];
-      return `<div class="hrow">
-        <div><b>${esc(a.name)}</b>${h.demo ? '<span class="demo-tag">DEMO</span>' : ""}<div class="muted small">${new Date(h.at).toLocaleString()}</div></div>
-        <div><span class="badge ${h.action}">${h.action}</span></div>
-        <div class="hide-sm mono">${fmt(h.entry, a)}<div class="muted small">entry</div></div>
-        <div class="hide-sm mono">${fmt(h.sl, a)}<div class="muted small">SL</div></div>
-        <div class="muted small">${STYLES[h.styleKey].label}<br>${MODES[h.modeKey].label}</div>
-        <div class="status ${cls}">${label(h)}</div></div>`;
-    }).join("");
+      const d = new Date(h.at);
+      return `<div class="row">
+        <span class="mk-badge">${esc(short(a))}</span>
+        <span class="grow"><span class="title">${esc(a.name)}</span> <span class="tag ${h.action}" style="margin-left:6px">${h.action}</span>
+          <span class="sub" style="display:block">${d.toLocaleDateString([], { day: "numeric", month: "short" })} ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${STYLES[h.styleKey].label} · at ${fmt(h.entry, a)}${h.demo ? " · demo" : ""}</span></span>
+        <span class="end status ${cls[h.status]}">${label(h)}</span>
+      </div>`;
+    }).join("")}</div>`;
   }
 
   // ------------------------------------------------------------------
@@ -337,10 +346,12 @@
     detailOverride = {};
     detailPlatform = null;
     $("#detail").hidden = false;
+    $("#detail").scrollTop = 0;
     document.body.style.overflow = "hidden";
+    setDetailHeader();
     if (!results.has(`${id}|${detailKey.styleKey}`)) {
-      $("#detailBody").innerHTML = `<p class="muted">Analysing ${esc(ASSET_BY_ID[id].name)}…</p>`;
-      try { await analyzeOne(id, detailKey.styleKey); } catch (e) { $("#detailBody").innerHTML = `<p>Could not load data: ${esc(e.message)}</p>`; return; }
+      $("#detailBody").innerHTML = `<div class="skeleton"></div><div class="skeleton" style="height:280px"></div>`;
+      try { await analyzeOne(id, detailKey.styleKey); } catch (e) { $("#detailBody").innerHTML = `<p>Couldn't load prices: ${esc(e.message)}</p>`; return; }
     }
     renderDetail();
   }
@@ -350,135 +361,133 @@
     detailKey = null;
     renderSignals();
   }
+  function setDetailHeader() {
+    const a = ASSET_BY_ID[detailKey.id];
+    const style = STYLES[detailKey.styleKey];
+    $("#detailTitle").innerHTML = `<b>${esc(a.name)}</b><span>${MARKET_NAME[a.market]} · ${style.tfLabel} chart</span>`;
+    $("#detailFav").classList.toggle("on", state.favourites.includes(a.id));
+  }
 
   function renderDetail() {
     const { id, styleKey } = detailKey;
     const r = results.get(`${id}|${styleKey}`);
     if (!r) return;
+    setDetailHeader();
     const { sig, data } = r;
     const a = sig.asset;
     const style = STYLES[styleKey];
+    const mode = MODES[sig.modeKey];
     const profile = { ...state.profile, ...detailOverride };
-    const fav = state.favourites.includes(id);
-    const styleChips = Object.entries(STYLES).map(([k, s]) =>
-      `<button class="chip ${k === styleKey ? "on" : ""}" data-dstyle="${k}">${s.label}</button>`).join("");
-    const srcTag = data.source === "demo"
-      ? `<span class="demo-tag">DEMO DATA – not real prices</span>`
-      : `<span class="pill small"><span class="dot live"></span>Live · ${data.provider}</span>`;
+    const trade = sig.action !== "WAIT";
+    const isFx = a.market === "forex";
 
-    let html = `
-      <div class="d-head">
-        <span class="big">${esc(a.name)}</span>
-        <span class="badge ${sig.action}">${sig.action === "BUY" ? "▲ BUY" : sig.action === "SELL" ? "▼ SELL" : "WAIT"}</span>
-        ${srcTag}
-        <button class="chip ${fav ? "on" : ""}" data-dfav>${fav ? "★ Favourite" : "☆ Add to favourites"}</button>
-      </div>
-      <div class="muted small" style="margin-top:4px">${marketLabel(a.market)} · ${style.tfLabel} chart, confirmed on the ${style.htfLabel} · ${MODES[sig.modeKey].label} mode · updated ${new Date(data.at).toLocaleTimeString()}</div>
-      <div class="style-chips">${styleChips}</div>`;
+    let html = `<div class="seg">${Object.entries(STYLES).map(([k, s]) =>
+      `<button class="${k === styleKey ? "on" : ""}" data-dstyle="${k}">${s.label}</button>`).join("")}</div>`;
 
-    if (sig.action === "WAIT") {
-      html += `<div class="verdict WAIT"><b>No trade right now.</b> ${sig.leaning ? `The market is leaning <b>${sig.leaning}</b> (confidence ${sig.confidence}%), but:` : "There's no clear edge:"}
-        <ul>${sig.blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
-        <div class="small muted">Waiting is a position too. The bot will notify you when conditions line up${state.mode !== "risky" ? " – or switch to a riskier mode to see more aggressive setups" : ""}.</div></div>`;
-    } else {
-      const verb = sig.action === "BUY" ? "Buy" : "Sell";
-      html += `<div class="verdict ${sig.action}">
-        <b>${verb} ${esc(a.name)} ${sig.entryType === "limit" ? `with a limit order at ${fmt(sig.entry, a)}` : `now at ~${fmt(sig.entry, a)}`}.</b>
-        Stop loss <b>${fmt(sig.sl, a)}</b>, take profit <b>${fmt(sig.tps[0], a)}</b> → <b>${fmt(sig.tps[1], a)}</b> → <b>${fmt(sig.tps[2], a)}</b>.
-        This is a <b>${style.label.toLowerCase()}</b> trade: plan to hold <b>${style.hold}</b>. Confidence <b>${sig.confidence}%</b>.
-        ${sig.entryType === "limit" ? `<div class="small" style="margin-top:6px">Price has run ${sig.dir === 1 ? "up" : "down"} too far from its average, so the bot suggests waiting for a pullback instead of chasing.</div>` : ""}
+    // ---- Hero ----
+    if (trade) {
+      const title = sig.entryType === "limit" ? `${actionWord(sig)} at ${fmt(sig.entry, a)}` : `${actionWord(sig)} now`;
+      html += `<div class="hero ${sig.action}">
+        <div class="action">${title}</div>
+        <div class="lead">${style.label} trade · hold ${style.hold}</div>
+        ${sig.entryType === "limit" ? `<p class="small muted" style="margin-top:8px">Price has moved too far too fast. Place a limit order and let it come back to you. Don't chase it.</p>` : ""}
+        <div class="facts">
+          <span>Confidence<b>${sig.confidence}%</b></span>
+          <span>Reward : risk<b>${sig.rr[1]} : 1</b></span>
+          <span>Time to target<b>${sig.expectedTime}</b></span>
+        </div>
       </div>`;
+    } else {
+      html += `<div class="hero WAIT">
+        <div class="action">Wait</div>
+        <div class="lead">${esc(sig.reason)}${sig.leaning ? ` · leaning ${sig.leaning.toLowerCase()}` : ""}</div>
+        <ul>${sig.blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
+        <p class="small muted" style="margin-top:10px">No trade is better than a bad trade. ${state.favourites.includes(id) ? "You'll get an alert when this changes." : "Star this market to get an alert when it changes."}</p>
+      </div>`;
+    }
+    if (data.source === "demo") html += `<div class="notice" style="margin:0"><span>These are <b>demo prices</b>, not the real market. Don't trade from this signal.</span></div>`;
+
+    // ---- Levels ----
+    let sz;
+    if (trade) {
+      sz = Engine.size(sig, profile);
+      const dist = (p) => isFx ? `${(Math.abs(p - sig.entry) / a.pip).toFixed(1)} pips` : `${((Math.abs(p - sig.entry) / sig.entry) * 100).toFixed(2)}%`;
+      const row = (color, name, sub, price, pl, plColor) => `<div class="lv">
+        <span class="bar" style="background:${color}"></span>
+        <span class="name">${name}<small>${sub}</small></span>
+        <span class="price">${fmt(price, a)}</span>
+        <span class="pl" style="color:${plColor || "var(--muted)"}">${pl}</span></div>`;
+      html += `<div class="card"><h3>Levels</h3><div class="levels">
+        ${row("var(--entry)", sig.entryType === "limit" ? "Entry (limit order)" : "Entry", sig.entryType === "limit" ? `cancel if not filled in ${sig.expiry}` : "market price", sig.entry, "")}
+        ${row("var(--sell)", "Stop loss", dist(sig.sl), sig.sl, `−${money(sz.risk, sz.ccy)}`, "var(--sell)")}
+        ${sig.tps.map((tp, i) => row("var(--buy)", `Target ${i + 1}`, `${dist(tp)} · close ${mode.split[i]}%`, tp, `+${money((sz.profits[i] * mode.split[i]) / 100, sz.ccy)}`, "var(--buy)")).join("")}
+      </div></div>`;
     }
 
     html += `<div class="chart-wrap"><canvas id="dChart"></canvas></div>`;
 
-    if (sig.action !== "WAIT") {
-      const sz = Engine.size(sig, profile);
-      const isFx = a.market === "forex";
-      const dist = (p) => isFx
-        ? `${(Math.abs(p - sig.entry) / a.pip).toFixed(1)} pips<div class="muted small">${Math.round((Math.abs(p - sig.entry) / a.pip) * 10)} pts</div>`
-        : `${((Math.abs(p - sig.entry) / sig.entry) * 100).toFixed(2)}%`;
-      const split = MODES[sig.modeKey].split;
-      const rows = [
-        `<tr class="en"><td>${sig.entryType === "limit" ? "Limit entry" : "Entry"}</td><td>${fmt(sig.entry, a)}</td><td>–</td><td>–</td></tr>`,
-        `<tr class="sl"><td>Stop loss</td><td>${fmt(sig.sl, a)}</td><td>${dist(sig.sl)}</td><td style="color:var(--sell)">−${money(sz.risk, sz.ccy)}</td></tr>`,
-        ...sig.tps.map((tp, i) => `<tr class="tp"><td>TP${i + 1} <span class="muted small">(${sig.rr[i]}R · close ${split[i]}%)</span></td><td>${fmt(tp, a)}</td><td>${dist(tp)}</td><td style="color:var(--buy)">+${money((sz.profits[i] * split[i]) / 100, sz.ccy)}</td></tr>`),
-      ];
-      const totalProfit = sz.profits.reduce((s, p, i) => s + (p * split[i]) / 100, 0);
-      const plan = Platforms.steps(sig, sz, { ...profile, platforms: detailPlatform ? [detailPlatform] : profile.platforms });
-      const compatible = Object.entries(PLATFORMS).filter(([, p]) => p.markets.includes(a.market));
-      const currentPid = detailPlatform || Platforms.forMarket(profile, a.market);
-
-      html += `<div class="d-grid">
-        <div class="box">
-          <h3>🎯 Where to buy / sell</h3>
-          <table class="lv-table"><tr><th>Level</th><th>Price</th><th>Distance</th><th>P/L</th></tr>${rows.join("")}</table>
-          <div class="small muted" style="margin-top:8px">If every target is hit with the partial closes: <b style="color:var(--buy)">+${money(totalProfit, sz.ccy)}</b>. If the stop is hit first: <b style="color:var(--sell)">−${money(sz.risk, sz.ccy)}</b>.</div>
+    if (trade) {
+      // ---- Order size ----
+      const sub = isFx ? `${sz.units.toLocaleString()} ${a.base === "XAU" ? "oz" : "units"} · ${money(sz.pipValue, sz.ccy)} per pip` : `worth ${money(sz.notional, sz.ccy)}`;
+      html += `<div class="card"><h3>Your order</h3>
+        <div class="size-big">${sizeText(sz)}</div>
+        <div class="muted small">${sub}</div>
+        <div class="kv">
+          <div><small>Max loss</small><b style="color:var(--sell)">−${money(sz.risk, sz.ccy)}</b></div>
+          <div><small>Of account</small><b>${sz.riskPctReal.toFixed(1)}%</b></div>
+          <div><small>Margin</small><b>${money(sz.margin, sz.ccy)}</b></div>
         </div>
-        <div class="box">
-          <h3>💰 How much to put in</h3>
-          <div style="font-size:1.25rem;font-weight:750" class="mono">${sizeText(sz)}</div>
-          <div class="small muted">${isFx ? `= ${sz.units.toLocaleString()} ${a.base === "XAU" ? "oz" : "units"} · ${money(sz.pipValue, sz.ccy)} per pip` : `≈ ${money(sz.notional, sz.ccy)} position value`}</div>
-          <ul class="small" style="margin-top:8px">
-            <li>Risk if stopped out: <b>${money(sz.risk, sz.ccy)}</b> (${sz.riskPctReal.toFixed(2)}% of ${money(+profile.balance, sz.ccy)})</li>
-            <li>Margin needed: <b>${money(sz.margin, sz.ccy)}</b> at ${sz.lev}x leverage</li>
-            <li>Position value: ${money(sz.notional, sz.ccy)}</li>
-          </ul>
-          ${sz.warnings.map((w) => `<div class="warn">⚠️ ${esc(w)}</div>`).join("")}
-          <details style="margin-top:8px"><summary class="small">Adjust size (risk %, fixed amount, balance)</summary>
-            <div class="calc" style="margin-top:10px">
-              <label>Account balance (${esc(profile.currency)})<input type="number" min="0" step="any" data-ov="balance" value="${+profile.balance}"></label>
-              <label>Sizing method<select data-ov="sizing">
-                <option value="risk" ${profile.sizing !== "fixed" ? "selected" : ""}>By risk % (recommended)</option>
-                <option value="fixed" ${profile.sizing === "fixed" ? "selected" : ""}>Fixed amount I put in</option></select></label>
-              ${profile.sizing === "fixed"
-                ? `<label>Amount to put in (${esc(profile.currency)})<input type="number" min="0" step="any" data-ov="fixedAmount" value="${+profile.fixedAmount || ""}"></label>`
-                : `<label>Risk per trade %<input type="number" min="0.1" max="10" step="0.1" data-ov="riskOverride" value="${profile.riskOverride || MODES[sig.modeKey].riskPct}"></label>`}
-              <label>Leverage<input type="number" min="1" step="1" data-ov="leverage" value="${+profile.leverage || 1}"></label>
-            </div>
-          </details>
-        </div>
-      </div>
-      <div class="d-grid">
-        <div class="box">
-          <h3>🧭 How to execute on
-            <select data-dplatform style="margin-left:4px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg)">
-              ${compatible.map(([pid, p]) => `<option value="${pid}" ${pid === currentPid ? "selected" : ""}>${p.name}</option>`).join("")}
-            </select></h3>
-          <ol class="steps">${plan.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
-          ${plan.notes.map((n) => `<div class="warn">ℹ️ ${n}</div>`).join("")}
-        </div>
-        <div class="box">
-          <h3>⏱️ Managing the trade</h3>
-          <ul>${Platforms.management(sig).map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
-        </div>
+        ${sz.warnings.map((w) => `<div class="warn">${esc(w)}</div>`).join("")}
       </div>`;
+
+      // ---- Steps ----
+      const plan = Platforms.steps(sig, sz, { ...profile, platforms: detailPlatform ? [detailPlatform] : profile.platforms });
+      const currentPid = detailPlatform || Platforms.forMarket(profile, a.market);
+      const compatible = Object.entries(PLATFORMS).filter(([, p]) => p.markets.includes(a.market));
+      html += `<div class="card"><h3>How to place it</h3>
+        <select class="select" data-dplatform aria-label="Platform">${compatible.map(([pid, p]) => `<option value="${pid}" ${pid === currentPid ? "selected" : ""}>On ${p.name}</option>`).join("")}</select>
+        <ol class="steps">${plan.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
+        ${plan.notes.map((n) => `<p class="note">${n}</p>`).join("")}
+      </div>`;
+
+      // ---- Accordions ----
+      html += `<details class="acc"><summary>Managing the trade</summary><div class="acc-body"><ul>${Platforms.management(sig).map((m) => `<li>${esc(m)}</li>`).join("")}</ul></div></details>`;
     }
 
-    html += `<div class="d-grid">
-      <div class="box">
-        <h3>🔎 Why – the bot's research</h3>
-        ${sig.factors.map((f) => {
-          const cls = f.pts > 0 ? "pos" : f.pts < 0 ? "neg" : "zero";
-          return `<div class="factor"><span class="pts ${cls}">${f.pts > 0 ? "+" : ""}${f.pts || "·"}</span><span>${esc(f.text)}</span></div>`;
-        }).join("")}
-        <div class="small muted" style="margin-top:8px">Score ${sig.ctx.score.toFixed(0)} (−100 strong sell … +100 strong buy). ATR ${fmt(sig.ctx.atr, a)} · RSI ${sig.ctx.rsi.toFixed(0)} · ADX ${isNaN(sig.ctx.adx) ? "–" : sig.ctx.adx.toFixed(0)} · volatility percentile ${sig.ctx.volPct}.</div>
-      </div>
-      <div class="box">
-        <h3>🌍 Market context</h3>
-        <p style="margin:0">${esc(contextAdvice(a.market, styleKey))}</p>
-        ${data.source === "demo" ? `<div class="warn">These are <b>demo prices</b>, not the real market. ${esc(data.note || "")}. ${a.market !== "crypto" ? "Add a free Twelve Data API key in Profile for live forex & stock prices." : ""} Do not trade from demo signals.</div>` : ""}
-        <p class="small muted">Not covered by the bot: news, earnings, central bank decisions. Check an economic calendar before trading – high-impact news can blow through any stop.</p>
-        ${state.profile.experience === "beginner" ? `<details><summary class="small">📘 Beginner glossary</summary><ul class="small">
-          <li><b>Stop loss (SL)</b>: the price where your trade closes automatically to cap the loss.</li>
-          <li><b>Take profit (TP)</b>: the price where you lock in profit. TP1/2/3 = closing in parts.</li>
-          <li><b>Pip</b>: the 4th decimal in most forex pairs (2nd for JPY pairs). <b>Points</b> = 1/10 pip on MetaTrader.</li>
-          <li><b>Lot</b>: forex trade size. 1.00 = 100,000 units, 0.10 = mini, 0.01 = micro.</li>
-          <li><b>R</b>: your risk. 2R = a profit of twice what you risked.</li>
-          <li><b>Limit order</b>: an order that only fills at your price or better.</li></ul></details>` : ""}
-      </div>
-    </div>
-    <p class="small muted" style="margin-top:14px">⚠️ Educational technical analysis, not financial advice. The bot informs – you decide and execute. Past behaviour of indicators does not guarantee future results.</p>`;
+    html += `<details class="acc"><summary>Why the bot says this</summary><div class="acc-body">
+      ${sig.factors.map((f) => {
+        const c = f.pts > 0 ? "pos" : f.pts < 0 ? "neg" : "zero";
+        return `<div class="factor"><span class="pt ${c}">${f.pts > 0 ? "+" : ""}${f.pts || "·"}</span><span>${esc(f.text)}</span></div>`;
+      }).join("")}
+      <p class="small" style="margin-top:10px;color:var(--faint)">Score ${sig.ctx.score.toFixed(0)} on a scale from −100 (strong sell) to +100 (strong buy).</p>
+    </div></details>`;
+
+    if (trade) {
+      html += `<details class="acc" data-adjust><summary>Change the size</summary><div class="acc-body">
+        <div class="fields">
+          <label class="field">Account balance (${esc(profile.currency)})<input type="number" min="0" step="any" data-ov="balance" value="${+profile.balance}"></label>
+          <label class="field">Leverage<input type="number" min="1" step="1" data-ov="leverage" value="${+profile.leverage || 1}"></label>
+          <label class="field">Sizing method<select data-ov="sizing">
+            <option value="risk" ${profile.sizing !== "fixed" ? "selected" : ""}>By risk % (recommended)</option>
+            <option value="fixed" ${profile.sizing === "fixed" ? "selected" : ""}>Fixed amount per trade</option></select></label>
+          ${profile.sizing === "fixed"
+            ? `<label class="field">Amount to put in (${esc(profile.currency)})<input type="number" min="0" step="any" data-ov="fixedAmount" value="${+profile.fixedAmount || ""}"></label>`
+            : `<label class="field">Risk per trade (%)<input type="number" min="0.1" max="10" step="0.1" data-ov="riskOverride" value="${profile.riskOverride || mode.riskPct}"></label>`}
+        </div>
+        <p class="small" style="margin-top:10px">These changes only apply to this trade. To change your defaults, go to Profile.</p>
+      </div></details>`;
+    }
+
+    html += `<details class="acc"><summary>Market notes</summary><div class="acc-body">
+      <p>${esc(contextAdvice(a.market, styleKey))}</p>
+      <p style="margin-top:8px">The bot reads charts only. It doesn't see news, earnings or central-bank decisions, so check an economic calendar before you trade.</p>
+      ${state.profile.experience === "beginner" ? `<ul style="margin-top:10px">
+        <li><b>Stop loss</b>: the price where your trade closes automatically to limit your loss.</li>
+        <li><b>Target (take profit)</b>: the price where you lock in profit. Closing in parts at targets 1, 2 and 3 locks in some profit early.</li>
+        <li><b>Pip</b>: the 4th decimal on most forex pairs (2nd on JPY pairs). MetaTrader shows 10 <b>points</b> per pip.</li>
+        <li><b>Lot</b>: forex trade size. 1.00 = standard, 0.10 = mini, 0.01 = micro.</li>
+        <li><b>Limit order</b>: only fills at your price or better.</li></ul>` : ""}
+    </div></details>`;
 
     $("#detailBody").innerHTML = html;
     requestAnimationFrame(() => { const c = $("#dChart"); if (c) Chart.draw(c, data.candles, sig); });
@@ -493,16 +502,15 @@
       }
       renderDetail();
     }));
-    const favBtn = $("[data-dfav]");
-    if (favBtn) favBtn.onclick = () => { toggleFav(id); renderDetail(); };
     $$("[data-ov]").forEach((inp) => (inp.onchange = () => {
-      const k = inp.dataset.ov;
-      detailOverride[k] = inp.tagName === "SELECT" ? inp.value : +inp.value;
+      detailOverride[inp.dataset.ov] = inp.tagName === "SELECT" ? inp.value : +inp.value;
+      const y = $("#detail").scrollTop;
       renderDetail();
-      const d = $("#detailBody details"); if (d) d.open = true;
+      $("[data-adjust]").open = true;
+      $("#detail").scrollTop = y;
     }));
     const pSel = $("[data-dplatform]");
-    if (pSel) pSel.onchange = () => { detailPlatform = pSel.value; renderDetail(); };
+    if (pSel) pSel.onchange = () => { detailPlatform = pSel.value; const y = $("#detail").scrollTop; renderDetail(); $("#detail").scrollTop = y; };
   }
 
   // ------------------------------------------------------------------
@@ -521,16 +529,22 @@
   }
 
   function renderMarkets() {
-    const q = ($("#marketSearch").value || "").toLowerCase();
-    const list = ASSETS.filter((a) => (marketFilter === "all" || a.market === marketFilter) &&
-      (a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q)));
-    $("#marketList").innerHTML = list.map((a) => {
-      const fav = state.favourites.includes(a.id);
-      return `<div class="mrow">
-        <button class="star ${fav ? "on" : ""}" data-fav="${a.id}" aria-label="favourite">⭐</button>
-        <div class="info"><b>${esc(a.name)}</b><div class="muted small">${marketLabel(a.market)} · ${a.market === "crypto" ? a.ticker + "/USDT" : a.id}</div></div>
-        <button class="btn ghost" data-analyze="${a.id}">Analyse</button></div>`;
-    }).join("");
+    const q = ($("#marketSearch").value || "").toLowerCase().trim();
+    const groups = ["forex", "crypto", "stocks"].filter((m) => marketFilter === "all" || m === marketFilter);
+    let html = "";
+    for (const m of groups) {
+      const list = ASSETS.filter((a) => a.market === m && (!q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q)));
+      if (!list.length) continue;
+      html += `<div class="section-title">${MARKET_NAME[m]}</div><div class="list">${list.map((a) => {
+        const fav = state.favourites.includes(a.id);
+        return `<div class="row clickable" data-analyze="${a.id}" style="cursor:pointer">
+          <span class="mk-badge">${esc(short(a))}</span>
+          <span class="grow"><span class="title">${esc(a.name)}</span><span class="sub" style="display:block">${a.market === "crypto" ? a.ticker + " / USDT" : a.market === "forex" ? "Currency pair" : a.id}</span></span>
+          <button class="star-btn ${fav ? "on" : ""}" data-fav="${a.id}" aria-label="${fav ? "Remove from" : "Add to"} favourites">${STAR}</button>
+        </div>`;
+      }).join("")}</div>`;
+    }
+    $("#marketList").innerHTML = html || `<div class="empty">No markets match “${esc(q)}”.</div>`;
   }
 
   // ------------------------------------------------------------------
@@ -541,46 +555,41 @@
 
   function renderProfile() {
     const p = state.profile;
-    const cb = (name, value, label, checked) => `<label style="flex-direction:row;align-items:center;gap:8px;color:var(--text);font-size:0.9rem"><input type="checkbox" name="${name}" value="${value}" ${checked ? "checked" : ""}> ${label}</label>`;
+    const check = (name, value, label, on) => `<label class="check"><input type="checkbox" name="${name}" value="${value}" ${on ? "checked" : ""}><span>${label}</span></label>`;
     $("#profileForm").innerHTML = `
-      <fieldset><legend>You</legend>
-        <label>Name<input name="name" value="${esc(p.name)}" placeholder="optional"></label>
-        <label style="margin-top:8px">Experience<select name="experience">
-          ${["beginner", "intermediate", "advanced"].map((e) => `<option ${p.experience === e ? "selected" : ""} value="${e}">${e[0].toUpperCase() + e.slice(1)}</option>`).join("")}</select></label>
-      </fieldset>
-      <fieldset><legend>Account</legend>
-        <label>Balance<input type="number" name="balance" min="0" step="any" value="${+p.balance}"></label>
-        <label style="margin-top:8px">Account currency<select name="currency">${CURRENCIES.map((c) => `<option ${p.currency === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
-        <label style="margin-top:8px">Leverage<select name="leverage">${LEVERAGES.map((l) => `<option value="${l}" ${+p.leverage === l ? "selected" : ""}>${l === 1 ? "None (1:1 / spot)" : "1:" + l}</option>`).join("")}</select></label>
-      </fieldset>
-      <fieldset><legend>Position sizing</legend>
-        <label>Method<select name="sizing">
-          <option value="risk" ${p.sizing !== "fixed" ? "selected" : ""}>Bot calculates from risk % (recommended)</option>
-          <option value="fixed" ${p.sizing === "fixed" ? "selected" : ""}>I put a fixed amount per trade</option></select></label>
-        <label style="margin-top:8px">Fixed amount per trade (${esc(p.currency)})<input type="number" name="fixedAmount" min="0" step="any" value="${+p.fixedAmount || ""}" placeholder="only for fixed method"></label>
-      </fieldset>
-      <fieldset><legend>Markets I trade</legend>
-        ${cb("markets", "forex", "💱 Forex & gold", p.markets.includes("forex"))}
-        ${cb("markets", "crypto", "🪙 Crypto", p.markets.includes("crypto"))}
-        ${cb("markets", "stocks", "📈 Stocks & ETFs", p.markets.includes("stocks"))}
-      </fieldset>
-      <fieldset><legend>Trading styles</legend>
-        ${Object.entries(STYLES).map(([k, s]) => cb("styles", k, `${s.label} <span class="muted small">(${s.hold})</span>`, p.styles.includes(k))).join("")}
-      </fieldset>
-      <fieldset><legend>Platforms I use</legend>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">${Object.entries(PLATFORMS).map(([k, pl]) => cb("platforms", k, pl.name, p.platforms.includes(k))).join("")}</div>
-      </fieldset>
-      <fieldset class="full"><legend>Live forex & stock prices</legend>
-        <label>Twelve Data API key (free)<input id="pf-apiKey" name="apiKey" type="password" autocomplete="off" value="${esc(p.apiKey)}" placeholder="paste your key"></label>
-        <p class="small muted" style="margin:6px 0 0">Crypto prices are live from Binance with no key. For live forex and stock prices, create a free key at <a href="https://twelvedata.com/register" target="_blank" rel="noopener" style="color:var(--accent)">twelvedata.com</a> (800 requests/day). The key stays in this browser only. Without it, forex & stocks run on clearly-marked <b>demo data</b>.</p>
-      </fieldset>
-      <fieldset class="full"><legend>Alerts</legend>
-        ${cb("notify", "1", "Browser notification when a favourite gets a new BUY / SELL signal (keep this tab open)", state.notify)}
-      </fieldset>
-      <div class="full row-end">
-        <button type="button" class="btn ghost" id="resetAll">Reset everything</button>
-        <button type="submit" class="btn">Save profile</button>
+      <div class="form-card"><h3>Account</h3><p>Used to work out how big each trade should be.</p>
+        <div class="fields">
+          <label class="field">Balance<input type="number" name="balance" min="0" step="any" value="${+p.balance}"></label>
+          <label class="field">Currency<select name="currency">${CURRENCIES.map((c) => `<option ${p.currency === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+          <label class="field">Leverage<select name="leverage">${LEVERAGES.map((l) => `<option value="${l}" ${+p.leverage === l ? "selected" : ""}>${l === 1 ? "None" : "1:" + l}</option>`).join("")}</select></label>
+          <label class="field">Sizing<select name="sizing">
+            <option value="risk" ${p.sizing !== "fixed" ? "selected" : ""}>Automatic</option>
+            <option value="fixed" ${p.sizing === "fixed" ? "selected" : ""}>Fixed amount</option></select></label>
+        </div>
+        <div class="fields"><label class="field">Amount per trade (if sizing is fixed)<input type="number" name="fixedAmount" min="0" step="any" value="${+p.fixedAmount || ""}" placeholder="e.g. 100"></label></div>
+      </div>
+      <div class="form-card"><h3>What you trade</h3><p>Markets and how long you like to hold a trade.</p>
+        <div class="checks">${["forex", "crypto", "stocks"].map((m) => check("markets", m, MARKET_NAME[m], p.markets.includes(m))).join("")}</div>
+        <div class="checks" style="margin-top:12px">${Object.entries(STYLES).map(([k, s]) => check("styles", k, `${s.label} · ${s.hold}`, p.styles.includes(k))).join("")}</div>
+      </div>
+      <div class="form-card"><h3>Your platforms</h3><p>Instructions are written for these apps.</p>
+        <div class="checks">${Object.entries(PLATFORMS).map(([k, pl]) => check("platforms", k, pl.name, p.platforms.includes(k))).join("")}</div>
+      </div>
+      <div class="form-card"><h3>Live prices</h3><p>Crypto prices are already live. For live forex and stock prices, get a free key from <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a> and paste it here. It's only stored in this browser.</p>
+        <label class="field">Twelve Data API key<input id="pf-apiKey" name="apiKey" type="password" autocomplete="off" value="${esc(p.apiKey)}" placeholder="Paste your key"></label>
+      </div>
+      <div class="form-card"><h3>About you</h3><p>Beginners get extra explanations.</p>
+        <div class="fields">
+          <label class="field">Name<input name="name" value="${esc(p.name)}" placeholder="Optional"></label>
+          <label class="field">Experience<select name="experience">${["beginner", "intermediate", "advanced"].map((e) => `<option ${p.experience === e ? "selected" : ""} value="${e}">${e[0].toUpperCase() + e.slice(1)}</option>`).join("")}</select></label>
+        </div>
+        <div class="checks" style="margin-top:14px">${check("notify", "1", "Notify me about new signals", state.notify)}</div>
+      </div>
+      <div class="form-actions">
+        <span><button type="button" class="text-btn" id="redoOnboarding">Redo setup questions</button><button type="button" class="text-btn" id="resetAll">Reset everything</button></span>
+        <button type="submit" class="btn">Save</button>
       </div>`;
+    $("#redoOnboarding").onclick = startOnboarding;
     $("#resetAll").onclick = () => {
       if (!confirm("Delete your profile, favourites and history from this browser?")) return;
       try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ }
@@ -611,8 +620,7 @@
     }
     state.notify = wantNotify;
     save();
-    toast("Profile saved ✓");
-    renderDataStatus();
+    toast("Saved");
     if (oldKey !== p.apiKey) { results.clear(); refreshAll(); } else reanalyzeAll();
   }
 
@@ -623,24 +631,24 @@
   const OB_STEPS = [
     {
       key: "accept",
-      ask: () => `Hi, I'm <b>SignalPilot</b> 👋 I scan forex, crypto and stock charts and tell you <b>when to buy or sell, where to put your stop loss and take profit, how much to put in, and how long to hold</b>.<br><br>One important thing first: <b>I only inform – you make the final decision and you place every trade yourself.</b> My signals are technical analysis, not financial advice, and some of them will lose.`,
-      type: "single", options: () => [{ v: "yes", l: "I understand – let's set up ✅" }],
-      echo: () => "I understand. Let's go!",
+      ask: () => `Hi, I'm <b>SignalPilot</b>. I watch forex, crypto and stock charts and tell you <b>when to buy or sell, where to set your stop loss and take profit, how much to put in, and how long to hold</b>.<br><br>One important thing: <b>I only give information. You make the final decision and place every trade yourself.</b> My signals aren't financial advice, and some of them will lose.`,
+      type: "single", options: () => [{ v: "yes", l: "I understand, let's start" }],
+      echo: () => "I understand",
     },
     {
-      key: "name", ask: () => "Great! What should I call you?", type: "text", placeholder: "Your name (optional)", skippable: true,
+      key: "name", ask: () => "What should I call you?", type: "text", placeholder: "Your name (optional)", skippable: true,
       echo: (v) => v || "Skip",
     },
     {
       key: "markets",
-      ask: (a) => `Nice to meet you${a.name ? ", " + esc(a.name) : ""}! Which markets do you trade? <span class="muted small">(pick all that apply)</span>`,
+      ask: (a) => `Nice to meet you${a.name ? ", " + esc(a.name) : ""}! What do you trade? Pick all that apply.`,
       type: "multi",
-      options: () => [{ v: "forex", l: "💱 Forex & gold" }, { v: "crypto", l: "🪙 Crypto" }, { v: "stocks", l: "📈 Stocks" }],
-      echo: (v) => v.map((m) => ({ forex: "Forex", crypto: "Crypto", stocks: "Stocks" }[m])).join(", "),
+      options: () => [{ v: "forex", l: "Forex & gold" }, { v: "crypto", l: "Crypto" }, { v: "stocks", l: "Stocks" }],
+      echo: (v) => v.map((m) => MARKET_NAME[m]).join(", "),
     },
     {
       key: "platforms",
-      ask: () => "Which app or platform do you use to place your trades? I'll write the instructions for exactly that platform.",
+      ask: () => "Which app do you use to place your trades? I'll write the instructions for that app.",
       type: "multi",
       options: (a) => Object.entries(PLATFORMS).filter(([, p]) => p.markets.some((m) => (a.markets || []).includes(m)))
         .map(([k, p]) => ({ v: k, l: p.name })),
@@ -648,66 +656,66 @@
     },
     {
       key: "currency", ask: () => "What currency is your trading account in?", type: "single",
-      options: () => CURRENCIES.map((c) => ({ v: c, l: c })), chips: true, echo: (v) => v,
+      options: () => CURRENCIES.map((c) => ({ v: c, l: c })), echo: (v) => v,
     },
     {
-      key: "balance", ask: (a) => `How much is in your trading account (in ${a.currency})? I use this to work out your lot size / amount so a losing trade stays small.`,
+      key: "balance", ask: (a) => `How much is in your trading account (${a.currency})? I'll use it to size your trades so a loss stays small.`,
       type: "number", placeholder: "e.g. 1000", echo: (v, a) => money(+v, a.currency),
     },
     {
       key: "leverage",
       ask: (a) => {
         const p = a.platforms || [];
-        const hint = p.some((x) => ["mt4", "mt5", "ctrader"].includes(x)) ? " MetaTrader / cTrader brokers usually show it as 1:30, 1:100, 1:500." :
-          p.some((x) => ["binance", "bybit"].includes(x)) ? " On Binance/Bybit, pick None if you only use Spot." : "";
+        const hint = p.some((x) => ["mt4", "mt5", "ctrader"].includes(x)) ? " MetaTrader and cTrader brokers usually show it as 1:30, 1:100 or 1:500." :
+          p.some((x) => ["binance", "bybit"].includes(x)) ? " If you only use Spot, choose None." : "";
         return `Do you trade with leverage?${hint}`;
       },
-      type: "single", chips: true,
-      options: () => LEVERAGES.map((l) => ({ v: l, l: l === 1 ? "No leverage" : "1:" + l })),
+      type: "single",
+      options: () => LEVERAGES.map((l) => ({ v: l, l: l === 1 ? "None" : "1:" + l })),
       echo: (v) => (+v === 1 ? "No leverage" : "1:" + v),
     },
     {
-      key: "sizing", ask: () => "How do you want me to size your trades?", type: "single",
+      key: "sizing", ask: () => "How should I work out the size of each trade?", type: "single",
       options: () => [
-        { v: "risk", l: "You calculate it for me (recommended)", d: "I size each trade so a stop-out only loses a small % of your account, based on your risk mode." },
-        { v: "fixed", l: "I'll tell you how much I put in per trade", d: "You give a fixed amount (e.g. $100 per trade) and I tell you what that means in lots / units and how much you could lose." },
+        { v: "risk", l: "You work it out for me (recommended)", d: "I size each trade so that if it loses, you only lose a small % of your account." },
+        { v: "fixed", l: "I'll choose an amount per trade", d: "You tell me how much to put in, e.g. $100, and I'll convert it to lots or units and show what you could lose." },
       ],
-      echo: (v) => (v === "risk" ? "Calculate it for me" : "I'll set a fixed amount"),
+      echo: (v) => (v === "risk" ? "You work it out" : "I'll choose an amount"),
     },
     {
       key: "fixedAmount", when: (a) => a.sizing === "fixed",
-      ask: (a) => `How much do you want to put into each trade (in ${a.currency})?${+a.leverage > 1 ? " This is your margin – I'll apply your leverage on top." : ""}`,
+      ask: (a) => `How much do you want to put into each trade (${a.currency})?`,
       type: "number", placeholder: "e.g. 100", echo: (v, a) => money(+v, a.currency),
     },
     {
-      key: "styles", ask: () => "How long do you like to stay in a trade?", type: "multi",
+      key: "styles", ask: () => "How long do you like to keep a trade open?", type: "multi",
       options: () => [
-        { v: "scalp", l: "⚡ Scalping", d: "Minutes. Many small, fast trades on the 5-minute chart." },
-        { v: "short", l: "📆 Short-term", d: "Hours to a few days. Day & swing trades on the 1-hour chart." },
-        { v: "long", l: "🏔️ Long-term", d: "Weeks. Bigger moves on the daily chart, fewer trades." },
+        { v: "scalp", l: "Scalping", d: "Minutes. Quick trades on the 5-minute chart." },
+        { v: "short", l: "Short-term", d: "Hours to a few days, on the 1-hour chart." },
+        { v: "long", l: "Long-term", d: "Weeks. Bigger moves on the daily chart." },
       ],
       echo: (v) => v.map((s) => STYLES[s].label).join(", "),
     },
     {
-      key: "mode", ask: () => "Last big one: how careful should I be? You can switch this any time at the top.", type: "single",
+      key: "mode", ask: () => "How careful should I be? You can change this any time at the top of the screen.", type: "single",
       options: () => Object.entries(MODES).map(([k, m]) => ({
-        v: k, l: { safe: "🛡️ ", balanced: "⚖️ ", risky: "🔥 " }[k] + m.label,
-        d: { safe: `Only the strongest setups with the bigger trend on your side. Risks ${m.riskPct}% per trade, wider stops, quicker profits. Fewer signals.`,
-          balanced: `A mix of safety and opportunity. Risks ${m.riskPct}% per trade with targets at 1.5R–3.5R.`,
-          risky: `More signals, tighter stops, bigger targets. Risks ${m.riskPct}% per trade. Expect more losing trades.` }[k],
+        v: k, l: m.label,
+        d: { safe: `Only the strongest setups. Risks ${m.riskPct}% per trade. Fewer signals.`,
+          balanced: `A mix of safety and opportunity. Risks ${m.riskPct}% per trade.`,
+          risky: `More signals and bigger targets. Risks ${m.riskPct}% per trade. Expect more losing trades.` }[k],
       })),
       echo: (v) => MODES[v].label,
     },
     {
-      key: "experience", ask: () => "How experienced are you with trading?", type: "single",
-      options: () => [{ v: "beginner", l: "🌱 Beginner" }, { v: "intermediate", l: "📊 Intermediate" }, { v: "advanced", l: "🎯 Advanced" }],
-      chips: true, echo: (v) => v[0].toUpperCase() + v.slice(1),
+      key: "experience", ask: () => "How much trading experience do you have?", type: "single",
+      options: () => [{ v: "beginner", l: "Beginner" }, { v: "intermediate", l: "Intermediate" }, { v: "advanced", l: "Advanced" }],
+      echo: (v) => v[0].toUpperCase() + v.slice(1),
     },
     {
-      key: "favourites", ask: () => "Finally, pick a few markets to watch. You can add more any time from the ⭐ Markets tab.", type: "multi",
+      key: "favourites", ask: () => "Last step: pick a few markets for me to watch. You can add more later.", type: "multi",
       options: (a) => ASSETS.filter((x) => (a.markets || []).includes(x.market))
-        .map((x) => ({ v: x.id, l: x.market === "crypto" ? `${x.ticker} · ${x.name}` : x.name })),
-      chips: true, echo: (v) => v.map((id) => ASSET_BY_ID[id].name).join(", "),
+        .map((x) => ({ v: x.id, l: x.market === "crypto" ? x.name : x.name.replace(" (Gold)", " Gold") })),
+      echo: (v) => v.map((id) => ASSET_BY_ID[id].name).join(", "),
     },
   ];
 
@@ -746,6 +754,7 @@
     $("#chatInput").innerHTML = "";
     await botSay(step.ask(ob.answers));
     renderInput(step);
+    $("#chatLog").scrollTop = $("#chatLog").scrollHeight;
   }
 
   function answer(step, value) {
@@ -759,8 +768,8 @@
     const box = $("#chatInput");
     const opts = step.options ? step.options(ob.answers) : [];
     if (step.type === "text" || step.type === "number") {
-      box.innerHTML = `<div class="row"><input type="${step.type}" ${step.type === "number" ? 'min="0" step="any" inputmode="decimal"' : ""} placeholder="${esc(step.placeholder || "")}">
-        <button class="btn">Send</button></div>${step.skippable ? '<button class="linkish small" data-skip>Skip</button>' : ""}`;
+      box.innerHTML = `<div class="row-input"><input type="${step.type}" ${step.type === "number" ? 'min="0" step="any" inputmode="decimal"' : ""} placeholder="${esc(step.placeholder || "")}">
+        <button class="btn">Send</button></div>${step.skippable ? '<button class="text-btn small" data-skip>Skip</button>' : ""}`;
       const inp = $("input", box);
       const send = () => {
         const v = inp.value.trim();
@@ -774,20 +783,21 @@
       inp.focus();
       return;
     }
-    const compact = step.chips || opts.every((o) => !o.d);
-    const optHTML = opts.map((o) => compact
-      ? `<button class="chip" data-v="${esc(o.v)}">${esc(o.l)}</button>`
-      : `<button class="opt" data-v="${esc(o.v)}"><b>${esc(o.l)}</b>${o.d ? `<small>${esc(o.d)}</small>` : ""}</button>`).join("");
-    box.innerHTML = `<div class="${compact ? "chips" : "opts"}" style="${compact ? "max-height:240px;overflow-y:auto" : ""}">${optHTML}</div>` +
-      (step.type === "multi" ? `<button class="btn" data-done disabled>Continue</button>` : "");
+    const detailed = opts.some((o) => o.d);
+    const optHTML = opts.map((o) => detailed
+      ? `<button class="option" data-v="${esc(o.v)}"><b>${esc(o.l)}</b><small>${esc(o.d)}</small></button>`
+      : `<button class="choice" data-v="${esc(o.v)}">${esc(o.l)}</button>`).join("");
+    box.innerHTML = `<div class="${detailed ? "options" : "choices"}">${optHTML}</div>` +
+      (step.type === "multi" ? `<button class="btn block" data-done disabled>Continue</button>` : "");
     const picked = new Set();
     $$("[data-v]", box).forEach((b) => (b.onclick = () => {
-      const raw = b.dataset.v;
-      const v = opts.find((o) => String(o.v) === raw).v;
+      const v = opts.find((o) => String(o.v) === b.dataset.v).v;
       if (step.type === "single") return answer(step, v);
       if (picked.has(v)) picked.delete(v); else picked.add(v);
       b.classList.toggle("on", picked.has(v));
-      $("[data-done]", box).disabled = picked.size === 0;
+      const done = $("[data-done]", box);
+      done.disabled = picked.size === 0;
+      done.textContent = picked.size ? `Continue (${picked.size})` : "Continue";
     }));
     const done = $("[data-done]", box);
     if (done) done.onclick = () => answer(step, [...picked]);
@@ -813,30 +823,24 @@
 
     const m = MODES[a.mode];
     const riskMoney = (a.balance * m.riskPct) / 100;
-    const platformNames = a.platforms.map((k) => PLATFORMS[k].name).join(" and ");
     const tips = [];
-    if (a.markets.includes("forex")) tips.push(`Forex trades will be sized in <b>lots</b> with stop loss / take profit in <b>pips and points</b>.`);
-    if (a.markets.includes("crypto")) tips.push(+a.leverage > 1 ? `Crypto shorts & longs will use futures with leverage capped at <b>${Math.min(a.leverage, m.maxLeverage)}x</b> in ${m.label} mode.` : `Crypto signals will be spot buys – I'll tell you when a SELL is really "take profit / stay out".`);
-    if (a.markets.includes("stocks")) tips.push(`Stock trades will be sized in <b>shares</b>.`);
-    if (a.styles.includes("scalp")) tips.push(`You scalp, so I refresh every minute. Keep this tab open.`);
-    if (+a.balance < 200 && a.sizing === "risk") tips.push(`With a small account, some trades won't fit even the minimum size safely. I'll warn you when that happens.`);
-    if (a.experience === "beginner" && a.mode === "risky") tips.push(`As a beginner, try <b>Balanced</b> or <b>Extra Safe</b> first. Risky mode loses more often.`);
-    if (a.markets.some((x) => x !== "crypto")) tips.push(`Forex & stocks run on <b>demo prices</b> until you add a free Twelve Data API key in Profile. Crypto is live right away.`);
+    if (a.markets.includes("forex")) tips.push(`Forex trades are sized in <b>lots</b>, with distances in pips and points.`);
+    if (a.markets.includes("crypto") && +a.leverage <= 1) tips.push(`For crypto on Spot, a SELL signal means "take profit or stay out". You can't short on Spot.`);
+    if (a.experience === "beginner" && a.mode === "risky") tips.push(`As a beginner, start with <b>Safe</b> or <b>Balanced</b>. Risky mode loses more often.`);
+    if (a.markets.some((x) => x !== "crypto")) tips.push(`Forex and stocks use demo prices until you add a free price key in Profile.`);
 
-    await botSay(`All set${p.name ? ", " + esc(p.name) : ""}! Here's how I'll work for you:
+    await botSay(`You're all set${p.name ? ", " + esc(p.name) : ""}.
       <ul>
-        <li>Trading on <b>${esc(platformNames)}</b> with ${money(a.balance, a.currency)}${+a.leverage > 1 ? ` at 1:${a.leverage}` : ""}.</li>
-        <li><b>${m.label}</b> mode: ${a.sizing === "risk" ? `max loss per trade ≈ <b>${money(riskMoney, a.currency)}</b> (${m.riskPct}%)` : `you put in ${money(a.fixedAmount, a.currency)} per trade – I'll show what that risks`}.</li>
-        <li>Styles: ${a.styles.map((s) => STYLES[s].label).join(", ")}.</li>
+        <li><b>${m.label}</b> mode: ${a.sizing === "risk" ? `each losing trade costs at most about <b>${money(riskMoney, a.currency)}</b>` : `${money(a.fixedAmount, a.currency)} per trade`}.</li>
+        <li>Instructions written for <b>${esc(a.platforms.map((k) => PLATFORMS[k].name).join(", "))}</b>.</li>
         ${tips.map((t) => `<li>${t}</li>`).join("")}
-      </ul>
-      Remember: I tell you what I see and why, <b>you decide</b> and place the trades.`);
+      </ul>`);
     $("#obProgress").style.width = "100%";
-    $("#chatInput").innerHTML = `<button class="btn">Show my signals →</button>`;
+    $("#chatInput").innerHTML = `<button class="btn block">Show my signals</button>`;
     $("#chatInput .btn").onclick = () => {
       $("#onboarding").hidden = true;
       results.clear();
-      renderMode(); renderContext(); renderDataStatus(); renderMarkets();
+      renderMode(); renderMarkets();
       switchTab("signals");
       refreshAll();
     };
@@ -849,47 +853,38 @@
     const t = document.createElement("div");
     t.className = `toast ${kind}`;
     t.innerHTML = html;
-    if (onClick) t.onclick = () => { onClick(); t.remove(); };
+    t.onclick = () => { if (onClick) onClick(); t.remove(); };
     $("#toasts").appendChild(t);
-    setTimeout(() => t.remove(), onClick ? 12000 : 4000);
+    setTimeout(() => t.remove(), onClick ? 12000 : 3500);
   }
 
   // ------------------------------------------------------------------
   // Wire up
   // ------------------------------------------------------------------
   function bind() {
-    $$(".tabs button").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
+    $$(".nav button").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
     $$(".mode-switch button").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
     $("#refreshBtn").onclick = () => { results.clear(); refreshAll(); };
-    $("#signalList").addEventListener("click", async (e) => {
-      const st = e.target.closest("[data-style]");
-      if (st) {
-        e.stopPropagation();
-        state.cardStyle[st.dataset.id] = st.dataset.style; save();
-        renderSignals();
-        await analyzeOne(st.dataset.id, st.dataset.style).catch(() => {});
-        renderSignals();
-        return;
-      }
+    $("#signalList").addEventListener("click", (e) => {
       const card = e.target.closest("[data-open]");
       if (card) openDetail(card.dataset.open);
     });
     $("#marketList").addEventListener("click", (e) => {
       const f = e.target.closest("[data-fav]");
-      if (f) return toggleFav(f.dataset.fav);
+      if (f) { e.stopPropagation(); return toggleFav(f.dataset.fav); }
       const an = e.target.closest("[data-analyze]");
       if (an) openDetail(an.dataset.analyze);
     });
     $("#marketSearch").oninput = renderMarkets;
-    $$("#marketFilter .chip").forEach((c) => (c.onclick = () => {
+    $$("#marketFilter button").forEach((c) => (c.onclick = () => {
       marketFilter = c.dataset.f;
-      $$("#marketFilter .chip").forEach((x) => x.classList.toggle("on", x === c));
+      $$("#marketFilter button").forEach((x) => x.classList.toggle("on", x === c));
       renderMarkets();
     }));
     $("#detail").addEventListener("click", (e) => { if (e.target.id === "detail" || e.target.closest("[data-close]")) closeDetail(); });
+    $("#detailFav").onclick = () => { toggleFav(detailKey.id); setDetailHeader(); };
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#detail").hidden) closeDetail(); });
     $("#profileForm").addEventListener("submit", saveProfile);
-    $("#redoOnboarding").onclick = startOnboarding;
     $("#clearHistory").onclick = () => { if (confirm("Clear all signal history?")) { state.history = []; save(); renderHistory(); } };
     window.addEventListener("resize", () => {
       if (!detailKey) return;
@@ -900,17 +895,14 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden && state.onboarded) refreshAll(); });
   }
 
-  async function init() {
+  function init() {
     bind();
     renderMode();
-    renderContext();
-    renderDataStatus();
     renderMarkets();
     renderSignals();
     DataSource.loadFx().then(() => { if (results.size) reanalyzeAll(); });
     if (!state.onboarded) startOnboarding();
     else refreshAll();
-    setInterval(renderContext, 60e3);
   }
 
   init();
