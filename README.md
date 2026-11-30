@@ -1,0 +1,65 @@
+# SignalPilot
+
+A personal trading-signal assistant for **forex, crypto and stocks**. It watches the markets you pick as favourites and tells you:
+
+- **What to do:** BUY, SELL or WAIT, with a confidence score
+- **Where:** the entry (market or limit), stop loss and three take-profit levels, drawn on a chart
+- **How much:** lots, units, shares or an amount, sized from your balance and risk mode, with stop-loss and take-profit distances in pips, points, % and money
+- **How long:** scalping (minutes), short-term (hours to days) or long-term (weeks)
+- **Why:** every indicator that went into the decision, in plain English
+- **How to execute it** on your own platform: MetaTrader 4/5, cTrader, TradingView, Binance, Bybit, Coinbase, eToro, Interactive Brokers, Robinhood, Trading 212
+
+The bot only informs. **You decide and you place every trade yourself.**
+
+## Risk modes
+
+| Mode | Risk per trade | Min. confidence | Stop | Targets | Extra filters |
+|---|---|---|---|---|---|
+| 🛡️ Extra Safe | 0.5% | 65% | 2.0 × ATR | 1R / 1.6R / 2.2R | higher timeframe must agree, needs a real trend (ADX ≥ 20), skips extreme volatility and stretched RSI, max 5x leverage |
+| ⚖️ Balanced | 1% | 52% | 1.5 × ATR | 1.5R / 2.5R / 3.5R | skips very choppy and extremely volatile markets, max 20x |
+| 🔥 Risky | 2.5% | 38% | 1.1 × ATR | 2R / 3R / 5R | none |
+
+## First launch
+
+A short chat asks about your markets, platform(s), account currency and balance, leverage, how you want trades sized (by risk % or a fixed amount per trade), trading style, risk mode, experience, and favourite markets. Everything after that is tailored to your answers. You can change any of them in **Profile**.
+
+## Data
+
+- **Crypto:** live candles from the Binance public API, no key needed.
+- **Forex, gold and stocks:** live candles from [Twelve Data](https://twelvedata.com/register). Create a free API key and paste it into Profile. The key stays in your browser.
+- With no key, or if a source is unreachable, the app uses **synthetic demo candles**, clearly marked `DEMO`. Never trade from demo signals.
+
+Your profile, favourites and signal history are stored only in your browser (localStorage).
+
+## Running it
+
+It's a static site with no build step:
+
+```bash
+python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+Or enable GitHub Pages on this branch to get a public URL.
+
+## How a signal is made
+
+`js/engine.js` scores each market from −100 to +100 using the EMA 20/50/200 trend, the higher-timeframe trend, MACD momentum, RSI, Bollinger Band pullbacks, 20-bar breakouts and ADX trend strength. The risk mode then decides whether the score is strong enough to trade. Stops use ATR and are pushed beyond the nearest swing high or low. Take profits are multiples of the risk (R). If price has run too far from its average, the bot suggests a limit order on the pullback instead of chasing.
+
+The **History** tab logs every signal and checks later candles to see whether a target or the stop was hit first.
+
+## Files
+
+```
+index.html        page layout
+styles.css        styling (mobile first)
+js/indicators.js  EMA, RSI, MACD, ATR, Bollinger, ADX
+js/data.js        market list, Binance / Twelve Data / demo data, FX conversion
+js/engine.js      signal scoring, risk modes, SL/TP, position sizing
+js/platforms.js   step-by-step execution instructions for each platform
+js/chart.js       candlestick chart with entry / SL / TP lines
+js/app.js         onboarding chat, dashboard, details, history, profile, alerts
+```
+
+## Disclaimer
+
+SignalPilot provides educational, rule-based technical analysis. It is **not financial advice**. Indicators describe the past and can't predict news, earnings or central-bank decisions. Signals can and do lose. Only trade money you can afford to lose.

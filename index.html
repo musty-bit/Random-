@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>SignalPilot</title>
+  <meta name="description" content="Personal trading signal assistant for forex, crypto and stocks. It tells you what to do, you decide and execute." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b1220'/><path d='M5 22l7-8 5 5 10-11' stroke='%2322d3a6' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--panel-2)"/><path d="M5 22l7-8 5 5 10-11" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>SignalPilot</span>
+    </div>
+    <div class="mode-switch" role="radiogroup" aria-label="Risk mode">
+      <button data-mode="safe" role="radio">🛡️ Extra Safe</button>
+      <button data-mode="balanced" role="radio">⚖️ Balanced</button>
+      <button data-mode="risky" role="radio">🔥 Risky</button>
+    </div>
+  </header>
+
+  <div id="dataStatus" class="data-status"></div>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="signals" class="active">📡 My Signals</button>
+    <button data-tab="markets">⭐ Markets</button>
+    <button data-tab="history">📒 History</button>
+    <button data-tab="profile">👤 Profile</button>
+  </nav>
+
+  <main>
+    <section id="tab-signals" class="tab active">
+      <div class="section-head">
+        <div>
+          <h2 id="greeting">Your signals</h2>
+          <p class="muted" id="signalsSub">Signals for your favourite markets, sized for your account.</p>
+        </div>
+        <button id="refreshBtn" class="btn ghost">↻ Refresh</button>
+      </div>
+      <div id="contextBar" class="context-bar"></div>
+      <div id="signalList" class="card-grid"></div>
+    </section>
+
+    <section id="tab-markets" class="tab">
+      <div class="section-head">
+        <div>
+          <h2>Markets</h2>
+          <p class="muted">Tap ⭐ to add a market to your favourites. The bot watches your favourites for you.</p>
+        </div>
+      </div>
+      <div class="filters">
+        <input id="marketSearch" type="search" placeholder="Search EUR/USD, BTC, AAPL…" />
+        <div class="chips" id="marketFilter">
+          <button data-f="all" class="chip on">All</button>
+          <button data-f="forex" class="chip">💱 Forex</button>
+          <button data-f="crypto" class="chip">🪙 Crypto</button>
+          <button data-f="stocks" class="chip">📈 Stocks</button>
+        </div>
+      </div>
+      <div id="marketList" class="market-list"></div>
+    </section>
+
+    <section id="tab-history" class="tab">
+      <div class="section-head">
+        <div>
+          <h2>Signal history</h2>
+          <p class="muted">Every signal the bot gave you, and whether price hit the target or the stop afterwards.</p>
+        </div>
+        <button id="clearHistory" class="btn ghost">Clear</button>
+      </div>
+      <div id="historyStats" class="stats-row"></div>
+      <div id="historyList"></div>
+    </section>
+
+    <section id="tab-profile" class="tab">
+      <div class="section-head">
+        <div>
+          <h2>Your trading profile</h2>
+          <p class="muted">The bot uses this to size trades and write instructions for your platform.</p>
+        </div>
+        <button id="redoOnboarding" class="btn ghost">Redo questions</button>
+      </div>
+      <form id="profileForm" class="profile-form"></form>
+    </section>
+  </main>
+
+  <footer class="disclaimer">
+    ⚠️ SignalPilot gives educational, rule-based technical analysis, not financial advice. Signals can and do lose.
+    You decide and you execute every trade. Never risk money you can't afford to lose.
+  </footer>
+
+  <!-- Signal detail drawer -->
+  <div id="detail" class="overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <button class="close" data-close aria-label="Close">✕</button>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Onboarding chat -->
+  <div id="onboarding" class="overlay onboarding" hidden>
+    <div class="chat">
+      <div class="chat-head">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--panel-2)"/><path d="M5 22l7-8 5 5 10-11" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><b>SignalPilot</b><div class="muted small">Setting up your profile</div></div>
+        <div class="progress"><span id="obProgress"></span></div>
+      </div>
+      <div id="chatLog" class="chat-log"></div>
+      <div id="chatInput" class="chat-input"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script src="js/indicators.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/platforms.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
