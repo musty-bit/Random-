@@ -39,11 +39,14 @@ It's a static site with no build step:
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
+**See [LAUNCH.md](LAUNCH.md) for the full launch checklist.**
+
 ### Putting it online
 
 Any static host works. Point it at the repository root, with no build command:
 
-- **Cloudflare Pages / Netlify / Vercel:** free, and works with private repos. Connect the repo and deploy.
+- **Cloudflare Pages (recommended):** free, and also runs the `functions/api` server, which gives everyone live forex & stock prices from one secret key (`TWELVE_DATA_KEY`), caches prices for all users, and adds a high-impact news calendar.
+- **Netlify / Vercel:** work too, but only as a static site (each user adds their own price key).
 - **GitHub Pages:** free for public repos.
 
 Once it's on an `https://` address, phones can **Add to Home Screen** and it opens full-screen like a normal app (`manifest.webmanifest`, `sw.js`).
@@ -68,6 +71,10 @@ js/app.js         onboarding chat, dashboard, details, history, profile, alerts
 assets/logos/     a logo for every market (see CREDITS.md)
 assets/icons/     app icons for the home screen
 manifest.webmanifest, sw.js   installable app + offline support
+functions/api/    server: /api/health, /api/candles (cached prices), /api/calendar (news)
+tools/backtest.mjs   test the rules on months of real past prices
+legal.html        terms, risk warning, privacy policy (draft)
+_headers          security headers for the host
 ```
 
 ## Disclaimer

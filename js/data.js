@@ -123,11 +123,12 @@ const DataSource = (() => {
   async function twelveData(asset, tf, key) {
     const interval = { "5m": "5min", "1h": "1h", "1d": "1day" }[tf];
     const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(tdSymbol(asset))}` +
-      `&interval=${interval}&outputsize=500&order=ASC&apikey=${encodeURIComponent(key)}`;
+      `&interval=${interval}&outputsize=500&order=ASC&timezone=UTC&apikey=${encodeURIComponent(key)}`;
     const json = await tdSchedule(() => fetchJSON(url));
     if (json.status === "error" || !json.values) throw new Error(json.message || "Twelve Data error");
     return json.values.map((v) => ({
-      t: new Date(v.datetime.replace(" ", "T") + "Z").getTime(),
+      // daily bars come as "2026-11-30", intraday as "2026-11-30 14:00:00" (UTC)
+      t: Date.parse(v.datetime.length > 10 ? v.datetime.replace(" ", "T") + "Z" : v.datetime + "T00:00:00Z"),
       o: +v.open, h: +v.high, l: +v.low, c: +v.close, v: +(v.volume || 0),
     }));
   }
@@ -166,12 +167,43 @@ const DataSource = (() => {
     return h >>> 0;
   }
 
+  // ---- Optional SignalPilot server (Cloudflare Pages Functions in /functions/api) ----
+  // When the site is hosted with its /api, prices come from there: one shared, cached
+  // price feed for every user, with the API key kept on the server.
+  let server = null; // null = not checked yet, false = no server, object = /api/health reply
+  let serverCheck = null;
+  function detectServer() {
+    if (server !== null) return Promise.resolve(server);
+    if (!serverCheck) {
+      serverCheck = fetchJSON("api/health", 5000)
+        .then((j) => (server = j && j.ok ? j : false))
+        .catch(() => (server = false));
+    }
+    return serverCheck;
+  }
+
+  async function fromServer(asset, tf) {
+    const symbol = asset.market === "forex" ? `${asset.base}/${asset.quote}` : asset.id;
+    const j = await fetchJSON(`api/candles?market=${asset.market}&symbol=${encodeURIComponent(symbol)}&tf=${tf}`);
+    if (!Array.isArray(j.candles) || j.candles.length < 100) throw new Error(j.error || "Not enough price history");
+    return { candles: j.candles, source: "live", provider: j.provider || "server" };
+  }
+
   // Returns { candles, source: "live" | "demo", provider, note }
   async function candles(asset, tf, { apiKey, allowDemo = true } = {}) {
     const key = `${asset.id}|${tf}`;
     const hit = cache.get(key);
     if (hit && Date.now() - hit.at < CACHE_MS[tf]) return hit;
     let result;
+    const srv = await detectServer();
+    if (srv && (asset.market === "crypto" || srv.liveForexStocks)) {
+      try { result = await fromServer(asset, tf); } catch (e) { /* fall back to direct sources below */ }
+    }
+    if (result) {
+      result.at = Date.now();
+      cache.set(key, result);
+      return result;
+    }
     try {
       if (asset.market === "crypto") {
         result = { candles: await binance(asset, tf), source: "live", provider: "Binance" };
@@ -212,5 +244,25 @@ const DataSource = (() => {
     return usd * (fx[to] || 1);
   }
 
-  return { candles, loadFx, convert, isFxLive: () => fxLive };
+  // ---- High-impact economic events (needs the server) ----
+  let calendarCache = { at: 0, events: [] };
+  async function calendar() {
+    if (Date.now() - calendarCache.at < 30 * 60e3) return calendarCache.events;
+    const srv = await detectServer();
+    if (!srv || !srv.calendar) return [];
+    try {
+      const j = await fetchJSON("api/calendar", 8000);
+      calendarCache = { at: Date.now(), events: Array.isArray(j.events) ? j.events : [] };
+    } catch (e) {
+      calendarCache.at = Date.now() - 25 * 60e3; // retry in ~5 minutes
+    }
+    return calendarCache.events;
+  }
+
+  return {
+    candles, loadFx, convert, calendar, detectServer,
+    isFxLive: () => fxLive,
+    serverInfo: () => server,
+    liveForexStocks: () => Boolean(server && server.liveForexStocks),
+  };
 })();

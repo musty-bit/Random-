@@ -328,6 +328,7 @@ a { color: var(--text); text-underline-offset: 3px; }
 .toast.SELL { border-left: 3px solid var(--sell); }
 
 .disclaimer { margin-top: 40px; font-size: 0.78rem; color: var(--faint); text-align: center; }
+.disclaimer a { color: var(--muted); }
 
 @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }

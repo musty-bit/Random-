@@ -41,7 +41,15 @@ const MODES = {
 };
 
 const Engine = (() => {
-  function analyze(asset, candles, styleKey, modeKey) {
+  // Currencies whose big news moves this market.
+  function newsCurrencies(asset) {
+    if (asset.market === "forex") return [asset.base, asset.quote].filter((c) => c !== "XAU");
+    return ["USD"]; // US stocks and crypto react most to US data (jobs, inflation, Fed)
+  }
+  const NEWS_WINDOW_H = { scalp: 2, short: 12, long: 48 };
+
+  // opts.events: [{ t, currency, title, impact }] high-impact calendar events (optional)
+  function analyze(asset, candles, styleKey, modeKey, opts = {}) {
     const style = STYLES[styleKey];
     const mode = MODES[modeKey];
     const closes = candles.map((k) => k.c);
@@ -148,8 +156,19 @@ const Engine = (() => {
     if (volPct > mode.maxVolPct) block("Too volatile", `Volatility is unusually high (top ${100 - volPct}% of recent bars) – too unpredictable for ${mode.label} mode.`);
     if (modeKey === "safe" && ((dir === 1 && r > 70) || (dir === -1 && r < 30))) block("Waiting for a pullback", `RSI is stretched in the trade direction – waiting for a pullback.`);
 
+    // ---- Big scheduled news ----
+    const now = opts.now || Date.now();
+    const ccys = newsCurrencies(asset);
+    const news = (opts.events || [])
+      .filter((e) => ccys.includes(e.currency) && e.t > now - 30 * 60e3 && e.t < now + NEWS_WINDOW_H[styleKey] * 3600e3)
+      .sort((a, b) => a.t - b.t)
+      .map((e) => ({ ...e, when: e.t <= now ? "just released" : "in " + humanDuration((e.t - now) / 60e3).replace("~", "") }));
+    if (news.length && modeKey === "safe") {
+      block("Big news coming", `${news[0].currency} ${news[0].title} is ${news[0].when}. Extra Safe mode stays out around high-impact news – prices can jump past any stop loss.`);
+    }
+
     const ctx = { price, atr, adx, rsi: r, volPct, htfTrend, e20, e50, e200, swingHigh, swingLow, score };
-    const base = { asset, styleKey, modeKey, at: Date.now(), lastBarTime: candles[n - 1].t, confidence, factors, ctx };
+    const base = { asset, styleKey, modeKey, at: Date.now(), lastBarTime: candles[n - 1].t, confidence, factors, ctx, news };
 
     if (blockers.length) {
       return {
@@ -297,7 +316,72 @@ const Engine = (() => {
     return `~${Math.round(d / 7)} weeks`;
   }
 
-  return { analyze, size };
+  // ---- Trade simulation ----
+  // Follows the bot's own management plan on the candles after a signal:
+  // partial closes at TP1/2/3, stop to entry after TP1, stop to TP1 after TP2.
+  // t: { dir, entry, sl, tps, entryType, modeKey }. Returns { status, hit, R, exitIndex }.
+  // status: "pending" (limit not filled yet), "open", "expired" (never filled), "win", "loss".
+  function simulate(t, future, expiryBars) {
+    const m = MODES[t.modeKey];
+    const risk = Math.abs(t.entry - t.sl);
+    const R = (p) => ((p - t.entry) * t.dir) / risk;
+    let filled = t.entryType !== "limit";
+    let fillAt = filled ? 0 : -1, hit = 0, stop = t.sl, realized = 0, remaining = 1;
+    for (let i = 0; i < future.length; i++) {
+      const k = future[i];
+      if (!filled) {
+        if ((t.dir === 1 && k.l <= t.entry) || (t.dir === -1 && k.h >= t.entry)) { filled = true; fillAt = i; }
+        else if (i >= expiryBars) return { status: "expired", hit: 0, R: 0, exitIndex: i };
+        else continue;
+      }
+      // If the stop and a target are inside the same candle, assume the stop came first (cautious).
+      if (t.dir === 1 ? k.l <= stop : k.h >= stop) {
+        realized += remaining * R(stop);
+        return { status: hit ? "win" : "loss", hit, R: realized, exitIndex: i };
+      }
+      for (let j = hit; j < 3; j++) {
+        if (!(t.dir === 1 ? k.h >= t.tps[j] : k.l <= t.tps[j])) break;
+        const part = m.split[j] / 100;
+        realized += part * m.tpR[j];
+        remaining -= part;
+        hit = j + 1;
+        stop = j === 0 ? t.entry : t.tps[j - 1];
+      }
+      if (hit === 3) return { status: "win", hit, R: realized, exitIndex: i };
+      if (i - fillAt >= expiryBars * 3) { // took far too long: close at market
+        realized += remaining * R(k.c);
+        return { status: realized > 0 ? "win" : "loss", hit, R: realized, exitIndex: i, timedOut: true };
+      }
+    }
+    return { status: filled ? "open" : "pending", hit, R: realized, exitIndex: future.length };
+  }
+
+  // ---- Backtest: replay the bot bar by bar over past candles ----
+  // Only one trade at a time; a new signal is taken after the previous trade has closed.
+  function backtest(asset, candles, styleKey, modeKey, { warmup = 260, window = 600 } = {}) {
+    const style = STYLES[styleKey];
+    const trades = [];
+    let i = warmup;
+    while (i < candles.length - 1) {
+      const sig = analyze(asset, candles.slice(Math.max(0, i + 1 - window), i + 1), styleKey, modeKey);
+      if (sig.action === "WAIT") { i++; continue; }
+      const res = simulate({ ...sig, modeKey }, candles.slice(i + 1), style.expiryBars);
+      if (res.status === "open" || res.status === "pending") break; // still running at the end of the data
+      if (res.status !== "expired") trades.push({ t: candles[i].t, action: sig.action, confidence: sig.confidence, ...res });
+      i += res.exitIndex + 2;
+    }
+    const wins = trades.filter((x) => x.R > 0).length;
+    const totalR = trades.reduce((s, x) => s + x.R, 0);
+    return {
+      trades: trades.length, wins, losses: trades.length - wins,
+      winRate: trades.length ? wins / trades.length : 0,
+      totalR, avgR: trades.length ? totalR / trades.length : 0,
+      from: candles[Math.min(warmup, candles.length - 1)].t, to: candles[candles.length - 1].t,
+      list: trades,
+    };
+  }
+
+  return { analyze, size, simulate, backtest };
 })();
 
 function fmt(price, asset) {

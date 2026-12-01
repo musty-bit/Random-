@@ -22,6 +22,7 @@
   let detailKey = null;
   let detailOverride = {};
   let detailPlatform = null;
+  let newsEvents = []; // high-impact economic events (from the server, if hosted with one)
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -100,7 +101,7 @@
   function switchTab(t) {
     $$(".nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
     $$(".tab").forEach((s) => s.classList.toggle("active", s.id === "tab-" + t));
-    if (t === "history") renderHistory();
+    if (t === "history") { renderBacktestCard(); renderHistory(); }
     if (t === "profile") renderProfile();
     if (t === "markets") renderMarkets();
     window.scrollTo(0, 0);
@@ -132,7 +133,7 @@
   async function analyzeOne(id, styleKey) {
     const asset = ASSET_BY_ID[id];
     const data = await DataSource.candles(asset, STYLES[styleKey].tf, { apiKey: state.profile.apiKey });
-    const sig = Engine.analyze(asset, data.candles, styleKey, state.mode);
+    const sig = Engine.analyze(asset, data.candles, styleKey, state.mode, { events: newsEvents });
     const r = { sig, data };
     results.set(`${id}|${styleKey}`, r);
     evaluateHistory(asset, styleKey, data.candles);
@@ -142,7 +143,7 @@
 
   function reanalyzeAll() {
     for (const [k, r] of results) {
-      results.set(k, { sig: Engine.analyze(r.sig.asset, r.data.candles, r.sig.styleKey, state.mode), data: r.data });
+      results.set(k, { sig: Engine.analyze(r.sig.asset, r.data.candles, r.sig.styleKey, state.mode, { events: newsEvents }), data: r.data });
     }
     renderSignals();
     if (detailKey) renderDetail();
@@ -154,6 +155,7 @@
     refreshing = true;
     $("#refreshBtn").classList.add("spin");
     renderSignals();
+    newsEvents = await DataSource.calendar().catch(() => newsEvents);
     await Promise.all(state.favourites.map((id) => analyzeOne(id, styleFor(id)).then(renderSignals).catch((e) => console.warn(id, e))));
     refreshing = false;
     $("#refreshBtn").classList.remove("spin");
@@ -174,7 +176,7 @@
     return `<button class="sig-card" data-open="${id}">
       <div class="sig-head">
         <div class="sig-id">${logo(a, "lg")}<div><div class="sig-name">${esc(a.name)}</div>
-        <div class="sig-meta">${MARKET_NAME[a.market]} · ${STYLES[sig.styleKey].label}</div></div></div>
+        <div class="sig-meta">${MARKET_NAME[a.market]} · ${STYLES[sig.styleKey].label}${sig.news && sig.news.length ? ` · <span style="color:var(--wait)">news ${esc(sig.news[0].when)}</span>` : ""}</div></div></div>
         <span class="tag ${sig.action}">${sig.action}</span>
       </div>
       <div class="sig-levels">
@@ -286,27 +288,14 @@
     for (const h of state.history) {
       if (h.assetId !== asset.id || h.styleKey !== styleKey) continue;
       if (!["open", "pending"].includes(h.status)) continue;
+      // Only judge with candles that start right after the signal (older ones may have scrolled out of the data).
       const after = candles.filter((k) => k.t > h.lastBarTime);
-      if (!after.length) continue;
-      let status = h.status, hit = h.hit || 0, filledAt = status === "open" ? 0 : -1;
-      for (let i = 0; i < after.length; i++) {
-        const k = after[i];
-        if (status === "pending") {
-          if ((h.dir === 1 && k.l <= h.entry) || (h.dir === -1 && k.h >= h.entry)) { status = "open"; filledAt = i; }
-          else if (i >= expiryBars) { status = "expired"; break; }
-          else continue;
-        }
-        const slHit = h.dir === 1 ? k.l <= h.sl : k.h >= h.sl;
-        if (slHit && hit === 0) { status = "loss"; break; }
-        for (let t = 2; t >= 0; t--) {
-          if ((h.dir === 1 && k.h >= h.tps[t]) || (h.dir === -1 && k.l <= h.tps[t])) { hit = Math.max(hit, t + 1); break; }
-        }
-        if (hit === 3) { status = "win"; break; }
-        // after TP1 the stop sits at entry; a return to entry closes the rest
-        if (hit >= 1 && ((h.dir === 1 && k.l <= h.entry) || (h.dir === -1 && k.h >= h.entry))) { status = "win"; break; }
-        if (i - Math.max(0, filledAt) > expiryBars * 3) { status = hit ? "win" : "expired"; break; }
+      if (!after.length || candles[0].t > h.lastBarTime) continue;
+      const res = Engine.simulate(h, after, expiryBars);
+      if (res.status !== h.status || res.hit !== h.hit) {
+        h.status = res.status; h.hit = res.hit; h.R = res.R; h.timedOut = !!res.timedOut;
+        changed = true;
       }
-      if (status !== h.status || hit !== h.hit) { h.status = status; h.hit = hit; changed = true; }
     }
     if (changed) save();
   }
@@ -324,7 +313,10 @@
       $("#historyList").innerHTML = `<div class="empty"><h3>No signals yet</h3>Every BUY or SELL on your favourites will be saved here and checked against what the price did next.</div>`;
       return;
     }
-    const label = (h) => ({ open: "Running", pending: "Waiting to fill", expired: "Expired", loss: "Stopped out", win: `Hit target ${h.hit}` }[h.status]);
+    const label = (h) => ({
+      open: h.hit ? `Running · target ${h.hit} hit` : "Running", pending: "Waiting to fill", expired: "Never filled",
+      loss: h.timedOut ? "Closed at a loss" : "Stopped out", win: h.hit ? `Hit target ${h.hit}` : "Closed in profit",
+    }[h.status]);
     const cls = { open: "open", pending: "open", expired: "expired", loss: "loss", win: "win" };
     $("#historyList").innerHTML = `<div class="list">${H.map((h) => {
       const a = ASSET_BY_ID[h.assetId];
@@ -405,6 +397,9 @@
         <p class="small muted" style="margin-top:10px">No trade is better than a bad trade. ${state.favourites.includes(id) ? "You'll get an alert when this changes." : "Star this market to get an alert when it changes."}</p>
       </div>`;
     }
+    if (sig.news && sig.news.length && !(sig.reason === "Big news coming")) {
+      html += `<div class="notice" style="margin:0"><span><b>High-impact news:</b> ${sig.news.slice(0, 2).map((n) => `${esc(n.currency)} ${esc(n.title)} ${esc(n.when)}`).join(" · ")}. Prices can jump past a stop loss around big news. Consider waiting until it's out, or trading smaller.</span></div>`;
+    }
     if (data.source === "demo") html += `<div class="notice" style="margin:0"><span>These are <b>demo prices</b>, not the real market. Don't trade from this signal.</span></div>`;
 
     // ---- Levels ----
@@ -454,6 +449,7 @@
       html += `<details class="acc"><summary>Managing the trade</summary><div class="acc-body"><ul>${Platforms.management(sig).map((m) => `<li>${esc(m)}</li>`).join("")}</ul></div></details>`;
     }
 
+    html += `<details class="acc" data-bt><summary>Past results on this chart</summary><div class="acc-body" id="btBody">Working…</div></details>`;
     html += `<details class="acc"><summary>Why the bot says this</summary><div class="acc-body">
       ${sig.factors.map((f) => {
         const c = f.pts > 0 ? "pos" : f.pts < 0 ? "neg" : "zero";
@@ -509,8 +505,94 @@
       $("[data-adjust]").open = true;
       $("#detail").scrollTop = y;
     }));
+    const bt = $("[data-bt]");
+    if (bt) bt.ontoggle = () => {
+      if (!bt.open || bt.dataset.done) return;
+      bt.dataset.done = "1";
+      setTimeout(() => {
+        const res = Engine.backtest(a, data.candles, styleKey, sig.modeKey);
+        $("#btBody").innerHTML = backtestHTML(res, a, styleKey, sig.modeKey, data);
+      }, 30);
+    };
     const pSel = $("[data-dplatform]");
     if (pSel) pSel.onchange = () => { detailPlatform = pSel.value; const y = $("#detail").scrollTop; renderDetail(); $("#detail").scrollTop = y; };
+  }
+
+  // ------------------------------------------------------------------
+  // Backtests ("how would the bot have done on past prices?")
+  // ------------------------------------------------------------------
+  const fmtR = (r) => (Math.abs(r) < 0.05 ? "0.0R" : `${r > 0 ? "+" : "−"}${Math.abs(r).toFixed(1)}R`);
+  const rColor = (r) => (r >= 0.05 ? "var(--buy)" : r <= -0.05 ? "var(--sell)" : "var(--muted)");
+  const riskPerTrade = (modeKey) => (+state.profile.balance * MODES[modeKey].riskPct) / 100;
+  const shortDate = (t) => {
+    const d = new Date(t);
+    return d.toLocaleDateString([], d.getFullYear() === new Date().getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+  };
+
+  function backtestHTML(res, a, styleKey, modeKey, data) {
+    if (data.source === "demo") {
+      return `<p>This chart is using <b>demo prices</b>, so a test on it means nothing. It works once live prices are on.</p>`;
+    }
+    if (!res.trades) {
+      return `<p>No ${MODES[modeKey].label} signals between ${shortDate(res.from)} and ${shortDate(res.to)} on the ${STYLES[styleKey].tfLabel} chart. Try another mode or style.</p>`;
+    }
+    const money1 = riskPerTrade(modeKey);
+    const last = res.list.slice(-5).reverse();
+    return `<p>The bot replayed ${esc(a.name)} on the ${STYLES[styleKey].tfLabel} chart from <b>${shortDate(res.from)}</b> to <b>${shortDate(res.to)}</b> in ${MODES[modeKey].label} mode, following its own plan:</p>
+      <div class="kv" style="margin-top:12px">
+        <div><small>Trades</small><b>${res.trades}</b></div>
+        <div><small>Winners</small><b>${Math.round(res.winRate * 100)}%</b></div>
+        <div><small>Result</small><b style="color:${rColor(res.totalR)}">${fmtR(res.totalR)}</b></div>
+      </div>
+      <p style="margin-top:12px">At your current risk (${money(money1, state.profile.currency)} per trade) that's about <b style="color:${rColor(res.totalR)}">${res.totalR >= 0 ? "+" : "−"}${money(Math.abs(res.totalR * money1), state.profile.currency)}</b>.</p>
+      <ul style="margin-top:10px">${last.map((t) => `<li>${shortDate(t.t)} · ${t.action} · <span style="color:${rColor(t.R)}">${fmtR(t.R)}</span>${t.hit ? ` (target ${t.hit})` : t.timedOut ? " (closed at time limit)" : " (stop loss)"}</li>`).join("")}</ul>
+      <p class="small" style="margin-top:10px;color:var(--faint)">"R" is what you risk on one trade: +2R means twice your risk. This is a small sample, it ignores spreads and fees, and past results don't guarantee future ones.</p>`;
+  }
+
+  async function runBacktestAll() {
+    const out = $("#btOut");
+    const btn = $("#runBt");
+    btn.disabled = true;
+    btn.textContent = "Testing…";
+    let totalR = 0, trades = 0, wins = 0, demoCount = 0;
+    const rows = [];
+    out.innerHTML = `<div class="list" style="margin-top:14px" id="btList"></div><div id="btTotal"></div>`;
+    for (const id of state.favourites) {
+      const a = ASSET_BY_ID[id];
+      const st = styleFor(id);
+      let data;
+      try { data = await DataSource.candles(a, STYLES[st].tf, { apiKey: state.profile.apiKey }); } catch (e) { continue; }
+      await new Promise((r) => setTimeout(r, 0));
+      const res = Engine.backtest(a, data.candles, st, state.mode);
+      const demo = data.source === "demo";
+      if (demo) demoCount++;
+      else { totalR += res.totalR; trades += res.trades; wins += res.wins; }
+      rows.push(`<div class="row">${logo(a)}
+        <span class="grow"><span class="title">${esc(a.name)}</span>
+          <span class="sub" style="display:block">${demo ? "demo prices · ignore" : `${res.trades} trade${res.trades === 1 ? "" : "s"} · ${res.trades ? Math.round(res.winRate * 100) : 0}% winners · ${STYLES[st].label}`}</span></span>
+        <span class="end num" style="color:${demo ? "var(--faint)" : rColor(res.totalR)};font-weight:650">${res.trades ? fmtR(res.totalR) : "–"}</span></div>`);
+      $("#btList").innerHTML = rows.join("");
+    }
+    const m = riskPerTrade(state.mode);
+    $("#btTotal").innerHTML = trades
+      ? `<div class="kv" style="margin-top:14px">
+          <div><small>Trades</small><b>${trades}</b></div>
+          <div><small>Winners</small><b>${Math.round((wins / trades) * 100)}%</b></div>
+          <div><small>Result</small><b style="color:${rColor(totalR)}">${fmtR(totalR)} ≈ ${totalR >= 0 ? "+" : "−"}${money(Math.abs(totalR * m), state.profile.currency)}</b></div>
+        </div>`
+      : `<p class="small muted" style="margin-top:12px">${demoCount ? "All your markets are on demo prices, so there's nothing real to test yet. This works once live prices are on." : "No signals in this period."}</p>`;
+    btn.disabled = false;
+    btn.textContent = "Run again";
+  }
+
+  function renderBacktestCard() {
+    $("#backtestBox").innerHTML = `<div class="card" style="margin-bottom:20px">
+      <h3>Test the bot on past prices</h3>
+      <p class="small muted" style="margin:-6px 0 14px">Replays the bot on the recent price history of your favourite markets in <b>${MODES[state.mode].label}</b> mode, as if it had been running then. Uses your risk of ${money(riskPerTrade(state.mode), state.profile.currency)} per trade.</p>
+      <button class="btn" id="runBt"${state.favourites.length ? "" : " disabled"}>Run test</button>
+      <div id="btOut"></div>
+    </div>`;
+    $("#runBt").onclick = runBacktestAll;
   }
 
   // ------------------------------------------------------------------
@@ -575,7 +657,9 @@
       <div class="form-card"><h3>Your platforms</h3><p>Instructions are written for these apps.</p>
         <div class="checks">${Object.entries(PLATFORMS).map(([k, pl]) => check("platforms", k, pl.name, p.platforms.includes(k))).join("")}</div>
       </div>
-      <div class="form-card"><h3>Live prices</h3><p>Crypto prices are already live. For live forex and stock prices, get a free key from <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a> and paste it here. It's only stored in this browser.</p>
+      <div class="form-card"><h3>Live prices</h3><p>${DataSource.liveForexStocks()
+        ? "Live forex, stock and crypto prices are provided by this site. You don't need a key."
+        : `Crypto prices are already live. For live forex and stock prices, get a free key from <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a> and paste it here. It's only stored in this browser.`}</p>
         <label class="field">Twelve Data API key<input id="pf-apiKey" name="apiKey" type="password" autocomplete="off" value="${esc(p.apiKey)}" placeholder="Paste your key"></label>
       </div>
       <div class="form-card"><h3>About you</h3><p>Beginners get extra explanations.</p>
@@ -631,7 +715,7 @@
   const OB_STEPS = [
     {
       key: "accept",
-      ask: () => `Hi, I'm <b>SignalPilot</b>. I watch forex, crypto and stock charts and tell you <b>when to buy or sell, where to set your stop loss and take profit, how much to put in, and how long to hold</b>.<br><br>One important thing: <b>I only give information. You make the final decision and place every trade yourself.</b> My signals aren't financial advice, and some of them will lose.`,
+      ask: () => `Hi, I'm <b>SignalPilot</b>. I watch forex, crypto and stock charts and tell you <b>when to buy or sell, where to set your stop loss and take profit, how much to put in, and how long to hold</b>.<br><br>One important thing: <b>I only give information. You make the final decision and place every trade yourself.</b> My signals aren't financial advice, and some of them will lose.<br><br><span class="small muted">By continuing you agree to the <a href="legal.html#terms" target="_blank">Terms</a>, <a href="legal.html#risk" target="_blank">Risk warning</a> and <a href="legal.html#privacy" target="_blank">Privacy policy</a>.</span>`,
       type: "single", options: () => [{ v: "yes", l: "I understand, let's start" }],
       echo: () => "I understand",
     },
