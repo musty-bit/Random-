@@ -13,6 +13,7 @@
     history: [],
     last: {},
     notify: false,
+    telegram: null, // { id, connected, synced }
   };
 
   let state = load();
@@ -42,6 +43,7 @@
   }
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    queueTelegramSync();
   }
 
   const MARKET_NAME = { forex: "Forex", crypto: "Crypto", stocks: "Stocks" };
@@ -102,7 +104,7 @@
     $$(".nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
     $$(".tab").forEach((s) => s.classList.toggle("active", s.id === "tab-" + t));
     if (t === "history") { renderBacktestCard(); renderHistory(); }
-    if (t === "profile") renderProfile();
+    if (t === "profile") { renderTelegramCard(); renderProfile(); }
     if (t === "markets") renderMarkets();
     window.scrollTo(0, 0);
   }
@@ -238,6 +240,9 @@
     } else $("#notice").innerHTML = "";
 
     let html = "";
+    if (tgAvailable() && !(state.telegram && state.telegram.connected) && !state.tgPromoHidden) {
+      html += `<div class="notice" style="border-left-color:#29a9eb"><span>Get these signals on <b>Telegram</b>, even when the app is closed.</span><span style="display:flex;gap:14px"><button data-tg-go>Connect</button><button data-tg-hide style="color:var(--muted);text-decoration:none">✕</button></span></div>`;
+    }
     if (!loaded.length) {
       html = `<div class="cards">${state.favourites.slice(0, 3).map(() => `<div class="skeleton"></div>`).join("")}</div>`;
     } else {
@@ -250,6 +255,9 @@
       }
     }
     list.innerHTML = html;
+    const go = $("[data-tg-go]", list), hide = $("[data-tg-hide]", list);
+    if (go) go.onclick = () => switchTab("profile");
+    if (hide) hide.onclick = () => { state.tgPromoHidden = true; save(); renderSignals(); };
   }
 
   // ------------------------------------------------------------------
@@ -709,6 +717,139 @@
   }
 
   // ------------------------------------------------------------------
+  // Telegram alerts (needs the site's server with the bot set up)
+  // ------------------------------------------------------------------
+  const tgAvailable = () => { const s = DataSource.serverInfo(); return Boolean(s && s.telegram && s.telegramBot); };
+  let tgPoll = null;
+  let tgSyncTimer = null;
+
+  function telegramSettings() {
+    const p = state.profile;
+    return {
+      mode: state.mode,
+      favourites: state.favourites.map((id) => ({ id, style: styleFor(id) })),
+      profile: { balance: p.balance, currency: p.currency, leverage: p.leverage, sizing: p.sizing, fixedAmount: p.fixedAmount, platforms: p.platforms },
+    };
+  }
+
+  async function postJSON(url, body) {
+    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
+    return j;
+  }
+
+  // Keep the server's copy of favourites/mode/sizing up to date (only when they actually change).
+  function queueTelegramSync() {
+    if (!state.telegram || !state.telegram.connected) return;
+    clearTimeout(tgSyncTimer);
+    tgSyncTimer = setTimeout(async () => {
+      if (!tgAvailable()) return;
+      const settings = telegramSettings();
+      const snap = JSON.stringify(settings);
+      if (snap === state.telegram.synced) return;
+      try {
+        await postJSON("api/alerts/subscribe", { id: state.telegram.id, settings });
+        state.telegram.synced = snap;
+        try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignore */ }
+      } catch (e) { /* try again on the next change */ }
+    }, 1500);
+  }
+
+  function newId() {
+    const b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function connectTelegram() {
+    const btn = $("#tgConnect");
+    if (btn) { btn.disabled = true; btn.textContent = "Preparing…"; }
+    const id = (state.telegram && !state.telegram.connected && state.telegram.id) || newId();
+    try {
+      const settings = telegramSettings();
+      const j = await postJSON("api/alerts/subscribe", { id, settings });
+      state.telegram = { id, connected: false, link: j.link, synced: JSON.stringify(settings) };
+      save();
+      renderTelegramCard();
+      pollTelegram();
+    } catch (e) {
+      toast(`Couldn't start the connection: ${esc(e.message)}`);
+      renderTelegramCard();
+    }
+  }
+
+  function pollTelegram() {
+    clearInterval(tgPoll);
+    const started = Date.now();
+    tgPoll = setInterval(checkTelegram, 3000);
+    async function checkTelegram() {
+      if (!state.telegram || state.telegram.connected || Date.now() - started > 15 * 60e3) return clearInterval(tgPoll);
+      try {
+        const j = await (await fetch(`api/alerts/status?id=${state.telegram.id}`)).json();
+        if (j.connected) {
+          clearInterval(tgPoll);
+          state.telegram.connected = true;
+          save();
+          renderTelegramCard();
+          renderSignals();
+          toast("<b>Telegram connected</b><br>You'll get a message when one of your markets has a new signal.");
+        } else if (!j.exists) {
+          clearInterval(tgPoll); // link expired
+          state.telegram = null; save(); renderTelegramCard();
+        }
+      } catch (e) { /* keep trying */ }
+    }
+  }
+
+  async function testTelegram() {
+    try { await postJSON("api/alerts/test", { id: state.telegram.id }); toast("Test message sent. Check Telegram."); }
+    catch (e) {
+      if (/Not connected/.test(e.message)) { state.telegram = null; save(); renderTelegramCard(); toast("Telegram was disconnected. Connect again."); }
+      else toast(esc(e.message));
+    }
+  }
+
+  async function disconnectTelegram() {
+    if (!confirm("Turn off Telegram alerts?")) return;
+    const id = state.telegram && state.telegram.id;
+    state.telegram = null;
+    save();
+    renderTelegramCard();
+    renderSignals();
+    if (id) postJSON("api/alerts/unsubscribe", { id }).catch(() => {});
+  }
+
+  const TG_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#29a9eb"/><path d="M5.4 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5c.2-.2 0-.3-.4-.1l-6.9 4.3-3-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"/></svg>`;
+
+  function renderTelegramCard() {
+    const box = $("#tgCard");
+    if (!box) return;
+    const t = state.telegram;
+    const intro = "Get a Telegram message with the entry, stop loss, targets and size whenever one of your markets gets a new signal, even when the app is closed.";
+    let body;
+    if (!tgAvailable()) {
+      body = `<p>${intro}</p><p class="small" style="margin-top:10px;color:var(--faint)">Available once this app is online with its Telegram bot set up.</p>
+        <button class="btn secondary" disabled style="margin-top:12px">Connect Telegram</button>`;
+    } else if (t && t.connected) {
+      body = `<p><b style="color:var(--buy)">Connected.</b> You'll get alerts for your ${state.favourites.length} favourite market${state.favourites.length === 1 ? "" : "s"} in ${MODES[state.mode].label} mode. They follow your favourites and settings automatically.</p>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn secondary" id="tgTest" type="button">Send test message</button><button class="text-btn" id="tgOff" type="button">Turn off</button></div>`;
+    } else if (t && t.link) {
+      body = `<p><b>Almost done.</b> Open Telegram and tap <b>Start</b> in the chat with the bot. This page updates by itself.</p>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center"><a class="btn" href="${esc(t.link)}" target="_blank" rel="noopener" style="text-decoration:none">Open Telegram</a><button class="text-btn" id="tgCancel" type="button">Cancel</button></div>`;
+    } else {
+      body = `<p>${intro}</p><button class="btn" id="tgConnect" type="button" style="margin-top:14px">Connect Telegram</button>`;
+    }
+    box.innerHTML = `<div class="form-card" style="margin-bottom:14px;max-width:640px"><h3 style="display:flex;align-items:center;gap:10px">${TG_ICON} Telegram alerts</h3>${body}</div>`;
+    const on = (sel, fn) => { const el = $(sel, box); if (el) el.onclick = fn; };
+    on("#tgConnect", connectTelegram);
+    on("#tgTest", testTelegram);
+    on("#tgOff", disconnectTelegram);
+    on("#tgCancel", () => { clearInterval(tgPoll); state.telegram = null; save(); renderTelegramCard(); });
+    if (t && t.link && !t.connected) pollTelegram();
+  }
+
+  // ------------------------------------------------------------------
   // Onboarding chat
   // ------------------------------------------------------------------
   const ob = { answers: {}, i: 0 };
@@ -979,14 +1120,27 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden && state.onboarded) refreshAll(); });
   }
 
+  function openFromHash() {
+    const m = /^#signal=([A-Z0-9]+):(scalp|short|long)$/.exec(location.hash);
+    if (!m || !ASSET_BY_ID[m[1]] || !state.onboarded) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    openDetail(m[1], m[2]);
+  }
+
   function init() {
     bind();
+    window.addEventListener("hashchange", openFromHash);
+    DataSource.detectServer().then(() => {
+      renderSignals();
+      if ($("#tab-profile").classList.contains("active")) renderTelegramCard();
+      if (state.telegram && state.telegram.connected) queueTelegramSync();
+    });
     renderMode();
     renderMarkets();
     renderSignals();
     DataSource.loadFx().then(() => { if (results.size) reanalyzeAll(); });
     if (!state.onboarded) startOnboarding();
-    else refreshAll();
+    else { refreshAll(); openFromHash(); }
   }
 
   init();

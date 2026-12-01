@@ -55,6 +55,8 @@ Once it's on an `https://` address, phones can **Add to Home Screen** and it ope
 
 `js/engine.js` scores each market from −100 to +100 using the EMA 20/50/200 trend, the higher-timeframe trend, MACD momentum, RSI, Bollinger Band pullbacks, 20-bar breakouts and ADX trend strength. The risk mode then decides whether the score is strong enough to trade. Stops use ATR and are pushed beyond the nearest swing high or low. Take profits are multiples of the risk (R). If price has run too far from its average, the bot suggests a limit order on the pullback instead of chasing.
 
+**Telegram alerts:** users connect from Profile. Every 5 minutes the server checks each subscriber's favourites with the same engine (`functions/_lib/core.js`, built from `js/`) and messages them about new or cancelled signals. Setup steps are in LAUNCH.md.
+
 The **History** tab logs every signal and checks later candles to see whether a target or the stop was hit first.
 
 ## Files
@@ -71,7 +73,10 @@ js/app.js         onboarding chat, dashboard, details, history, profile, alerts
 assets/logos/     a logo for every market (see CREDITS.md)
 assets/icons/     app icons for the home screen
 manifest.webmanifest, sw.js   installable app + offline support
-functions/api/    server: /api/health, /api/candles (cached prices), /api/calendar (news)
+functions/api/    server: /api/health, /api/candles (cached prices), /api/calendar (news),
+                  /api/alerts/* and /api/telegram/* (Telegram alerts)
+functions/_lib/   server helpers; core.js is GENERATED from js/ by `node tools/build-core.mjs`
+workers/alerts-cron/  tiny Cloudflare Worker that triggers the alert check every 5 minutes
 tools/backtest.mjs   test the rules on months of real past prices
 legal.html        terms, risk warning, privacy policy (draft)
 _headers          security headers for the host

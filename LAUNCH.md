@@ -58,10 +58,48 @@ Crypto prices work straight away. Forex, gold and stocks need a Twelve Data key,
 - Have a lawyer in your country review it. In many countries (UK, EU, US, UAE, Saudi Arabia and others), publishing trading signals to the public, and especially charging for them, can need a licence.
 - The news calendar uses Forex Factory's public weekly feed. If you charge for the app, check that this use is allowed, or switch to a paid calendar provider.
 
+## 6. Telegram alerts (~15 min)
+
+Users get a Telegram message whenever one of their favourite markets has a new BUY or SELL signal, with entry, stop loss, targets and their own position size, even when the app is closed. Do this after step 1.
+
+**a) Create the bot**
+1. In Telegram, open **@BotFather** and send `/newbot`.
+2. Pick a name (e.g. *SignalPilot Alerts*) and a username ending in `bot` (e.g. `SignalPilotAlertsBot`).
+3. BotFather replies with a **token** like `123456789:AA...`. Keep it secret.
+
+**b) Storage for subscribers**
+1. Cloudflare → **Storage & Databases → KV → Create** a namespace called `signalpilot-alerts`.
+2. Your Pages project → **Settings → Bindings → Add → KV namespace**. Variable name: `ALERTS`. Namespace: `signalpilot-alerts`.
+
+**c) Settings** (Pages project → **Settings → Variables and Secrets**)
+
+| Type | Name | Value |
+|---|---|---|
+| Secret | `TELEGRAM_BOT_TOKEN` | the token from BotFather |
+| Text | `TELEGRAM_BOT_USERNAME` | the bot's username, without `@` |
+| Secret | `CRON_SECRET` | a long random password you make up (e.g. 40 random letters and numbers) |
+
+Then **Deployments → Retry deployment**.
+
+**d) Connect the bot to your site**
+Open `https://<your-link>/api/telegram/setup?key=<your CRON_SECRET>`. You should see **"✅ Telegram bot is connected"**.
+
+**e) The 5-minute timer**
+A Pages site can't run on a timer by itself, so a tiny Cloudflare Worker calls it:
+1. **Workers & Pages → Create → Worker →** start from "Hello World", name it `signalpilot-alerts-cron`, **Deploy**.
+2. **Edit code**: replace everything with the contents of `workers/alerts-cron/worker.js`, then **Deploy**.
+3. Worker → **Settings → Variables and Secrets**: Text `SITE_URL` = `https://<your-link>`, Secret `CRON_SECRET` = the same password as above.
+4. Worker → **Settings → Triggers → Cron Triggers → Add**: every 5 minutes (`*/5 * * * *`).
+5. To check it by hand, open `https://<your-link>/api/alerts/run?key=<your CRON_SECRET>`. It shows how many subscribers and markets were checked.
+
+**f) Try it**
+In the app: **Profile → Telegram alerts → Connect Telegram → Open Telegram → Start**. You get a "Connected" message, and your current signals arrive within 5 minutes. **Send test message** checks it any time.
+
+**Limits on the free plans:** fine for you and a few dozen users. Each check can fetch up to 7 forex/stock markets from a free Twelve Data key; crypto is unlimited. For many users, use Cloudflare Workers Paid ($5/month) and a paid Twelve Data plan.
+
 ## Still to build (needs your decision first)
 
 | Feature | What's needed |
 |---|---|
-| **Alerts when the app is closed** | A server that checks markets 24/7. Simplest option: a **Telegram bot** (free; you create it in 2 minutes with @BotFather). Alternative: real phone push notifications. |
 | **Accounts / sync between devices** | A login and database provider, e.g. **Supabase** (free tier). The other project in this repo already uses Supabase, so you may have an account. |
 | **Payments** (if you want to charge) | Stripe or Lemon Squeezy account, plus the legal check above. |
