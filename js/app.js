@@ -175,7 +175,7 @@
     const a = sig.asset;
     const sz = Engine.size(sig, state.profile);
     const color = sig.action === "BUY" ? "var(--buy)" : "var(--sell)";
-    return `<button class="sig-card" data-open="${id}">
+    return `<button class="sig-card ${sig.action}" data-open="${id}">
       <div class="sig-head">
         <div class="sig-id">${logo(a, "lg")}<div><div class="sig-name">${esc(a.name)}</div>
         <div class="sig-meta">${MARKET_NAME[a.market]} · ${STYLES[sig.styleKey].label}${sig.news && sig.news.length ? ` · <span style="color:var(--wait)">news ${esc(sig.news[0].when)}</span>` : ""}</div></div></div>
@@ -241,7 +241,7 @@
 
     let html = "";
     if (tgAvailable() && !(state.telegram && state.telegram.connected) && !state.tgPromoHidden) {
-      html += `<div class="notice" style="border-left-color:#29a9eb"><span>Get these signals on <b>Telegram</b>, even when the app is closed.</span><span style="display:flex;gap:14px"><button data-tg-go>Connect</button><button data-tg-hide style="color:var(--muted);text-decoration:none">✕</button></span></div>`;
+      html += `<div class="notice tg"><span>Get these signals on <b>Telegram</b>, even when the app is closed.</span><span style="display:flex;gap:14px"><button data-tg-go>Connect</button><button data-tg-hide style="color:var(--muted);text-decoration:none">✕</button></span></div>`;
     }
     if (!loaded.length) {
       html = `<div class="cards">${state.favourites.slice(0, 3).map(() => `<div class="skeleton"></div>`).join("")}</div>`;

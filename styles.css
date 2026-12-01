@@ -369,3 +369,130 @@ a { color: var(--text); text-underline-offset: 3px; }
 @media (max-width: 360px) {
   .brand span { display: none; }
 }
+
+/* =====================================================================
+   Soft outlines: gradient borders, gentle glows, rounder corners
+   ===================================================================== */
+:root {
+  --radius: 20px;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-hi: rgba(255, 255, 255, 0.22);
+  --panel: linear-gradient(var(--surface), var(--surface)) padding-box;
+  --edge: linear-gradient(160deg, var(--line-hi), var(--line) 45%, rgba(255, 255, 255, 0.04)) border-box;
+  --lift: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 28px -18px rgba(0, 0, 0, 0.7);
+}
+body {
+  background:
+    radial-gradient(900px 380px at 50% -140px, rgba(241, 244, 249, 0.07), transparent 70%),
+    radial-gradient(600px 320px at 100% -60px, rgba(47, 207, 127, 0.06), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
+}
+
+/* outlined panels */
+.sig-card, .list, .card, .acc, .form-card, .stat, .chart-wrap, .hero {
+  border: 1.5px solid transparent;
+  background: var(--panel), var(--edge);
+  box-shadow: var(--lift);
+}
+.sig-card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.sig-card:hover { transform: translateY(-2px); background: var(--panel), var(--edge); }
+
+/* BUY / SELL glow */
+.sig-card.BUY, .hero.BUY {
+  background: var(--panel), linear-gradient(160deg, rgba(47, 207, 127, 0.75), rgba(47, 207, 127, 0.14) 55%, rgba(255, 255, 255, 0.05)) border-box;
+  box-shadow: var(--lift), 0 12px 36px -20px rgba(47, 207, 127, 0.55);
+}
+.sig-card.SELL, .hero.SELL {
+  background: var(--panel), linear-gradient(160deg, rgba(255, 92, 112, 0.75), rgba(255, 92, 112, 0.14) 55%, rgba(255, 255, 255, 0.05)) border-box;
+  box-shadow: var(--lift), 0 12px 36px -20px rgba(255, 92, 112, 0.55);
+}
+.hero.WAIT {
+  background: var(--panel), linear-gradient(160deg, rgba(242, 179, 64, 0.65), rgba(242, 179, 64, 0.12) 55%, rgba(255, 255, 255, 0.05)) border-box;
+}
+.hero.BUY, .hero.SELL, .hero.WAIT { border-top: 1.5px solid transparent; }
+.sig-card:hover.BUY { box-shadow: var(--lift), 0 16px 40px -18px rgba(47, 207, 127, 0.7); }
+.sig-card:hover.SELL { box-shadow: var(--lift), 0 16px 40px -18px rgba(255, 92, 112, 0.7); }
+
+/* inner boxes */
+.kv div { border: 1px solid var(--line); border-radius: 14px; }
+.sig-foot { border-top: 1px dashed var(--line-hi); }
+.levels .lv { border-top: 1px dashed var(--line); }
+.levels .bar { width: 6px; border-radius: 6px; }
+
+/* round logos with a little ring */
+.logo { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px rgba(255, 255, 255, 0.16); }
+
+/* pills */
+.tag { border: 1px solid transparent; padding: 4px 11px; }
+.tag.BUY { border-color: rgba(47, 207, 127, 0.45); }
+.tag.SELL { border-color: rgba(255, 92, 112, 0.45); }
+.tag.WAIT { border-color: rgba(242, 179, 64, 0.4); }
+.btn { border-radius: 999px; padding: 11px 22px; box-shadow: 0 8px 22px -10px rgba(241, 244, 249, 0.45); }
+.btn.secondary { border: 1.5px solid var(--line-hi); box-shadow: none; }
+.btn:disabled { box-shadow: none; }
+.icon-btn { border-radius: 14px; border: 1.5px solid var(--line-hi); }
+.seg { border-radius: 999px; border: 1.5px solid var(--line); background: rgba(17, 24, 39, 0.7); }
+.seg button { border-radius: 999px; }
+.seg button.on { background: var(--surface-3); box-shadow: inset 0 0 0 1.5px var(--line-hi); }
+.mode-switch button.on[data-mode="safe"] { box-shadow: inset 0 0 0 1.5px rgba(203, 213, 225, 0.55); }
+.mode-switch button.on[data-mode="balanced"] { box-shadow: inset 0 0 0 1.5px rgba(47, 207, 127, 0.6); }
+.mode-switch button.on[data-mode="risky"] { box-shadow: inset 0 0 0 1.5px rgba(255, 92, 112, 0.6); }
+.nav button { border-radius: 999px; }
+.nav button.active { box-shadow: inset 0 0 0 1.5px var(--line-hi); }
+
+/* notices */
+.notice { border: 1.5px solid rgba(242, 179, 64, 0.35); border-radius: 18px; background: rgba(242, 179, 64, 0.06); }
+.notice.tg { border-color: rgba(41, 169, 235, 0.45); background: rgba(41, 169, 235, 0.07); }
+.warn { border: 1px solid rgba(242, 179, 64, 0.3); border-radius: 14px; }
+
+/* section titles get a little dot */
+.section-title { justify-content: flex-start; gap: 8px; }
+.section-title::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.8; }
+
+/* inputs */
+.field input, .field select, .search, .select, .chat-input input {
+  border: 1.5px solid var(--line-hi); border-radius: 14px;
+}
+.field input:focus, .field select:focus, .search:focus, .chat-input input:focus {
+  outline: none; border-color: rgba(241, 244, 249, 0.6); box-shadow: 0 0 0 4px rgba(241, 244, 249, 0.08);
+}
+.search { border-radius: 999px; padding-left: 18px; }
+.check span { border: 1.5px solid var(--line-hi); }
+.check input:checked + span { box-shadow: 0 0 0 3px rgba(241, 244, 249, 0.06); }
+
+/* empty states, toasts, sheet */
+.empty { border: 1.5px dashed var(--line-hi); border-radius: 24px; }
+.skeleton { border-radius: 20px; }
+.toast { border: 1.5px solid var(--line-hi); border-radius: 18px; }
+.sheet { border: 1.5px solid var(--line-hi); border-radius: 26px; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8); }
+.sheet-bar { border-bottom: 1px dashed var(--line-hi); }
+
+/* chat */
+.chat { border: 1.5px solid var(--line-hi); border-radius: 26px; }
+.msg { border-radius: 20px; }
+.msg.bot { border: 1.5px solid var(--line); }
+.msg.me { box-shadow: 0 8px 20px -12px rgba(241, 244, 249, 0.5); }
+.choice { border: 1.5px solid var(--line-hi); }
+.choice.on, .option.on { box-shadow: 0 0 0 3px rgba(241, 244, 249, 0.07); border-color: rgba(241, 244, 249, 0.7); }
+.option { border: 1.5px solid var(--line-hi); border-radius: 16px; }
+
+@media (max-width: 760px) {
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  /* floating rounded tab bar */
+  .nav {
+    left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 6px; border-radius: 24px; border: 1.5px solid var(--line-hi);
+    box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.85);
+  }
+  .nav button { border-radius: 18px; }
+  .nav button.active { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line-hi); }
+  .nav button.active::before { display: none; }
+  .toasts { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .sheet { border-radius: 0; border: 0; }
+  .chat { border-radius: 0; border: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sig-card { transition: none; }
+  .sig-card:hover { transform: none; }
+}
