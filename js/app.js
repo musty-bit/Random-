@@ -100,24 +100,64 @@
   // ------------------------------------------------------------------
   // Tabs / mode
   // ------------------------------------------------------------------
-  function switchTab(t) {
+  const TAB_ORDER = ["signals", "desk", "markets", "history", "profile"];
+  let currentTab = "signals";
+  function switchTab(t, opts = {}) {
+    const from = TAB_ORDER.indexOf(currentTab), to = TAB_ORDER.indexOf(t);
+    document.querySelector("main").dataset.dir = to >= from ? "fwd" : "back";
+    currentTab = t;
     $$(".nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
     $$(".tab").forEach((s) => s.classList.toggle("active", s.id === "tab-" + t));
+    moveNavIndicator();
+    if (t === "signals") staggerCards();
+    if (t === "desk") Desk.show(opts.id, opts.style);
     if (t === "history") { renderBacktestCard(); renderHistory(); }
     if (t === "profile") { renderTelegramCard(); renderProfile(); }
     if (t === "markets") renderMarkets();
     window.scrollTo(0, 0);
+  }
+  // Cards rise in one after another when the Signals page is entered.
+  function staggerCards() {
+    const list = $("#signalList");
+    list.classList.remove("enter"); void list.offsetWidth; list.classList.add("enter");
+    clearTimeout(staggerCards.t);
+    staggerCards.t = setTimeout(() => list.classList.remove("enter"), 900);
+  }
+  // A pill that slides under the selected tab.
+  function moveNavIndicator() {
+    const ind = $(".nav-ind"), btn = $(".nav button.active");
+    if (!ind || !btn || !btn.offsetWidth) return;
+    ind.style.width = btn.offsetWidth + "px";
+    ind.style.height = btn.offsetHeight + "px";
+    ind.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+    requestAnimationFrame(() => ind.classList.add("ready"));
+  }
+  // Same idea for segmented controls (Safe/Balanced/Risky, styles, filters).
+  function slideSeg(seg) {
+    if (!seg) return;
+    let ind = seg.querySelector(":scope > .seg-ind");
+    if (!ind) { ind = document.createElement("span"); ind.className = "seg-ind"; ind.setAttribute("aria-hidden", "true"); seg.prepend(ind); seg.classList.add("slide"); }
+    const on = seg.querySelector("button.on");
+    if (!on || !on.offsetWidth) { ind.style.opacity = 0; return; }
+    ind.style.opacity = 1;
+    ind.style.width = on.offsetWidth + "px";
+    ind.style.height = on.offsetHeight + "px";
+    ind.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+    seg.dataset.on = on.dataset.mode || on.dataset.style || on.dataset.f || on.dataset.t || on.dataset.dstyle || "";
+    requestAnimationFrame(() => ind.classList.add("ready"));
   }
   function renderMode() {
     $$(".mode-switch button").forEach((b) => {
       b.classList.toggle("on", b.dataset.mode === state.mode);
       b.setAttribute("aria-checked", b.dataset.mode === state.mode);
     });
+    slideSeg($(".mode-switch"));
   }
   function setMode(m) {
     if (m === state.mode) return;
     state.mode = m; save(); renderMode();
     reanalyzeAll();
+    Desk.refresh();
     const d = { safe: "Fewer signals, only the strongest setups.", balanced: "A mix of safety and opportunity.", risky: "More signals, bigger targets, more losses." }[m];
     toast(`<b>${MODES[m].label}</b>: ${MODES[m].riskPct}% risk per trade. ${d}`);
   }
@@ -158,6 +198,7 @@
     $("#refreshBtn").classList.add("spin");
     renderSignals();
     newsEvents = await DataSource.calendar().catch(() => newsEvents);
+    if (currentTab === "desk") Desk.refresh();
     await Promise.all(state.favourites.map((id) => analyzeOne(id, styleFor(id)).then(renderSignals).catch((e) => console.warn(id, e))));
     refreshing = false;
     $("#refreshBtn").classList.remove("spin");
@@ -345,6 +386,8 @@
     detailKey = { id, styleKey: styleKey || styleFor(id) };
     detailOverride = {};
     detailPlatform = null;
+    clearTimeout(closeDetail.t);
+    $("#detail").classList.remove("closing");
     $("#detail").hidden = false;
     $("#detail").scrollTop = 0;
     document.body.style.overflow = "hidden";
@@ -356,9 +399,16 @@
     renderDetail();
   }
   function closeDetail() {
-    $("#detail").hidden = true;
-    document.body.style.overflow = "";
+    if (!detailKey) return;
+    const el = $("#detail");
     detailKey = null;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.classList.add("closing");
+    closeDetail.t = setTimeout(() => {
+      el.hidden = true;
+      el.classList.remove("closing");
+      document.body.style.overflow = "";
+    }, reduce ? 0 : 220);
     renderSignals();
   }
   function setDetailHeader() {
@@ -381,7 +431,7 @@
     const trade = sig.action !== "WAIT";
     const isFx = a.market === "forex";
 
-    let html = `<div class="seg">${Object.entries(STYLES).map(([k, s]) =>
+    let html = `<div class="seg" id="dStyleSeg">${Object.entries(STYLES).map(([k, s]) =>
       `<button class="${k === styleKey ? "on" : ""}" data-dstyle="${k}">${s.label}</button>`).join("")}</div>`;
 
     // ---- Hero ----
@@ -427,7 +477,8 @@
       </div></div>`;
     }
 
-    html += `<div class="chart-wrap"><canvas id="dChart"></canvas></div>`;
+    html += `<div class="chart-wrap"><div class="cbox"><svg id="dChart" class="pchart" role="img" aria-label="Price chart"></svg><p class="cread" id="dRead"></p></div>
+      <button class="desk-link" type="button" data-to-desk><span><b>Open in Desk</b><span class="small muted">Indicators, your own plan, ask Claude</span></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
 
     if (trade) {
       // ---- Order size ----
@@ -494,7 +545,11 @@
     </div></details>`;
 
     $("#detailBody").innerHTML = html;
-    requestAnimationFrame(() => { const c = $("#dChart"); if (c) Chart.draw(c, data.candles, sig); });
+    slideSeg($("#dStyleSeg"));
+    const drawD = () => { const c = $("#dChart"); if (c) Chart.render(c, { candles: data.candles, asset: a, sig, settings: state.chart, readout: $("#dRead") }); };
+    requestAnimationFrame(drawD);
+    Chart.watch($("#dChart"), drawD);
+    $("[data-to-desk]").onclick = () => { const k = { ...detailKey }; closeDetail(); switchTab("desk", { id: k.id, style: k.styleKey }); };
 
     // events
     $$("[data-dstyle]").forEach((b) => (b.onclick = async () => {
@@ -713,6 +768,7 @@
     state.notify = wantNotify;
     save();
     toast("Saved");
+    Desk.refresh();
     if (oldKey !== p.apiKey) { results.clear(); refreshAll(); } else reanalyzeAll();
   }
 
@@ -1104,6 +1160,7 @@
     $$("#marketFilter button").forEach((c) => (c.onclick = () => {
       marketFilter = c.dataset.f;
       $$("#marketFilter button").forEach((x) => x.classList.toggle("on", x === c));
+      slideSeg($("#marketFilter"));
       renderMarkets();
     }));
     $("#detail").addEventListener("click", (e) => { if (e.target.id === "detail" || e.target.closest("[data-close]")) closeDetail(); });
@@ -1111,24 +1168,30 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#detail").hidden) closeDetail(); });
     $("#profileForm").addEventListener("submit", saveProfile);
     $("#clearHistory").onclick = () => { if (confirm("Clear all signal history?")) { state.history = []; save(); renderHistory(); } };
+    let rt;
     window.addEventListener("resize", () => {
-      if (!detailKey) return;
-      const r = results.get(`${detailKey.id}|${detailKey.styleKey}`);
-      const c = $("#dChart");
-      if (r && c) Chart.draw(c, r.data.candles, r.sig);
+      clearTimeout(rt);
+      rt = setTimeout(() => { moveNavIndicator(); $$(".seg.slide").forEach(slideSeg); }, 80);
     });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && state.onboarded) refreshAll(); });
   }
 
   function openFromHash() {
-    const m = /^#signal=([A-Z0-9]+):(scalp|short|long)$/.exec(location.hash);
-    if (!m || !ASSET_BY_ID[m[1]] || !state.onboarded) return;
+    const m = /^#(signal|desk)=([A-Z0-9]+):(scalp|short|long)$/.exec(location.hash);
+    if (!m || !ASSET_BY_ID[m[2]] || !state.onboarded) return;
     history.replaceState(null, "", location.pathname + location.search);
-    openDetail(m[1], m[2]);
+    if (m[1] === "desk") switchTab("desk", { id: m[2], style: m[3] });
+    else openDetail(m[2], m[3]);
   }
 
   function init() {
     bind();
+    Desk.init({
+      state: () => state, save, esc, logo, toast, styleFor,
+      events: () => newsEvents, openDetail, slideSeg,
+    });
+    requestAnimationFrame(() => { moveNavIndicator(); slideSeg($("#marketFilter")); renderMode(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { moveNavIndicator(); renderMode(); });
     window.addEventListener("hashchange", openFromHash);
     DataSource.detectServer().then(() => {
       renderSignals();

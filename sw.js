@@ -1,8 +1,8 @@
 // Offline support: serve the app's own files from cache, refresh them in the background.
 // Market data (Binance, Twelve Data) is never cached here – it always comes from the network.
-const CACHE = "signalpilot-v5";
+const CACHE = "signalpilot-v6";
 const CORE = ["./", "index.html", "styles.css", "manifest.webmanifest",
-  "js/indicators.js", "js/data.js", "js/engine.js", "js/platforms.js", "js/chart.js", "js/app.js",
+  "js/indicators.js", "js/data.js", "js/engine.js", "js/platforms.js", "js/chart.js", "js/desk.js", "js/app.js",
   "legal.html", "assets/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {

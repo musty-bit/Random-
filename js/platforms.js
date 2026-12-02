@@ -7,6 +7,7 @@ const PLATFORMS = {
   tradingview: { name: "TradingView (broker connected)", markets: ["forex", "crypto", "stocks"], shorts: true, oneTp: true },
   binance: { name: "Binance", markets: ["crypto"], shorts: "futures", oneTp: false },
   bybit: { name: "Bybit", markets: ["crypto"], shorts: "futures", oneTp: false },
+  okx: { name: "OKX", markets: ["crypto"], shorts: "futures", oneTp: false },
   coinbase: { name: "Coinbase", markets: ["crypto"], shorts: false, oneTp: true },
   etoro: { name: "eToro", markets: ["forex", "crypto", "stocks"], shorts: true, oneTp: true },
   ibkr: { name: "Interactive Brokers", markets: ["stocks", "forex"], shorts: true, oneTp: true },
@@ -19,7 +20,7 @@ const Platforms = (() => {
   function forMarket(profile, market) {
     const list = (profile.platforms || []).filter((p) => PLATFORMS[p] && PLATFORMS[p].markets.includes(market));
     // Prefer the platform that specialises in this market (e.g. Binance for crypto, MT5 for forex)
-    const native = { forex: ["mt4", "mt5", "ctrader"], crypto: ["binance", "bybit", "coinbase"], stocks: ["ibkr", "robinhood", "trading212"] }[market];
+    const native = { forex: ["mt4", "mt5", "ctrader"], crypto: ["binance", "bybit", "okx", "coinbase"], stocks: ["ibkr", "robinhood", "trading212"] }[market];
     return list.find((p) => native.includes(p)) || list[0] || "other";
   }
 
@@ -108,7 +109,8 @@ const Platforms = (() => {
         break;
       }
       case "binance":
-      case "bybit": {
+      case "bybit":
+      case "okx": {
         const name = P.name;
         if (buy && +profile.leverage <= 1) {
           s.push(`${name} → <b>Trade → Spot</b> → <b>${symbol}</b>.`);

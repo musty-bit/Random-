@@ -22,8 +22,12 @@
         <span>SignalPilot</span>
       </div>
       <nav class="nav" aria-label="Main">
+        <span class="nav-ind" aria-hidden="true"></span>
         <button data-tab="signals" class="active">
           <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Signals</span>
+        </button>
+        <button data-tab="desk">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 12l3-3 2 2 4-4M8 20h8M12 16v4"/></svg><span>Desk</span>
         </button>
         <button data-tab="markets">
           <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Markets</span>
@@ -56,6 +60,65 @@
       </div>
       <div id="notice"></div>
       <div id="signalList"></div>
+    </section>
+
+    <section id="tab-desk" class="tab">
+      <div class="page-head desk-head">
+        <div class="sig-id">
+          <img id="dkLogo" class="logo lg" alt="" width="40" height="40">
+          <div><h1 id="dkTitle">Desk</h1><p class="muted" id="dkSub"></p></div>
+        </div>
+        <select id="dkMarket" class="select desk-market" aria-label="Choose a market"></select>
+      </div>
+      <div class="desk-favs" id="dkFavs"></div>
+      <div class="seg wide" id="dkStyle" role="group" aria-label="Trading style"></div>
+
+      <div class="card desk-chart">
+        <div class="cbar">
+          <div class="seg mini" id="dkType" role="group" aria-label="Chart type"><button data-t="candle">Candles</button><button data-t="line">Line</button></div>
+          <label class="sw" id="dkSwUp">Up <input type="color" id="dkUp"></label>
+          <label class="sw" id="dkSwDn">Down <input type="color" id="dkDn"></label>
+          <label class="sw" id="dkSwLn" hidden>Line <input type="color" id="dkLn"></label>
+          <select id="dkPreset" class="select mini" aria-label="Colour theme">
+            <option value="">Colours</option><option value="classic">Green / red</option><option value="teal">Teal / coral</option>
+            <option value="ocean">Blue / orange</option><option value="mono">White / grey</option>
+          </select>
+        </div>
+        <div class="cbox" id="dkChartBox"><svg id="dkChart" class="pchart" role="img" aria-label="Price chart"></svg><p class="cread" id="dkRead"></p><div class="cempty" id="dkEmpty" hidden></div></div>
+        <p class="small muted" id="dkSrc" style="margin-top:10px"></p>
+      </div>
+
+      <div class="desk-tools">
+        <details class="acc" id="dkIndPane"><summary>Indicators</summary><div class="acc-body">
+          <div id="dkIndList"></div>
+          <select id="dkIndAdd" class="select" aria-label="Add an indicator" style="margin-top:10px">
+            <option value="">+ Add an indicator</option><option value="sma">SMA (simple moving average)</option><option value="ema">EMA (exponential moving average)</option>
+            <option value="bb">Bollinger Bands</option><option value="vwap">VWAP (needs volume)</option><option value="rsi">RSI</option><option value="macd">MACD (12, 26, 9)</option>
+          </select>
+          <div id="dkOwnList"></div>
+          <p class="small" style="margin-top:12px">Using your own indicators? Export your chart with them on it and load it under “Load your candles”. Each extra column appears here.</p>
+        </div></details>
+        <details class="acc" id="dkDataPane"><summary>Load your candles</summary><div class="acc-body">
+          <p>TradingView: chart menu → <b>Export chart data</b>. MT5: Symbols (Ctrl+U) → Bars → Request → <b>Export</b>. Or paste rows of time, open, high, low, close, volume.</p>
+          <label class="field" style="margin-top:12px">Upload a CSV file<input id="dkCsvFile" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
+          <label class="field" style="margin-top:10px">Or paste<textarea id="dkCsvTxt" rows="4" placeholder="time,open,high,low,close,volume&#10;2026-12-01 09:00,1.0841,1.0856,1.0838,1.0852,1840"></textarea></label>
+          <div class="btn-row" style="margin-top:12px"><button class="btn" id="dkCsvGo" type="button">Load candles</button><button class="btn secondary" id="dkCsvClr" type="button">Use app prices</button></div>
+          <p class="small" id="dkCsvMsg" role="status" style="margin-top:10px"></p>
+        </div></details>
+      </div>
+
+      <div class="desk-grid">
+        <div class="card desk-plan">
+          <div class="step"><h3><b class="n">1</b>The bot's call</h3><div id="dkBot"></div></div>
+          <div class="step" id="dkAsk"><h3><b class="n">2</b>Ask Claude</h3><div id="dkAskBody"></div></div>
+          <div class="step"><h3><b class="n">3</b>Plan it yourself</h3>
+            <p class="small muted">Pick a direction. The bot sets the stop, targets and your size.</p>
+            <label class="field" style="margin-top:10px">Entry price<input id="dkPrice" type="number" inputmode="decimal" step="any"></label>
+            <div class="btn-row" style="margin-top:12px"><button class="btn buy" id="dkBuy" type="button">Plan a buy</button><button class="btn sell" id="dkSell" type="button">Plan a sell</button></div>
+          </div>
+        </div>
+        <div id="dkTicket" class="ticket" aria-live="polite"></div>
+      </div>
     </section>
 
     <section id="tab-markets" class="tab">
@@ -139,6 +202,7 @@
   <script src="js/engine.js"></script>
   <script src="js/platforms.js"></script>
   <script src="js/chart.js"></script>
+  <script src="js/desk.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

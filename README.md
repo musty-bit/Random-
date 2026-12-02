@@ -11,6 +11,20 @@ A personal trading-signal assistant for **forex, crypto and stocks**. It watches
 
 The bot only informs. **You decide and you place every trade yourself.**
 
+## The Desk
+
+The **Desk** tab (merged in from Signal Desk) is a workspace for one market at a time:
+
+- **Chart:** candles or line, colour themes, and indicators (SMA, EMA, Bollinger, VWAP, RSI, MACD) with your own periods and colours. Hover to read prices.
+- **Four ways to a trade:**
+  1. the bot's own call;
+  2. **Ask Claude**, which reads your chart screenshot and notes (only when SignalPilot is opened inside Claude);
+  3. **Plan it yourself**: pick buy or sell and the bot sets stop, targets and size;
+  4. **load your own candles** from TradingView or MT5, including your own indicator columns.
+- **Ticket:** every answer ends as one, with a price ladder, money at risk and at each target, your size, steps for your platform, and **Copy ticket**.
+
+Signal pages share the same chart and have an **Open in Desk** button.
+
 ## Risk modes
 
 | Mode | Risk per trade | Min. confidence | Stop | Targets | Extra filters |
@@ -68,7 +82,8 @@ js/indicators.js  EMA, RSI, MACD, ATR, Bollinger, ADX
 js/data.js        market list, Binance / Twelve Data / demo data, FX conversion
 js/engine.js      signal scoring, risk modes, SL/TP, position sizing
 js/platforms.js   step-by-step execution instructions for each platform
-js/chart.js       candlestick chart with entry / SL / TP lines
+js/chart.js       SVG price chart: candles/line, indicators, trade levels, hover readout
+js/desk.js        the Desk: chart workspace, Ask Claude, your own plan, CSV candles, ticket
 js/app.js         onboarding chat, dashboard, details, history, profile, alerts
 assets/logos/     a logo for every market (see CREDITS.md)
 assets/icons/     app icons for the home screen

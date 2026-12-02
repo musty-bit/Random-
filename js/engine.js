@@ -381,7 +381,67 @@ const Engine = (() => {
     };
   }
 
-  return { analyze, size, simulate, backtest };
+  // ---- Plans made on the Desk (your own direction, or levels from Claude) ----
+  function buildPlan(asset, styleKey, modeKey, dir, entry, slDist, tps, extra = {}) {
+    const style = STYLES[styleKey];
+    const atr = extra.atr || slDist / MODES[modeKey].slAtr;
+    const barsToTp = Math.ceil((Math.abs(tps[1] - entry) / atr) * 2);
+    return {
+      asset, styleKey, modeKey, at: Date.now(), confidence: null, factors: [], news: [],
+      action: dir === 1 ? "BUY" : "SELL", dir, entryType: extra.order === "limit" ? "limit" : "market",
+      entry, sl: entry - dir * slDist, slDist, tps,
+      rr: tps.map((t) => Math.round((Math.abs(t - entry) / slDist) * 10) / 10),
+      expectedTime: humanDuration(barsToTp * style.minutesPerBar),
+      expiry: humanDuration(style.expiryBars * style.minutesPerBar),
+      ctx: { price: extra.price || entry, atr },
+      ...extra,
+    };
+  }
+
+  // You pick BUY or SELL; the bot sets stop (ATR + structure, like its own signals), targets and size.
+  function plan(asset, candles, styleKey, modeKey, dir, entryOverride) {
+    const mode = MODES[modeKey];
+    const n = candles.length;
+    const atr = TA.last(TA.atr(candles, 14));
+    const price = candles[n - 1].c;
+    const entry = entryOverride > 0 ? entryOverride : price;
+    const look = candles.slice(Math.max(0, n - 21), n - 1);
+    const swingHigh = Math.max(...look.map((k) => k.h));
+    const swingLow = Math.min(...look.map((k) => k.l));
+    let slDist = mode.slAtr * atr;
+    const structDist = dir === 1 ? entry - swingLow + 0.25 * atr : swingHigh - entry + 0.25 * atr;
+    const pushed = structDist > slDist && structDist < 3 * atr;
+    if (pushed) slDist = structDist;
+    const tps = mode.tpR.map((R) => entry + dir * slDist * R);
+    return buildPlan(asset, styleKey, modeKey, dir, entry, slDist, tps, {
+      atr, price, source: "manual",
+      reasons: [
+        `You chose to ${dir === 1 ? "buy" : "sell"}; the bot set the levels for ${mode.label} mode.`,
+        `Stop is ${mode.slAtr}× the average candle range (ATR ${fmt(atr, asset)})${pushed ? `, moved just beyond the recent ${dir === 1 ? "low" : "high"}` : ""}.`,
+        `Targets at ${mode.tpR.join("×, ")}× your risk, closing part of the trade at each.`,
+      ],
+    });
+  }
+
+  // Levels suggested by someone else (Claude). Rebuilds them from the mode's rules if they don't make sense.
+  function fromLevels(asset, candles, styleKey, modeKey, L) {
+    const mode = MODES[modeKey];
+    const dir = L.dir;
+    const entry = +L.entry;
+    let sl = +L.sl, tp1 = +L.tp1, tp2 = +L.tp2;
+    const ok = entry > 0 && dir * (entry - sl) > 0 && dir * (tp1 - entry) > 0 && dir * (tp2 - tp1) >= 0;
+    if (!ok) {
+      const p = plan(asset, candles, styleKey, modeKey, dir, entry);
+      return { ...p, ...L.extra, rebuilt: true, source: "claude" };
+    }
+    const slDist = Math.abs(entry - sl);
+    let tp3 = tp2 + (tp2 - tp1);
+    if (!(dir * (tp3 - tp2) > 0)) tp3 = entry + dir * slDist * Math.max(mode.tpR[2], (Math.abs(tp2 - entry) / slDist) + 1);
+    const atr = candles && candles.length > 20 ? TA.last(TA.atr(candles, 14)) : slDist / mode.slAtr;
+    return buildPlan(asset, styleKey, modeKey, dir, entry, slDist, [tp1, tp2, tp3], { atr, order: L.order, source: "claude", ...L.extra });
+  }
+
+  return { analyze, size, simulate, backtest, plan, fromLevels };
 })();
 
 function fmt(price, asset) {
