@@ -72,7 +72,7 @@ const Desk = (() => {
   const esc = (s) => api.esc(s);
   const asset = () => ASSET_BY_ID[cur.id];
   const chartSettings = () => (st().chart = Chart.settings(st().chart));
-  const profile = () => st().profile;
+  const profile = () => (api.sizingProfile ? api.sizingProfile() : st().profile);
   const unitWord = (a) => (a.market === "forex" ? "lots" : a.market === "stocks" ? "shares" : "coins");
   const sizeText = (sz) => (sz.unitLabel === "lots" ? `${sz.lots.toFixed(2)} lots` : `${sz.units} ${sz.unitLabel}`);
   const distText = (a, from, to) => (a.market === "forex" ? `${(Math.abs(to - from) / a.pip).toFixed(1)} pips` : `${((Math.abs(to - from) / from) * 100).toFixed(2)}%`);
@@ -178,6 +178,7 @@ const Desk = (() => {
     const svg = $("#dkChart");
     const empty = $("#dkEmpty");
     if (!data || data.candles.length < 2) {
+      $("#dkGhost").innerHTML = "";
       svg.innerHTML = "";
       svg.style.height = "280px";
       empty.hidden = false;
@@ -186,7 +187,27 @@ const Desk = (() => {
       return;
     }
     empty.hidden = true;
-    Chart.render(svg, { candles: data.candles, asset: asset(), sig: plan, settings: chartSettings(), cols: data.cols, readout: $("#dkRead") });
+    const a = asset();
+    const showG = chartSettings().ghosts !== false;
+    $("#dkGhostBtn").setAttribute("aria-pressed", String(showG));
+    const tradePlan = plan && plan.action !== "WAIT" && plan.dir;
+    let gh = null;
+    if (tradePlan && data.candles.length >= 230) {
+      gh = api.ghostsFor(a, data.candles, cur.style, st().mode, plan.dir, { compute: false });
+      if (!gh) {
+        const key = `${a.id}|${cur.style}|${st().mode}|${plan.dir}`;
+        clearTimeout(drawChart.t);
+        drawChart.t = setTimeout(() => {
+          if (!plan || `${asset().id}|${cur.style}|${st().mode}|${plan.dir}` !== key) return;
+          api.ghostsFor(a, data.candles, cur.style, st().mode, plan.dir);
+          drawChart();
+        }, 60);
+      }
+    }
+    Chart.render(svg, { candles: data.candles, asset: a, sig: plan, settings: chartSettings(), cols: data.cols, readout: $("#dkRead"), ghosts: showG ? gh : null });
+    $("#dkGhost").innerHTML = !tradePlan ? "" : gh
+      ? Chart.ghostCard(gh, { ...plan, asset: a, styleKey: cur.style, modeKey: st().mode }, { demo: data.source === "demo", riskMoney: api.riskPerTrade(st().mode), money: (v) => money(v, st().profile.currency) })
+      : data.candles.length >= 230 ? `<div class="card ghost-card"><h3 class="ghost-h">${Chart.GHOST_ICON}Ghost trades</h3><p class="small muted">Replaying past setups…</p></div>` : "";
     $("#dkSrc").textContent = data.source === "yours"
       ? `${data.candles.length} candles from your data${data.cols.length ? `, with ${data.cols.length} column${data.cols.length > 1 ? "s" : ""} of your own indicators` : ""}.`
       : data.source === "demo" ? "Demo prices – not the real market. Add live prices in Profile, or load your own candles below." : `Live prices from ${data.provider}.`;
@@ -452,11 +473,17 @@ From SignalPilot. Not financial advice.`;
       <ol class="steps">${steps.steps.map((x) => `<li>${x}</li>`).join("")}</ol>
       ${steps.notes.map((n) => `<p class="note">${n}</p>`).join("")}
       <details class="acc inner"><summary>Managing the trade</summary><div class="acc-body"><ul>${Platforms.management(p).map((m) => `<li>${esc(m)}</li>`).join("")}</ul></div></details>
-      <div class="btn-row" style="margin-top:14px"><button class="btn" id="dkCopy" type="button">Copy ticket</button>
+      ${api.walletOn() ? `<div class="take-wrap">${api.takeButtonHTML({ ...p, asset: a })}</div>` : ""}
+      <div class="btn-row" style="margin-top:14px"><button class="btn${api.walletOn() ? " secondary" : ""}" id="dkCopy" type="button">Copy ticket</button>
         ${p.source === "bot" ? `<button class="btn secondary" id="dkFull" type="button">Full signal page</button>` : ""}
         <span class="small muted" id="dkCopyMsg" role="status"></span></div>
       <textarea id="dkCopyTxt" class="copy-fallback" readonly hidden></textarea>`;
     $("#dkPlatform").onchange = (e) => { platformPick = e.target.value; renderTicket(); };
+    const take = $("#dkTicket [data-take]");
+    if (take) take.onclick = () => {
+      const last = data && data.candles.length ? data.candles[data.candles.length - 1].t : null;
+      if (api.takeTrade({ ...p, asset: a }, p.lastBarTime != null ? p.lastBarTime : last)) renderTicket();
+    };
     $("#dkCopy").onclick = () => {
       const t = ticketText(p, a, sz);
       const done = () => { $("#dkCopyMsg").textContent = "Copied"; };
@@ -481,6 +508,9 @@ From SignalPilot. Not financial advice.`;
       const b = e.target.closest("[data-style]");
       if (!b || b.dataset.style === cur.style) return;
       show(cur.id, b.dataset.style);
+    });
+    $("#dkGhostBtn").addEventListener("click", () => {
+      const S = chartSettings(); S.ghosts = S.ghosts === false; api.save(); drawChart();
     });
     $("#dkType").addEventListener("click", (e) => {
       const b = e.target.closest("[data-t]"); if (!b) return;

@@ -654,14 +654,16 @@ const Engine = (() => {
     const mode = MODES[signal.modeKey];
     const { asset } = signal;
     const ccy = profile.currency || "USD";
-    const riskPct = profile.riskOverride ? +profile.riskOverride : mode.riskPct;
+    const wallet = profile.sizing === "wallet" && +profile.riskAmount > 0;
+    let riskPct = profile.riskOverride ? +profile.riskOverride : mode.riskPct;
     const accLev = Math.max(1, +profile.leverage || 1);       // broker / account leverage
     const capLev = Math.min(accLev, mode.maxLeverage);         // what this mode allows you to use
     // Forex/stock CFD leverage is set by the broker; crypto futures leverage is chosen per trade.
     const lev = asset.market === "crypto" ? capLev : accLev;
     const balance = +profile.balance || 0;
     let riskMoney = (balance * riskPct) / 100;
-    const out = { ccy, riskPct, lev, warnings: [] };
+    if (wallet) { riskMoney = +profile.riskAmount; riskPct = balance ? (riskMoney / balance) * 100 : 0; }
+    const out = { ccy, riskPct, lev, warnings: [], wallet };
     if (asset.market === "crypto" && accLev > mode.maxLeverage) out.warnings.push(`${mode.label} mode: use at most ${mode.maxLeverage}x leverage on this trade (your setting is ${accLev}x).`);
 
     if (asset.market === "forex") {
@@ -729,7 +731,9 @@ const Engine = (() => {
       out.unitLabel = asset.market === "stocks" ? "shares" : asset.ticker;
     }
     out.riskPctReal = balance ? (out.risk / balance) * 100 : 0;
-    if (out.riskPctReal > mode.riskPct * 1.5 + 0.01) {
+    if (wallet) {
+      if (out.riskPctReal > 3) out.warnings.push(`One chip is ${out.riskPctReal.toFixed(1)}% of your account. Most traders keep each trade under 2%; consider a smaller weekly budget or more chips.`);
+    } else if (out.riskPctReal > mode.riskPct * 1.5 + 0.01) {
       out.warnings.push(`This size risks ${out.riskPctReal.toFixed(1)}% of your account – more than the ${mode.label} guideline of ${mode.riskPct}%.`);
     }
     if (out.margin > balance) out.warnings.push(`Required margin (${money(out.margin, ccy)}) is more than your balance.`);
@@ -762,7 +766,7 @@ const Engine = (() => {
     const risk = Math.abs(t.entry - t.sl);
     const R = (p) => ((p - t.entry) * t.dir) / risk;
     let filled = t.entryType !== "limit";
-    let fillAt = filled ? 0 : -1, hit = 0, stop = t.sl, realized = 0, remaining = 1;
+    let fillAt = filled ? 0 : -1, hit = 0, stop = t.sl, realized = 0, remaining = 1, tp1At = -1;
     for (let i = 0; i < future.length; i++) {
       const k = future[i];
       if (!filled) {
@@ -773,7 +777,7 @@ const Engine = (() => {
       // If the stop and a target are inside the same candle, assume the stop came first (cautious).
       if (t.dir === 1 ? k.l <= stop : k.h >= stop) {
         realized += remaining * R(stop);
-        return { status: hit ? "win" : "loss", hit, R: realized, exitIndex: i };
+        return { status: hit ? "win" : "loss", hit, R: realized, exitIndex: i, tp1At };
       }
       for (let j = hit; j < 3; j++) {
         if (!(t.dir === 1 ? k.h >= t.tps[j] : k.l <= t.tps[j])) break;
@@ -781,15 +785,16 @@ const Engine = (() => {
         realized += part * m.tpR[j];
         remaining -= part;
         hit = j + 1;
+        if (j === 0) tp1At = i;
         stop = j === 0 ? t.entry : t.tps[j - 1];
       }
-      if (hit === 3) return { status: "win", hit, R: realized, exitIndex: i };
+      if (hit === 3) return { status: "win", hit, R: realized, exitIndex: i, tp1At };
       if (i - fillAt >= expiryBars * 3) { // took far too long: close at market
         realized += remaining * R(k.c);
-        return { status: realized > 0 ? "win" : "loss", hit, R: realized, exitIndex: i, timedOut: true };
+        return { status: realized > 0 ? "win" : "loss", hit, R: realized, exitIndex: i, timedOut: true, tp1At };
       }
     }
-    return { status: filled ? "open" : "pending", hit, R: realized, exitIndex: future.length };
+    return { status: filled ? "open" : "pending", hit, R: realized, exitIndex: future.length, tp1At };
   }
 
   // ---- Backtest: replay the bot bar by bar over past candles ----
@@ -877,7 +882,47 @@ const Engine = (() => {
     return buildPlan(asset, styleKey, modeKey, dir, entry, slDist, [tp1, tp2, tp3], { atr, order: L.order, source: "claude", ...L.extra });
   }
 
-  return { analyze, size, simulate, backtest, plan, fromLevels };
+  // ---- Ghost trades: every past time the bot gave this same call on this market ----
+  // Each ghost is the price path after that signal, in units of its own risk (R),
+  // so it can be laid over today's entry and stop. Ends at the exit level.
+  function ghosts(asset, candles, styleKey, modeKey, dir, { warmup = 210, window = 600, max = 24 } = {}) {
+    const style = STYLES[styleKey];
+    const m = MODES[modeKey];
+    const H = style.expiryBars * 3;
+    const gap = Math.max(3, Math.round(style.expiryBars / 2)); // don't count one move twice
+    const list = [];
+    for (let i = warmup; i < candles.length - 1; ) {
+      const sig = analyze(asset, candles.slice(Math.max(0, i + 1 - window), i + 1), styleKey, modeKey);
+      if (sig.action === "WAIT" || sig.dir !== dir) { i++; continue; }
+      const future = candles.slice(i + 1, i + 1 + H + style.expiryBars);
+      const res = simulate({ ...sig, modeKey }, future, style.expiryBars);
+      const done = !["open", "pending"].includes(res.status);
+      const end = done ? res.exitIndex + 1 : future.length;
+      const path = [0];
+      for (let k = 0; k < Math.min(end, H); k++) path.push((sig.dir * (future[k].c - sig.entry)) / sig.slDist);
+      if (done && !res.timedOut && res.status !== "expired") {
+        path[path.length - 1] = res.status === "loss" ? -1 : res.hit === 3 ? m.tpR[2] : res.hit === 2 ? m.tpR[0] : 0;
+      }
+      list.push({ t: candles[i].t, status: res.status, hit: res.hit, R: res.R, bars: end, tp1At: res.tp1At, path, done });
+      i += gap;
+    }
+    const recent = list.slice(-max);
+    const closed = recent.filter((g) => g.done && g.status !== "expired");
+    const reached = closed.filter((g) => g.hit >= 1);
+    const stopped = closed.filter((g) => g.status === "loss" && g.hit === 0);
+    const tp1Bars = reached.map((g) => g.tp1At + 1).filter((b) => b > 0).sort((a, b) => a - b);
+    const median = tp1Bars.length ? tp1Bars[tp1Bars.length >> 1] : null;
+    return {
+      list: recent, total: closed.length, reached: reached.length, stopped: stopped.length,
+      expired: recent.filter((g) => g.status === "expired").length,
+      running: recent.filter((g) => !g.done).length,
+      avgR: closed.length ? closed.reduce((s, g) => s + g.R, 0) / closed.length : 0,
+      typical: median ? humanDuration(median * style.minutesPerBar) : null,
+      horizon: H, from: recent.length ? recent[0].t : null,
+    };
+  }
+
+  return { analyze, size, simulate, backtest, plan, fromLevels, ghosts };
 })();
 
 function fmt(price, asset) {

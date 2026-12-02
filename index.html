@@ -58,6 +58,7 @@
           <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>
         </button>
       </div>
+      <div id="walletBox"></div>
       <div id="notice"></div>
       <div id="signalList"></div>
     </section>
@@ -79,6 +80,7 @@
           <label class="sw" id="dkSwUp">Up <input type="color" id="dkUp"></label>
           <label class="sw" id="dkSwDn">Down <input type="color" id="dkDn"></label>
           <label class="sw" id="dkSwLn" hidden>Line <input type="color" id="dkLn"></label>
+          <button class="ghost-toggle" id="dkGhostBtn" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.33-1.6-2.34 1.6L12 18.9l-2.33 1.6-2.34-1.6z"/></svg>Ghosts</button>
           <select id="dkPreset" class="select mini" aria-label="Colour theme">
             <option value="">Colours</option><option value="classic">Green / red</option><option value="teal">Teal / coral</option>
             <option value="ocean">Blue / orange</option><option value="mono">Black / grey</option>
@@ -87,6 +89,7 @@
         <div class="cbox" id="dkChartBox"><svg id="dkChart" class="pchart" role="img" aria-label="Price chart"></svg><p class="cread" id="dkRead"></p><div class="cempty" id="dkEmpty" hidden></div></div>
         <p class="small muted" id="dkSrc" style="margin-top:10px"></p>
       </div>
+      <div id="dkGhost"></div>
 
       <div class="desk-tools">
         <details class="acc" id="dkIndPane"><summary>Indicators</summary><div class="acc-body">

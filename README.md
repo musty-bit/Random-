@@ -11,6 +11,23 @@ A personal trading-signal assistant for **forex, crypto and stocks**. It watches
 
 The bot only informs. **You decide and you place every trade yourself.**
 
+## Ghost trades
+
+Under every signal, SignalPilot replays the price history and finds each past time the bot gave **the same call on that market**. Each of those trades is drawn as a faint "ghost" line in a future area right of the last candle, laid over today's entry and stop. The line ends in a green dot if it reached a target and a red dot if it was stopped out.
+
+A summary card says plainly how it went, for example *"12 of the last 19 reached target 1 · typical time 9 hours · average +0.6R"*, and the signal cards show the same as a row of dots. It shows the losers too, so users can judge a signal before taking it.
+
+## Risk wallet
+
+The easiest way to size trades: *"This week I'm OK losing $50."* That becomes 5 chips of $10, and every trade is sized so that being stopped out costs exactly one chip.
+
+- **Take this trade** puts a chip at risk.
+- The chip comes back if the trade wins, breaks even or never fills. It's used up only when the stop is hit.
+- The app follows the result on live prices, or you can mark it yourself.
+- When the chips are gone, it says you're done for the week.
+- It refills every Monday.
+- Telegram alerts are sized to your chip too.
+
 ## The Desk
 
 The **Desk** tab (merged in from Signal Desk) is a workspace for one market at a time:

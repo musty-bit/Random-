@@ -83,7 +83,8 @@ const Chart = (() => {
 
   const states = new WeakMap();
 
-  // opts: { candles, asset, sig, settings, cols, readout, height }
+  // opts: { candles, asset, sig, settings, cols, readout, height, ghosts }
+  // ghosts: Engine.ghosts() result – past paths drawn in a "future" area right of the last candle.
   function render(svg, opts) {
     const W = Math.round(svg.getBoundingClientRect().width);
     if (W < 60) return;
@@ -93,7 +94,9 @@ const Chart = (() => {
     if (rows.length < 2) { svg.innerHTML = ""; return; }
     const sig = opts.sig && opts.sig.action !== "WAIT" && opts.sig.entry > 0 ? opts.sig : null;
     const H0 = opts.height || (W < 600 ? 280 : 360);
-    const n = Math.max(2, Math.min(rows.length, Math.floor((W - 84) / (W < 520 ? 6 : 8))));
+    const gh = sig && opts.ghosts && opts.ghosts.list && opts.ghosts.list.some((g) => g.path.length > 1) ? opts.ghosts : null;
+    const FW = gh ? Math.round((W - 86) * (W < 520 ? 0.3 : 0.32)) : 0;
+    const n = Math.max(2, Math.min(rows.length, Math.floor((W - 86 - FW) / (W < 520 ? 6 : 8))));
     const off = rows.length - n;
     const r = rows.slice(off);
     const all = S.inds.map((i) => ({ ...calc(i, rows), nm: indName(i) })).concat(ownLines(rows, opts.cols, S));
@@ -102,7 +105,7 @@ const Chart = (() => {
     const SH = 92, H = H0 + subs.length * (SH + 10);
     svg.style.height = H + "px";
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    const R = 80, L = 6, T = 30, B = 24, PW = W - R - L, cw = PW / n, ph = H0 - T - B;
+    const R = 80, L = 6, T = 30, B = 24, PW = W - R - L, CW = PW - FW, cw = CW / n, ph = H0 - T - B;
 
     let lo = Math.min(...r.map((x) => x.l)), hi = Math.max(...r.map((x) => x.h));
     const span0 = hi - lo || hi * 0.001;
@@ -112,6 +115,14 @@ const Chart = (() => {
       { nm: "Stop", v: sig.sl, c: "var(--sell)", dash: true },
     ] : [];
     levels.forEach((l) => { if (Math.abs(l.v - (lo + hi) / 2) < span0 * 4) { lo = Math.min(lo, l.v); hi = Math.max(hi, l.v); } });
+    const gPrice = (y) => sig.entry + sig.dir * y * sig.slDist;
+    if (gh) {
+      const top = Math.abs(sig.tps[2] - sig.entry) / sig.slDist + 0.6;
+      gh.list.forEach((g) => g.path.forEach((y) => {
+        const v = gPrice(Math.max(-1.4, Math.min(top, y)));
+        lo = Math.min(lo, v); hi = Math.max(hi, v);
+      }));
+    }
     priceInds.forEach((x) => x.lines.forEach((l) => l.v.slice(off).forEach((v) => {
       if (v != null && v > lo - span0 * 0.5 && v < hi + span0 * 0.5) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
     })));
@@ -139,6 +150,12 @@ const Chart = (() => {
     if (sig) {
       const z = (y1, y2, col) => `<rect x="${L}" width="${PW}" y="${Math.min(Y(y1), Y(y2))}" height="${Math.abs(Y(y1) - Y(y2))}" fill="${col}"/>`;
       s += `<g clip-path="url(#${cid})">${z(sig.entry, sig.tps[2], "rgba(47,207,127,.07)")}${z(sig.entry, sig.sl, "rgba(255,92,112,.08)")}</g>`;
+    }
+    // the "future" area where ghost trades run
+    if (gh) {
+      const x0 = L + CW;
+      s += `<rect x="${x0}" y="${T}" width="${FW}" height="${ph}" class="fut"/><line x1="${x0}" x2="${x0}" y1="${T}" y2="${T + ph}" class="fut-edge"/>`;
+      s += `<text x="${x0 + 8}" y="${T + 14}" class="fut-label">Past setups</text>`;
     }
     // grid + price axis
     for (let k = 0; k <= 4; k++) {
@@ -168,6 +185,19 @@ const Chart = (() => {
     priceInds.forEach((x) => x.lines.forEach((l) => {
       s += `<path d="${path(l.v.slice(off), Y)}" fill="none" stroke="${okc(l.c, "#94a3b8")}" stroke-width="1.6" opacity="${l.o || 0.9}"/>`;
     }));
+    // ghost trades: each past path, coloured by how it ended, drawn in one after another
+    if (gh) {
+      const x0 = L + CW + 4, span = FW - 12;
+      const fx = (k) => x0 + (k / gh.horizon) * span;
+      gh.list.forEach((g, gi) => {
+        if (g.path.length < 2) return;
+        const cls = !g.done ? "run" : g.hit >= 1 || g.R > 0 ? "win" : "loss";
+        const pts = g.path.map((y, k) => `${fx(k).toFixed(1)},${Y(gPrice(y)).toFixed(1)}`).join(" ");
+        const end = g.path.length - 1;
+        s += `<polyline points="${pts}" class="ghost ${cls}" pathLength="1" style="--d:${gi}"/>`;
+        if (g.done) s += `<circle cx="${fx(end).toFixed(1)}" cy="${Y(gPrice(g.path[end])).toFixed(1)}" r="2.6" class="gdot ${cls}" style="--d:${gi}"/>`;
+      });
+    }
     s += "</g>";
 
     // trade levels, with labels that never overlap
@@ -179,7 +209,7 @@ const Chart = (() => {
       if (over > 0) tags.forEach((g) => (g.ly -= over));
       tags.forEach((g) => {
         s += `<line x1="${L}" x2="${L + PW}" y1="${g.y}" y2="${g.y}" style="stroke:${g.c}" stroke-width="1.4"${g.dash ? ' stroke-dasharray="6 4"' : ""}/>`;
-        s += `<text x="${L + PW - 6}" y="${g.y - 5}" text-anchor="end" class="lvl" style="fill:${g.c}">${g.nm}</text>`;
+        s += `<text x="${L + CW - 6}" y="${g.y - 5}" text-anchor="end" class="lvl" style="fill:${g.c}">${g.nm}</text>`;
         s += `<rect x="${W - R + 2}" y="${g.ly - 10}" width="${R - 4}" height="20" rx="7" style="fill:${g.c}"/><text x="${W - R + 9}" y="${g.ly + 4}" class="tagt">${f(g.v)}</text>`;
       });
     } else {
@@ -261,5 +291,37 @@ const Chart = (() => {
     el._ro.observe(el);
   }
 
-  return { render, watch, settings, IND, PRESETS, PAL, indName, calc, okc, DEFAULTS };
+  const GHOST_ICON = `<svg class="ghost-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.33-1.6-2.34 1.6L12 18.9l-2.33 1.6-2.34-1.6z"/><circle cx="9.4" cy="11.2" r="1.3"/><circle cx="14.6" cy="11.2" r="1.3"/></svg>`;
+
+  // "What happened the last N times" card under a chart.
+  function ghostCard(g, sig, opts = {}) {
+    const name = esc(sig.asset.name);
+    const act = sig.dir === 1 ? "BUY" : "SELL";
+    const dots = g.list.map((x) => {
+      const c = !x.done ? "run" : x.status === "expired" ? "exp" : x.hit >= 1 || x.R > 0 ? "win" : "loss";
+      const tip = !x.done ? "still running" : x.status === "expired" ? "limit never filled" : x.hit >= 1 ? `reached target ${x.hit}` : x.R > 0 ? "closed in profit" : "stopped out";
+      return `<i class="gd ${c}" title="${tip}"></i>`;
+    }).join("");
+    const head = `<h3 class="ghost-h">${GHOST_ICON}Ghost trades</h3>`;
+    if (g.total < 3) {
+      return `<div class="card ghost-card">${head}
+        <p class="small muted">The bot said ${act} on ${name} only ${g.total} time${g.total === 1 ? "" : "s"} in the price history here, so there's not enough to judge yet.${opts.demo ? " These are demo prices." : ""}</p>
+        ${g.list.length ? `<div class="gdots">${dots}</div>` : ""}</div>`;
+    }
+    const pct = Math.round((g.reached / g.total) * 100);
+    const money = opts.riskMoney ? ` On average that's ${g.avgR >= 0 ? "+" : "−"}${opts.money(Math.abs(g.avgR * opts.riskMoney))} per trade at your risk.` : "";
+    return `<div class="card ghost-card">${head}
+      <p class="small muted">The last ${g.total} times the bot said <b>${act}</b> on ${name} (${STYLES[sig.styleKey].label}, ${MODES[sig.modeKey].label}), this is what happened:</p>
+      <div class="ghost-big"><b class="${pct >= 50 ? "good" : "bad"}">${g.reached} of ${g.total}</b><span>reached target 1</span></div>
+      <div class="gdots" role="img" aria-label="${g.reached} reached a target, ${g.stopped} stopped out">${dots}</div>
+      <div class="ghost-facts">
+        <span>Stopped out<b>${g.stopped}</b></span>
+        <span>Typical time to target 1<b>${g.typical || "–"}</b></span>
+        <span>Average result<b class="${g.avgR >= 0 ? "good" : "bad"}">${g.avgR >= 0 ? "+" : "−"}${Math.abs(g.avgR).toFixed(1)}R</b></span>
+      </div>
+      <p class="small muted" style="margin-top:10px">${opts.demo ? "<b>Demo prices:</b> these ghosts aren't real history. " : ""}Each ghost on the chart is one of these past trades, laid over today's entry and stop.${money} Past results don't guarantee future ones.</p>
+    </div>`;
+  }
+
+  return { render, watch, settings, IND, PRESETS, PAL, indName, calc, okc, DEFAULTS, ghostCard, GHOST_ICON };
 })();

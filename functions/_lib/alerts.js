@@ -42,7 +42,8 @@ export function cleanSettings(raw, appUrl) {
     balance: num(p.balance, 1e10),
     currency: /^[A-Z]{3}$/.test(p.currency) ? p.currency : "USD",
     leverage: Math.max(1, num(p.leverage, 1000)),
-    sizing: p.sizing === "fixed" ? "fixed" : "risk",
+    sizing: ["fixed", "wallet"].includes(p.sizing) ? p.sizing : "risk",
+    riskAmount: num(p.riskAmount, 1e10),
     fixedAmount: num(p.fixedAmount, 1e10),
     platforms: (Array.isArray(p.platforms) ? p.platforms : []).filter((x) => PLATFORMS[x]).slice(0, 12),
   };

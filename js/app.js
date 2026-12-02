@@ -172,6 +172,181 @@
   }
   const resultFor = (id) => results.get(`${id}|${styleFor(id)}`);
 
+  // ------------------------------------------------------------------
+  // Risk wallet: "this week I'm OK losing $X", split into chips.
+  // Every trade is sized so that being stopped out costs exactly one chip.
+  // ------------------------------------------------------------------
+  function weekKey(d = new Date()) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // back to Monday
+    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+  }
+  const walletOn = () => state.profile.sizing === "wallet" && state.wallet && +state.wallet.weekly > 0;
+  function wallet() {
+    if (!state.wallet) state.wallet = { weekly: 0, chips: 5, week: weekKey(), trades: [] };
+    const w = state.wallet;
+    if (!Array.isArray(w.trades)) w.trades = [];
+    w.chips = Math.max(1, Math.min(20, Math.round(+w.chips || 5)));
+    const wk = weekKey();
+    if (w.week !== wk) {
+      // New week: lost chips come back. Trades still running stay on the wallet.
+      w.week = wk;
+      w.trades = w.trades.filter((t) => t.status === "open" || t.status === "pending").map((t) => ({ ...t, week: wk }));
+    }
+    return w;
+  }
+  function walletStats() {
+    const w = wallet();
+    const chipValue = w.weekly / w.chips;
+    const mine = w.trades.filter((t) => t.week === w.week);
+    const lost = mine.filter((t) => t.status === "lost").length;
+    const atRisk = w.trades.filter((t) => t.status === "open" || t.status === "pending").length;
+    const left = Math.max(0, w.chips - lost - atRisk);
+    const net = mine.reduce((sum, t) => sum + (t.status === "lost" ? -t.chipValue : t.status === "won" ? (t.R || 0) * t.chipValue : 0), 0);
+    return { w, chipValue, lost, atRisk, left, net, list: w.trades };
+  }
+  const sizingProfile = (extra) => ({ ...state.profile, ...(walletOn() ? { riskAmount: wallet().weekly / wallet().chips } : {}), ...(extra || {}) });
+  const sameTrade = (t, sig) => t.assetId === sig.asset.id && t.dir === sig.dir && Math.abs(t.entry - sig.entry) / sig.entry < 1e-6;
+  function walletHas(sig) { return walletOn() && wallet().trades.some((t) => (t.status === "open" || t.status === "pending") && sameTrade(t, sig)); }
+
+  function takeTrade(sig, lastBarTime) {
+    if (!walletOn()) return false;
+    const st = walletStats();
+    if (walletHas(sig)) { toast("This trade is already on your wallet."); return false; }
+    if (st.left <= 0) { toast("<b>No chips left this week.</b><br>Your wallet refills on Monday. Sitting out is part of the plan."); return false; }
+    const lbt = lastBarTime != null ? lastBarTime : sig.lastBarTime;
+    st.w.trades.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      assetId: sig.asset.id, styleKey: sig.styleKey, modeKey: sig.modeKey, action: sig.action, dir: sig.dir,
+      entryType: sig.entryType, entry: sig.entry, sl: sig.sl, tps: sig.tps, lastBarTime: lbt,
+      auto: typeof lbt === "number", at: Date.now(), status: sig.entryType === "limit" ? "pending" : "open",
+      hit: 0, R: 0, chipValue: st.chipValue, week: st.w.week, source: sig.source || "bot",
+    });
+    save();
+    toast(`<b>1 chip on ${esc(sig.asset.name)}.</b><br>${st.left - 1} chip${st.left - 1 === 1 ? "" : "s"} left this week.`, sig.action);
+    renderWallet();
+    return true;
+  }
+  function markTrade(id, status) {
+    const t = wallet().trades.find((x) => x.id === id);
+    if (!t) return;
+    t.status = status; // "lost" (chip gone) or "closed" (chip back)
+    t.manual = true;
+    save(); renderWallet();
+  }
+  // Follow wallet trades on the same candles the bot uses.
+  function evaluateWallet(asset, styleKey, candles) {
+    if (!state.wallet || !state.wallet.trades) return;
+    let changed = false;
+    for (const t of state.wallet.trades) {
+      if (t.assetId !== asset.id || t.styleKey !== styleKey || !t.auto) continue;
+      if (t.status !== "open" && t.status !== "pending") continue;
+      if (!candles.length || candles[0].t > t.lastBarTime) continue;
+      const after = candles.filter((k) => k.t > t.lastBarTime);
+      if (!after.length) continue;
+      const res = Engine.simulate(t, after, STYLES[styleKey].expiryBars);
+      const status = res.status === "loss" ? "lost" : res.status === "win" ? "won" : res.status === "expired" ? "expired" : res.status;
+      if (status !== t.status || res.hit !== t.hit) { t.status = status; t.hit = res.hit; t.R = res.R; changed = true; }
+    }
+    if (changed) { save(); renderWallet(); }
+  }
+
+  function renderWallet() {
+    const box = $("#walletBox");
+    if (!box) return;
+    if (!walletOn()) {
+      if (state.walletPromoHidden || !state.favourites.length) { box.innerHTML = ""; return; }
+      box.innerHTML = `<div class="wallet promo">
+        <div class="w-top"><div><div class="w-title">Try the risk wallet</div>
+          <div class="small muted">Pick how much you're OK losing this week. Every trade is sized to one chip, and the app stops you when they're gone.</div></div>
+          <button class="text-btn" data-w-hide aria-label="Hide">✕</button></div>
+        <div class="w-form">
+          <label class="field">Weekly budget (${esc(state.profile.currency)})<input type="number" id="wWeekly" min="1" step="any" inputmode="decimal" value="${Math.max(5, Math.round((+state.profile.balance || 1000) * 0.025))}"></label>
+          <label class="field">Chips<select id="wChips">${[3, 4, 5, 8, 10].map((n) => `<option${n === 5 ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+          <button class="btn" type="button" data-w-start>Start my wallet</button>
+        </div></div>`;
+      $("[data-w-hide]", box).onclick = () => { state.walletPromoHidden = true; save(); renderWallet(); };
+      $("[data-w-start]", box).onclick = () => {
+        const weekly = +$("#wWeekly").value;
+        if (!(weekly > 0)) { $("#wWeekly").focus(); return; }
+        state.wallet = { weekly, chips: +$("#wChips").value, week: weekKey(), trades: [] };
+        state.profile.sizing = "wallet";
+        save(); renderWallet(); renderSignals(); Desk.refresh();
+        toast(`<b>Wallet started.</b><br>${state.wallet.chips} chips of ${money(weekly / state.wallet.chips, state.profile.currency)} this week.`);
+      };
+      return;
+    }
+    const st = walletStats();
+    const ccy = state.profile.currency;
+    const coins = [];
+    for (let i = 0; i < st.w.chips; i++) coins.push(i < st.left ? "free" : i < st.left + st.atRisk ? "risk" : "lost");
+    const open = box.querySelector(".w-list") && !box.querySelector(".w-list").hidden;
+    const rows = st.list.map((t) => {
+      const a = ASSET_BY_ID[t.assetId];
+      const label = { open: "Running", pending: "Waiting to fill", won: t.hit ? `Hit target ${t.hit} · chip back` : "Closed in profit · chip back", lost: "Stopped out · chip used", expired: "Never filled · chip back", closed: "Closed · chip back" }[t.status] || t.status;
+      const cls = { open: "open", pending: "open", won: "win", lost: "loss" }[t.status] || "expired";
+      const live = t.status === "open" || t.status === "pending";
+      return `<div class="w-row">${logo(a, "sm")}
+        <span class="grow"><b>${esc(a.name)}</b> <span class="tag ${t.action}">${t.action}</span>
+          <span class="small muted" style="display:block">${new Date(t.at).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })} · at ${fmt(t.entry, a)} · ${money(t.chipValue, ccy)} at risk</span></span>
+        <span class="end"><span class="status ${cls} small">${label}</span>
+          ${live ? `<span class="w-acts"><button class="text-btn small" data-w-mark="${t.id}" data-s="lost">Stopped out</button><button class="text-btn small" data-w-mark="${t.id}" data-s="closed">Closed</button></span>` : ""}</span></div>`;
+    }).join("");
+    box.innerHTML = `<div class="wallet${st.left === 0 ? " empty-w" : ""}">
+      <div class="w-top">
+        <div><div class="w-title">Risk wallet</div><div class="small muted">This week · refills Monday</div></div>
+        <div class="w-left"><b>${st.left}</b> of ${st.w.chips} chips left</div>
+      </div>
+      <div class="coins" role="img" aria-label="${st.left} chips free, ${st.atRisk} on trades, ${st.lost} lost">${coins.map((c, i) => `<i class="coin ${c}" style="--i:${i}"><span>${money(st.chipValue, ccy).replace(/\.00$/, "")}</span></i>`).join("")}</div>
+      ${st.left === 0 ? `<p class="w-done">You're done for the week. Your wallet refills on Monday.</p>` : ""}
+      <div class="w-foot small">
+        <span>Each chip = <b>${money(st.chipValue, ccy)}</b> max loss</span>
+        <span>${st.atRisk} on trades · ${st.lost} lost${st.net ? ` · net ≈ <b class="${st.net >= 0 ? "good" : "bad"}">${st.net >= 0 ? "+" : "−"}${money(Math.abs(st.net), ccy)}</b>` : ""}</span>
+        ${st.list.length ? `<button class="text-btn small" data-w-more>${open ? "Hide trades" : `Trades (${st.list.length})`}</button>` : ""}
+      </div>
+      <div class="w-list"${open ? "" : " hidden"}>${rows}</div>
+    </div>`;
+    const more = $("[data-w-more]", box);
+    if (more) more.onclick = () => { const l = $(".w-list", box); l.hidden = !l.hidden; more.textContent = l.hidden ? `Trades (${st.list.length})` : "Hide trades"; };
+    box.querySelectorAll("[data-w-mark]").forEach((b) => (b.onclick = () => markTrade(b.dataset.wMark, b.dataset.s)));
+  }
+
+  // ------------------------------------------------------------------
+  // Ghost trades (computed in the background, cached per candle set)
+  // ------------------------------------------------------------------
+  const ghostCache = new Map();
+  const ghostKey = (a, styleKey, modeKey, dir, candles) => `${a.id}|${styleKey}|${modeKey}|${dir}|${candles.length}|${candles[candles.length - 1].t}`;
+  function ghostsFor(a, candles, styleKey, modeKey, dir, { compute = true } = {}) {
+    if (!candles || candles.length < 230 || !dir) return null;
+    const k = ghostKey(a, styleKey, modeKey, dir, candles);
+    if (!ghostCache.has(k) && compute) {
+      if (ghostCache.size > 80) ghostCache.clear();
+      ghostCache.set(k, Engine.ghosts(a, candles, styleKey, modeKey, dir));
+    }
+    return ghostCache.get(k) || null;
+  }
+  const dotsHTML = (g) => g.list.map((x) => `<i class="gd ${!x.done ? "run" : x.status === "expired" ? "exp" : x.hit >= 1 || x.R > 0 ? "win" : "loss"}"></i>`).join("");
+  function cardGhostHTML(sig, data) {
+    const g = ghostsFor(sig.asset, data.candles, sig.styleKey, sig.modeKey, sig.dir, { compute: false });
+    if (!g) return `<span class="small muted gh-wait">Checking past setups…</span>`;
+    if (g.total < 3) return `<span class="small muted">Few past setups to compare</span>`;
+    return `<span class="gdots sm">${dotsHTML(g)}</span><span class="small"><b>${g.reached}/${g.total}</b> <span class="muted">past setups hit target</span></span>`;
+  }
+  let ghostQueue = null;
+  function fillCardGhosts() {
+    clearTimeout(ghostQueue);
+    const todo = state.favourites.map(resultFor).filter((r) => r && r.sig.action !== "WAIT" &&
+      !ghostsFor(r.sig.asset, r.data.candles, r.sig.styleKey, r.sig.modeKey, r.sig.dir, { compute: false }));
+    if (!todo.length) return;
+    ghostQueue = setTimeout(() => {
+      const r = todo[0];
+      ghostsFor(r.sig.asset, r.data.candles, r.sig.styleKey, r.sig.modeKey, r.sig.dir);
+      const el = document.querySelector(`[data-gh="${r.sig.asset.id}"]`);
+      if (el) el.innerHTML = cardGhostHTML(r.sig, r.data);
+      fillCardGhosts();
+    }, 40);
+  }
+
   async function analyzeOne(id, styleKey) {
     const asset = ASSET_BY_ID[id];
     const data = await DataSource.candles(asset, STYLES[styleKey].tf, { apiKey: state.profile.apiKey });
@@ -179,6 +354,7 @@
     const r = { sig, data };
     results.set(`${id}|${styleKey}`, r);
     evaluateHistory(asset, styleKey, data.candles);
+    evaluateWallet(asset, styleKey, data.candles);
     if (state.favourites.includes(id)) track(sig, data);
     return r;
   }
@@ -199,7 +375,13 @@
     renderSignals();
     newsEvents = await DataSource.calendar().catch(() => newsEvents);
     if (currentTab === "desk") Desk.refresh();
-    await Promise.all(state.favourites.map((id) => analyzeOne(id, styleFor(id)).then(renderSignals).catch((e) => console.warn(id, e))));
+    const extra = state.wallet && state.wallet.trades ? state.wallet.trades
+      .filter((t) => (t.status === "open" || t.status === "pending") && t.auto && !(state.favourites.includes(t.assetId) && styleFor(t.assetId) === t.styleKey))
+      .map((t) => [t.assetId, t.styleKey]) : [];
+    await Promise.all([
+      ...state.favourites.map((id) => analyzeOne(id, styleFor(id)).then(renderSignals).catch((e) => console.warn(id, e))),
+      ...extra.map(([id, st]) => analyzeOne(id, st).catch(() => {})),
+    ]);
     refreshing = false;
     $("#refreshBtn").classList.remove("spin");
     renderSignals();
@@ -214,7 +396,7 @@
   function tradeCard(id) {
     const { sig, data } = resultFor(id);
     const a = sig.asset;
-    const sz = Engine.size(sig, state.profile);
+    const sz = Engine.size(sig, sizingProfile());
     const color = sig.action === "BUY" ? "var(--buy)" : "var(--sell)";
     return `<button class="sig-card ${sig.action}" data-open="${id}">
       <div class="sig-head">
@@ -227,8 +409,9 @@
         <div><div class="k">Stop loss</div><div class="v stop">${fmt(sig.sl, a)}</div></div>
         <div><div class="k">Target</div><div class="v target">${fmt(sig.tps[0], a)}</div></div>
       </div>
+      <div class="card-ghosts" data-gh="${id}">${cardGhostHTML(sig, data)}</div>
       <div class="sig-foot">
-        <span><b>${sizeText(sz)}</b> · risk ${money(sz.risk, sz.ccy)}</span>
+        <span><b>${sizeText(sz)}</b> · ${sz.wallet ? `1 chip${walletHas(sig) ? " · taken" : ""}` : `risk ${money(sz.risk, sz.ccy)}`}</span>
         <span class="meter"><i><span style="width:${sig.confidence}%;background:${color}"></span></i>${sig.confidence}%</span>
       </div>
     </button>`;
@@ -248,6 +431,7 @@
 
   function renderSignals() {
     const list = $("#signalList");
+    renderWallet();
     const h = new Date().getHours();
     const hello = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
     $("#greeting").textContent = state.profile.name ? `${hello}, ${state.profile.name}` : "Your signals";
@@ -296,6 +480,7 @@
       }
     }
     list.innerHTML = html;
+    fillCardGhosts();
     const go = $("[data-tg-go]", list), hide = $("[data-tg-hide]", list);
     if (go) go.onclick = () => switchTab("profile");
     if (hide) hide.onclick = () => { state.tgPromoHidden = true; save(); renderSignals(); };
@@ -427,7 +612,7 @@
     const a = sig.asset;
     const style = STYLES[styleKey];
     const mode = MODES[sig.modeKey];
-    const profile = { ...state.profile, ...detailOverride };
+    const profile = sizingProfile(detailOverride);
     const trade = sig.action !== "WAIT";
     const isFx = a.market === "forex";
 
@@ -477,8 +662,22 @@
       </div></div>`;
     }
 
+    const gh = trade ? ghostsFor(a, data.candles, styleKey, sig.modeKey, sig.dir, { compute: false }) : null;
+    if (trade && !gh && data.candles.length >= 230) {
+      const key = `${id}|${styleKey}`;
+      setTimeout(() => {
+        ghostsFor(a, data.candles, styleKey, sig.modeKey, sig.dir);
+        if (detailKey && `${detailKey.id}|${detailKey.styleKey}` === key) {
+          const y = $("#detail").scrollTop; renderDetail(); $("#detail").scrollTop = y;
+        }
+      }, 60);
+    }
     html += `<div class="chart-wrap"><div class="cbox"><svg id="dChart" class="pchart" role="img" aria-label="Price chart"></svg><p class="cread" id="dRead"></p></div>
       <button class="desk-link" type="button" data-to-desk><span><b>Open in Desk</b><span class="small muted">Indicators, your own plan, ask Claude</span></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+    if (trade) {
+      html += gh ? Chart.ghostCard(gh, sig, { demo: data.source === "demo", riskMoney: riskPerTrade(sig.modeKey), money: (v) => money(v, state.profile.currency) })
+        : data.candles.length >= 230 ? `<div class="card ghost-card"><h3 class="ghost-h">${Chart.GHOST_ICON}Ghost trades</h3><p class="small muted">Replaying past setups…</p></div>` : "";
+    }
 
     if (trade) {
       // ---- Order size ----
@@ -487,11 +686,12 @@
         <div class="size-big">${sizeText(sz)}</div>
         <div class="muted small">${sub}</div>
         <div class="kv">
-          <div><small>Max loss</small><b style="color:var(--sell)">−${money(sz.risk, sz.ccy)}</b></div>
+          <div><small>${sz.wallet ? "Max loss · 1 chip" : "Max loss"}</small><b style="color:var(--sell)">−${money(sz.risk, sz.ccy)}</b></div>
           <div><small>Of account</small><b>${sz.riskPctReal.toFixed(1)}%</b></div>
           <div><small>Margin</small><b>${money(sz.margin, sz.ccy)}</b></div>
         </div>
         ${sz.warnings.map((w) => `<div class="warn">${esc(w)}</div>`).join("")}
+        ${takeButtonHTML(sig)}
       </div>`;
 
       // ---- Steps ----
@@ -546,7 +746,9 @@
 
     $("#detailBody").innerHTML = html;
     slideSeg($("#dStyleSeg"));
-    const drawD = () => { const c = $("#dChart"); if (c) Chart.render(c, { candles: data.candles, asset: a, sig, settings: state.chart, readout: $("#dRead") }); };
+    const drawD = () => { const c = $("#dChart"); if (c) Chart.render(c, { candles: data.candles, asset: a, sig, settings: state.chart, readout: $("#dRead"), ghosts: gh }); };
+    const tk = $("[data-take]");
+    if (tk) tk.onclick = () => { if (takeTrade(sig)) { const y = $("#detail").scrollTop; renderDetail(); $("#detail").scrollTop = y; } };
     requestAnimationFrame(drawD);
     Chart.watch($("#dChart"), drawD);
     $("[data-to-desk]").onclick = () => { const k = { ...detailKey }; closeDetail(); switchTab("desk", { id: k.id, style: k.styleKey }); };
@@ -586,7 +788,15 @@
   // ------------------------------------------------------------------
   const fmtR = (r) => (Math.abs(r) < 0.05 ? "0.0R" : `${r > 0 ? "+" : "−"}${Math.abs(r).toFixed(1)}R`);
   const rColor = (r) => (r >= 0.05 ? "var(--buy)" : r <= -0.05 ? "var(--sell)" : "var(--muted)");
-  const riskPerTrade = (modeKey) => (+state.profile.balance * MODES[modeKey].riskPct) / 100;
+  const riskPerTrade = (modeKey) => (walletOn() ? wallet().weekly / wallet().chips : (+state.profile.balance * MODES[modeKey].riskPct) / 100);
+  function takeButtonHTML(sig) {
+    if (!walletOn()) return "";
+    const st = walletStats();
+    if (walletHas(sig)) return `<div class="take-row"><span class="taken">On your wallet · 1 chip at risk</span></div>`;
+    if (st.left <= 0) return `<div class="take-row"><button class="btn" type="button" disabled>No chips left this week</button><span class="small muted">Your wallet refills on Monday.</span></div>`;
+    return `<div class="take-row"><button class="btn" type="button" data-take>Take this trade · use 1 chip</button>
+      <span class="small muted">Tap after you've placed it, so the wallet can follow it. ${st.left} of ${st.w.chips} chips left.</span></div>`;
+  }
   const shortDate = (t) => {
     const d = new Date(t);
     return d.toLocaleDateString([], d.getFullYear() === new Date().getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
@@ -708,8 +918,13 @@
           <label class="field">Currency<select name="currency">${CURRENCIES.map((c) => `<option ${p.currency === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
           <label class="field">Leverage<select name="leverage">${LEVERAGES.map((l) => `<option value="${l}" ${+p.leverage === l ? "selected" : ""}>${l === 1 ? "None" : "1:" + l}</option>`).join("")}</select></label>
           <label class="field">Sizing<select name="sizing">
-            <option value="risk" ${p.sizing !== "fixed" ? "selected" : ""}>Automatic</option>
+            <option value="wallet" ${p.sizing === "wallet" ? "selected" : ""}>Risk wallet</option>
+            <option value="risk" ${p.sizing === "risk" || !p.sizing ? "selected" : ""}>Automatic (% per trade)</option>
             <option value="fixed" ${p.sizing === "fixed" ? "selected" : ""}>Fixed amount</option></select></label>
+        </div>
+        <div class="fields">
+          <label class="field">Weekly budget (risk wallet)<input type="number" name="walletWeekly" min="0" step="any" value="${state.wallet && state.wallet.weekly ? +state.wallet.weekly : ""}" placeholder="e.g. 50"></label>
+          <label class="field">Chips per week<select name="walletChips">${[3, 4, 5, 8, 10].map((n) => `<option ${(state.wallet ? +state.wallet.chips : 5) === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         </div>
         <div class="fields"><label class="field">Amount per trade (if sizing is fixed)<input type="number" name="fixedAmount" min="0" step="any" value="${+p.fixedAmount || ""}" placeholder="e.g. 100"></label></div>
       </div>
@@ -756,6 +971,13 @@
     p.leverage = +fd.get("leverage") || 1;
     p.sizing = fd.get("sizing");
     p.fixedAmount = +fd.get("fixedAmount") || 0;
+    const wWeekly = +fd.get("walletWeekly") || 0;
+    if (p.sizing === "wallet" || wWeekly > 0) {
+      const w = wallet();
+      w.weekly = wWeekly || w.weekly;
+      w.chips = +fd.get("walletChips") || 5;
+      if (p.sizing === "wallet" && !(w.weekly > 0)) p.sizing = "risk";
+    }
     p.markets = fd.getAll("markets");
     p.styles = fd.getAll("styles");
     if (!p.styles.length) p.styles = ["short"];
@@ -784,7 +1006,8 @@
     return {
       mode: state.mode,
       favourites: state.favourites.map((id) => ({ id, style: styleFor(id) })),
-      profile: { balance: p.balance, currency: p.currency, leverage: p.leverage, sizing: p.sizing, fixedAmount: p.fixedAmount, platforms: p.platforms },
+      profile: { balance: p.balance, currency: p.currency, leverage: p.leverage, sizing: p.sizing, fixedAmount: p.fixedAmount, platforms: p.platforms,
+        riskAmount: walletOn() ? wallet().weekly / wallet().chips : 0 },
     };
   }
 
@@ -958,10 +1181,16 @@
     {
       key: "sizing", ask: () => "How should I work out the size of each trade?", type: "single",
       options: () => [
-        { v: "risk", l: "You work it out for me (recommended)", d: "I size each trade so that if it loses, you only lose a small % of your account." },
+        { v: "wallet", l: "A weekly budget (easiest)", d: "Tell me how much you're OK losing in a week. I split it into chips, size every trade to one chip, and stop you when they're gone." },
+        { v: "risk", l: "A small % per trade", d: "I size each trade so that if it loses, you only lose a small % of your account." },
         { v: "fixed", l: "I'll choose an amount per trade", d: "You tell me how much to put in, e.g. $100, and I'll convert it to lots or units and show what you could lose." },
       ],
-      echo: (v) => (v === "risk" ? "You work it out" : "I'll choose an amount"),
+      echo: (v) => ({ wallet: "A weekly budget", risk: "A % per trade", fixed: "I'll choose an amount" }[v]),
+    },
+    {
+      key: "walletWeekly", when: (a) => a.sizing === "wallet",
+      ask: (a) => `How much are you OK losing in one week (${a.currency})? Pick an amount that wouldn't hurt. I'll split it into 5 chips.`,
+      type: "number", placeholder: "e.g. 50", echo: (v, a) => `${money(+v, a.currency)} a week`,
     },
     {
       key: "fixedAmount", when: (a) => a.sizing === "fixed",
@@ -1095,6 +1324,7 @@
     p.leverage = +a.leverage;
     p.sizing = a.sizing;
     p.fixedAmount = a.fixedAmount || 0;
+    if (a.sizing === "wallet") state.wallet = { weekly: +a.walletWeekly, chips: 5, week: weekKey(), trades: [] };
     p.styles = a.styles;
     p.experience = a.experience;
     state.mode = a.mode;
@@ -1112,7 +1342,7 @@
 
     await botSay(`You're all set${p.name ? ", " + esc(p.name) : ""}.
       <ul>
-        <li><b>${m.label}</b> mode: ${a.sizing === "risk" ? `each losing trade costs at most about <b>${money(riskMoney, a.currency)}</b>` : `${money(a.fixedAmount, a.currency)} per trade`}.</li>
+        <li>${a.sizing === "wallet" ? `<b>Risk wallet</b>: ${money(+a.walletWeekly, a.currency)} a week, as 5 chips of <b>${money(a.walletWeekly / 5, a.currency)}</b>. Each trade risks one chip, and I'll tell you when they're gone.` : `<b>${m.label}</b> mode: ${a.sizing === "risk" ? `each losing trade costs at most about <b>${money(riskMoney, a.currency)}</b>` : `${money(a.fixedAmount, a.currency)} per trade`}.`}</li>
         <li>Instructions written for <b>${esc(a.platforms.map((k) => PLATFORMS[k].name).join(", "))}</b>.</li>
         ${tips.map((t) => `<li>${t}</li>`).join("")}
       </ul>`);
@@ -1189,6 +1419,7 @@
     Desk.init({
       state: () => state, save, esc, logo, toast, styleFor,
       events: () => newsEvents, openDetail, slideSeg,
+      sizingProfile, ghostsFor, walletOn, walletHas, takeTrade, takeButtonHTML, riskPerTrade,
     });
     requestAnimationFrame(() => { moveNavIndicator(); slideSeg($("#marketFilter")); renderMode(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { moveNavIndicator(); renderMode(); });
