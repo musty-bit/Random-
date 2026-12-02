@@ -3,8 +3,8 @@
 // Used by the signal page and the Desk.
 const Chart = (() => {
   const DEFAULTS = {
-    type: "candle", up: "#2fcf7f", dn: "#ff5c70", ln: "#e2e8f0",
-    inds: [{ t: "ema", p: 20, c: "#facc15" }, { t: "ema", p: 50, c: "#a78bfa" }],
+    type: "candle", up: "#12a150", dn: "#e23b52", ln: "#2563eb",
+    inds: [{ t: "ema", p: 20, c: "#d97706" }, { t: "ema", p: 50, c: "#7c3aed" }],
     own: {},
   };
   const IND = {
@@ -12,12 +12,17 @@ const Chart = (() => {
     vwap: { n: "VWAP" }, rsi: { n: "RSI", per: 14 }, macd: { n: "MACD 12/26/9" },
   };
   const PRESETS = {
-    classic: ["#2fcf7f", "#ff5c70", "#e2e8f0"],
-    teal: ["#2dd4bf", "#fb7185", "#2dd4bf"],
-    ocean: ["#60a5fa", "#fb923c", "#60a5fa"],
-    mono: ["#e8edf6", "#5d6a82", "#e8edf6"],
+    classic: ["#12a150", "#e23b52", "#2563eb"],
+    teal: ["#0d9488", "#f43f5e", "#0d9488"],
+    ocean: ["#2563eb", "#ea580c", "#2563eb"],
+    mono: ["#0f172a", "#94a3b8", "#0f172a"],
   };
-  const PAL = ["#facc15", "#a78bfa", "#38bdf8", "#fb923c", "#f472b6", "#94a3b8"];
+  const PAL = ["#d97706", "#7c3aed", "#0284c7", "#ea580c", "#db2777", "#64748b"];
+  // Colours saved while the app was dark, mapped to their light-theme versions.
+  const OLD = { "#2fcf7f": "#12a150", "#ff5c70": "#e23b52", "#e2e8f0": "#2563eb", "#facc15": "#d97706", "#a78bfa": "#7c3aed",
+    "#38bdf8": "#0284c7", "#fb923c": "#ea580c", "#f472b6": "#db2777", "#2dd4bf": "#0d9488", "#fb7185": "#f43f5e",
+    "#60a5fa": "#2563eb", "#e8edf6": "#0f172a", "#5d6a82": "#94a3b8" };
+  const lighten = (c) => OLD[String(c || "").toLowerCase()] || c;
   const okc = (c, d) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : d);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clean = (arr) => arr.map((v) => (Number.isFinite(v) ? v : null));
@@ -26,7 +31,9 @@ const Chart = (() => {
 
   function settings(s) {
     const o = { ...DEFAULTS, ...(s || {}) };
+    o.up = lighten(o.up); o.dn = lighten(o.dn); o.ln = lighten(o.ln);
     o.inds = (Array.isArray(o.inds) ? o.inds : DEFAULTS.inds).filter((d) => d && IND[d.t]);
+    o.inds.forEach((d) => { d.c = lighten(d.c); });
     if (!o.own || typeof o.own !== "object") o.own = {};
     return o;
   }
@@ -48,7 +55,7 @@ const Chart = (() => {
     if (d.t === "vwap") return { pane: "price", lines: [{ v: vwap(rows), c: d.c }] };
     if (d.t === "rsi") return { pane: "sub", fix: [0, 100], guides: [30, 70], lines: [{ v: clean(TA.rsi(C, p)), c: d.c }] };
     const m = TA.macd(C);
-    return { pane: "sub", guides: [0], hist: clean(m.hist), lines: [{ v: clean(m.line), c: d.c }, { v: clean(m.signal), c: "#94a3b8", o: 0.9 }] };
+    return { pane: "sub", guides: [0], hist: clean(m.hist), lines: [{ v: clean(m.line), c: d.c }, { v: clean(m.signal), c: "#64748b", o: 0.9 }] };
   }
 
   // Extra numeric columns from the trader's own CSV: on the price pane if they look like prices.
