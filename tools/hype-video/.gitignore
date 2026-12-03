@@ -1,0 +1,9 @@
+examples/*/fr
+examples/*/out
+examples/*/rec
+examples/*/hf
+examples/*/stage.html
+examples/*/*.wav
+examples/*/*.mp3
+examples/*/*.mp4
+examples/*/*.beats.json
