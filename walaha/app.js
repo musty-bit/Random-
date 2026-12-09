@@ -237,7 +237,7 @@ Object.assign(T.ar, {
   turnX: 'الدور {n} من {m}', noWords: 'ما فيه كلمات', wordsRight: 'كلمات صح',
   qCount: 'عدد الأسئلة', level: 'الصعوبة', mixed: 'خليط', buzzHint: 'حطّوا الجوال بالنص بين الفريقين', buzzIt: 'اضغط!', buzzed: '{team} ضغط أول!',
   buzzWait: 'استعدوا…', right: 'صح', wrong: 'غلط', nextQ: 'السؤال اللي بعده', showAns: 'اكشف الجواب', nobodyBuzz: 'محد عرف', qX: 'السؤال {n} من {m}', otherChance: 'فرصة {team}!',
-  minN: 'أقل شي {n}', letCats: 'الفئات', letTime: 'الوقت', noTime: 'بدون', roundsN: 'عدد الجولات', letterIs: 'الحرف', startTime: 'ابدأ الوقت', stop: 'وقف!',
+  minN: 'أقل شي {n}', myWordsH: 'كلماتكم الخاصة', myWordsHint: 'أضيفوا أسماء ومواقف تعرفونها، وتنخلط مع الكلمات.', wordPh: 'اكتبوا كلمة…', mineCat: 'كلماتنا', myPromptsH: 'أسئلتكم الخاصة', myPromptsHint: 'اكتبوا «مين أكثر واحد…» على كيفكم. أسئلتكم تطلع أول.', promptPh: 'مثلاً: ينسى جواله بالسيارة', getReady: 'استعدّوا…', morePrompts: 'كلمة وسؤال للتمثيل والضحك', letCats: 'الفئات', letTime: 'الوقت', noTime: 'بدون', roundsN: 'عدد الجولات', letterIs: 'الحرف', startTime: 'ابدأ الوقت', stop: 'وقف!',
   scoreRound: 'نقاط الجولة', scoreHint: '١٠ للجواب اللي ما أحد كتبه، ٥ للمكرر، وصفر للفاضي.', saveRound: 'احفظوا الجولة', roundOf: 'الجولة {n} من {m}', drawLetter: 'اسحب الحرف', writeNow: 'اكتبوا الحين!',
   board: 'الترتيب', titlesN: 'ألقاب: {n}', totalN: 'المجموع: {n}', mostLikely: 'مين أكثر واحد…', pointNow: 'عدّوا ٣-٢-١ وكل واحد يأشّر', whoMost: 'مين عليه أكثر أصابع؟', tieSkip: 'تعادل', promptX: 'السؤال {n} من {m}',
   champion: '{name} بطل الجمعة!', tieAll: 'تعادل!', playAgain: 'العب مرة ثانية', endEarly: 'إنهاء', endConfirm2: 'تبون تنهون اللعبة وتشوفون الترتيب؟',
@@ -301,7 +301,7 @@ Object.assign(T.en, {
   turnX: 'Turn {n} of {m}', noWords: 'No words', wordsRight: 'words right',
   qCount: 'Questions', level: 'Difficulty', mixed: 'Mixed', buzzHint: 'Put the phone in the middle, between the teams', buzzIt: 'Buzz!', buzzed: '{team} buzzed first!',
   buzzWait: 'Get ready…', right: 'Right', wrong: 'Wrong', nextQ: 'Next question', showAns: 'Show answer', nobodyBuzz: 'Nobody knew', qX: 'Question {n} of {m}', otherChance: '{team}\'s chance!',
-  minN: 'min {n}', letCats: 'Categories', letTime: 'Time', noTime: 'Off', roundsN: 'Rounds', letterIs: 'Letter', startTime: 'Start the clock', stop: 'Stop!',
+  minN: 'min {n}', myWordsH: 'Your own words', myWordsHint: 'Add names and inside jokes; they get mixed into the words.', wordPh: 'Type a word…', mineCat: 'Our words', myPromptsH: 'Your own prompts', myPromptsHint: 'Write your own "Who\'s most likely to…". Yours come up first.', promptPh: 'e.g. leave their phone in the car', getReady: 'Get ready…', morePrompts: 'words and prompts for acting and laughs', letCats: 'Categories', letTime: 'Time', noTime: 'Off', roundsN: 'Rounds', letterIs: 'Letter', startTime: 'Start the clock', stop: 'Stop!',
   scoreRound: 'Round points', scoreHint: '10 for an answer nobody else wrote, 5 if shared, 0 if blank.', saveRound: 'Save round', roundOf: 'Round {n} of {m}', drawLetter: 'Draw the letter', writeNow: 'Write now!',
   board: 'Standings', titlesN: 'Titles: {n}', totalN: 'Total: {n}', mostLikely: 'Who\'s most likely to…', pointNow: 'Count 3-2-1 and everyone points', whoMost: 'Who got the most fingers?', tieSkip: 'Tie', promptX: 'Prompt {n} of {m}',
   champion: '{name} is the champion!', tieAll: 'It\'s a tie!', playAgain: 'Play again', endEarly: 'Finish', endConfirm2: 'Finish now and see the standings?',
@@ -363,6 +363,7 @@ function beep(f, d, type, v) {
   if (muted) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
     const o = actx.createOscillator(), g = actx.createGain(), n = actx.currentTime;
     o.type = type || 'sine'; o.frequency.value = f;
     g.gain.setValueAtTime(v || 0.12, n); g.gain.exponentialRampToValueAtTime(0.0001, n + d);
@@ -376,6 +377,12 @@ const sfx = {
   ok: () => { beep(660, 0.1, 'triangle'); setTimeout(() => beep(990, 0.18, 'triangle'), 90); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.2, 'triangle', 0.14), i * 120))
 };
+const vib = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+document.addEventListener('pointerdown', function unlock() {
+  document.removeEventListener('pointerdown', unlock);
+  if (muted) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+});
 let wakeLock = null;
 function keepAwake() { try { if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(w => { wakeLock = w; w.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {}); } catch (e) {} }
 
@@ -412,6 +419,7 @@ const allDone = () => G && G.cats.every(id => G.tiles[id].every(x => x.done));
 function go(s) {
   stopTimer(); stopW(); stopL(); Q = null; modal = null;
   if (WD && WD.phase === 'play') { WD.phase = 'review'; WD.cur = null; }
+  if (WD && WD.phase === 'count') WD.phase = 'pass';
   if (LT && LT.phase === 'drawing') LT.phase = 'draw';
   if (LT && LT.phase === 'write') { LT.phase = 'score'; LT.rs = LT.names.map(() => 0); }
   screen = s; render(); try { window.scrollTo(0, 0); } catch (e) {}
@@ -796,7 +804,7 @@ const IC = {
   chat2: '<path d="M4 5.5h16v10H9l-5 4z"/><path d="M8.5 10.5h7"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   userplus: '<circle cx="10" cy="8" r="4"/><path d="M3 20.5a7 7 0 0 1 13.5-2.6M19 14v6M16 17h6"/>',
-  versus: '<path d="M4 5l4.5 11L13 5"/><path d="M20 6.5A3 3 0 0 0 15 8c0 3 5 2 5 5a3 3 0 0 1-5.2 1.8"/>',
+  versus: '<circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2.5 19.5a4.5 4.5 0 0 1 9 0M12.5 19.5a4.5 4.5 0 0 1 9 0"/>',
   paper: '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5M9 12.5h7M9 16h5"/>',
   shuffle: '<path d="M3.5 7h3c4.5 0 6.5 10 11 10H20"/><path d="M3.5 17h3c1.8 0 3-1.5 4-3.3M13.5 10.3c1-1.8 2.2-3.3 4-3.3H20"/><path d="M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/>',
   act: '<circle cx="12" cy="4.8" r="2.3"/><path d="M12 8v7l-3.5 6M12 15l3.5 6M5.5 9.5 12 10l6-3.5"/>',
@@ -867,7 +875,7 @@ const stepper = (a, v, min, max) => `<div class="stepper">
 const dock = inner => `<div class="dock"><div class="dock-in">${inner}</div></div>`;
 
 /* ================= catalogue, intro, hub, details ================= */
-const GI = window.GAMES_INFO || [], ACTW = window.ACT_WORDS || [], LIKEP = window.LIKE_PROMPTS || [], LCATS = window.LET_CATS || [], LLET = window.LET_LETTERS || { ar: [], en: [] };
+const PACKS = window.WORD_PACKS || [], GI = window.GAMES_INFO || [], ACTW = window.ACT_WORDS || [], LIKEP = window.LIKE_PROMPTS || [], LCATS = window.LET_CATS || [], LLET = window.LET_LETTERS || { ar: [], en: [] };
 const gInfo = g => g[lang] || g.ar;
 const gById = id => GI.find(g => g.id === id) || GI[0];
 const SETUP = { teams: 'teamSetup', top: 'topSetup', imp: 'impSetup', act: 'wordSetup', desc: 'wordSetup', buzz: 'buzzSetup', let: 'letSetup', like: 'likeSetup' };
@@ -889,7 +897,11 @@ if (BZ && (!Array.isArray(BZ.qs) || !BZ.qs.every(([c, i]) => catById(c) && catBy
 if (LT && (!Array.isArray(LT.names) || !Array.isArray(LT.scores))) LT = null;
 if (LT && LT.phase === 'write') LT.phase = 'score';
 if (LK && (!Array.isArray(LK.names) || !Array.isArray(LK.prompts))) LK = null;
-let usedWW = LS.get('w_usedww', []);
+let usedWW = LS.get('w_usedww', []), usedLike = LS.get('w_usedlike', []);
+let myWords = LS.get('w_mywords', []), myPrompts = LS.get('w_myprompts', []);
+if (!Array.isArray(myWords)) myWords = [];
+if (!Array.isArray(myPrompts)) myPrompts = [];
+if (WD && WD.phase === 'count') WD.phase = 'pass';
 
 function liveOf(id) {
   if (id === 'teams') return teamGameLive() ? 'board' : '';
@@ -955,7 +967,7 @@ function viewHub() {
           <span class="meta"><span>${ico('users')}${fmt(t('playersRange'), { a: g.min, b: g.max })}</span><span>${ico('clock')}${fmt(t('minsRange'), { a: g.mins[0], b: g.mins[1] })}</span><span>${ico(g.kind === 'teams' ? 'versus' : 'user')}${t('f_' + g.kind)}</span></span></span>
         <span class="mode-go" aria-hidden="true">${ico('play', 'pl')}</span></button>`;
     }).join('')}</section>
-    <footer class="foot">${fmt(t('stats'), { c: availCats().length, q, w, l: TOP.length })} • ${ACTW.length + LIKEP.length} ${lang === 'ar' ? 'تحدّي إضافي' : 'more prompts'}</footer>
+    <footer class="foot">${fmt(t('stats'), { c: availCats().length, q, w, l: TOP.length })} • ${ACTW.length + LIKEP.length + PACKS.reduce((n, p) => n + p.w.length, 0)} ${t('morePrompts')}</footer>
   </main>`;
 }
 
@@ -1031,11 +1043,15 @@ function tickRing(id, left, total) {
 const finishLink = g => `<button class="lnk" data-a="askFinish" data-g="${g}">${ico('flag')}${t('endEarly')}</button>`;
 
 /* ================= Act it out / Describe it ================= */
-const wordCats = () => IMP.map(c => ({ id: c.id, icon: c.icon, n: L(c) })).concat([{ id: 'actions', icon: '🎭', n: t('actionsCat') }]);
+const wordCats = () => IMP.map(c => ({ id: c.id, icon: c.icon, n: L(c) }))
+  .concat(PACKS.map(p => ({ id: p.id, icon: p.icon, n: L(p) })), [{ id: 'actions', icon: '🎭', n: t('actionsCat') }])
+  .concat(myWords.length ? [{ id: 'mine', icon: '⭐', n: t('mineCat') + ' (' + myWords.length + ')' }] : []);
 function wordPool(cats) {
   const all = [];
   IMP.forEach(c => { if (cats.length && !cats.includes(c.id)) return; c.w.forEach(w => { all.push([w[0], w[1]]); if (w[2]) all.push([w[2], w[3]]); }); });
   if (!cats.length || cats.includes('actions')) ACTW.forEach(w => all.push(w));
+  PACKS.forEach(p => { if (!cats.length || cats.includes(p.id)) p.w.forEach(w => all.push(w)); });
+  if (!cats.length || cats.includes('mine')) myWords.forEach(w => all.push([w, w]));
   const seen = new Set(), uniq = all.filter(w => (seen.has(w[1]) ? false : seen.add(w[1])));
   const fresh = shuffle(uniq.filter(w => !usedWW.includes(w[1]))), old = shuffle(uniq.filter(w => usedWW.includes(w[1])));
   return fresh.concat(old);
@@ -1056,6 +1072,15 @@ function nextWord() {
   usedWW.push(w[1]); if (usedWW.length > 400) usedWW = usedWW.slice(-400); LS.set('w_usedww', usedWW);
   return w;
 }
+function wordCount() {
+  WD.phase = 'count'; WD.cd = 3; sfx.tick(); render(); stopW();
+  wTimer = setInterval(() => {
+    if (!WD || WD.phase !== 'count') { stopW(); return; }
+    WD.cd--;
+    if (WD.cd <= 0) { stopW(); vib(40); wordGo(); return; }
+    sfx.tick(); const el = document.getElementById('wcd'); if (el) { el.textContent = WD.cd; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
+  }, 800);
+}
 function wordGo() {
   WD.phase = 'play'; WD.log = []; WD.cur = nextWord(); WD.timeLeft = WD.time; sfx.flip(); render();
   stopW();
@@ -1063,17 +1088,25 @@ function wordGo() {
     if (!WD || WD.phase !== 'play') { stopW(); return; }
     WD.timeLeft--;
     if (WD.timeLeft > 0 && WD.timeLeft <= 5) sfx.tick();
-    if (WD.timeLeft <= 0) { stopW(); sfx.buzz(); WD.phase = 'review'; WD.cur = null; render(); return; }
+    if (WD.timeLeft <= 0) { stopW(); sfx.buzz(); vib([120, 60, 120]); WD.phase = 'review'; WD.cur = null; render(); return; }
     tickRing('wring', WD.timeLeft, WD.time);
   }, 1000);
 }
 function wordMark(ok) {
   if (!WD || WD.phase !== 'play' || !WD.cur) return;
-  WD.log.push({ w: WD.cur, ok }); ok ? sfx.ok() : sfx.flip();
+  WD.log.push({ w: WD.cur, ok }); ok ? sfx.ok() : sfx.flip(); if (ok) vib(25);
   WD.cur = nextWord();
   const el = document.getElementById('wword');
   if (el) { el.textContent = WD.cur[lang === 'en' ? 1 : 0]; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); const c = document.getElementById('wcount'); if (c) c.textContent = WD.log.filter(x => x.ok).length; }
   else render();
+}
+function customBlock(kind) {
+  const isW = kind === 'words', list = isW ? myWords : myPrompts, cap = isW ? 60 : 40;
+  return `<section class="card"><div class="sh"><h2 class="ch">${t(isW ? 'myWordsH' : 'myPromptsH')}</h2>${list.length ? `<b class="cnt-pill">${list.length}</b>` : ''}</div>
+    <p class="hint">${ico('edit')}${t(isW ? 'myWordsHint' : 'myPromptsHint')}</p>
+    ${list.length ? `<ul class="mems">${list.map((m, k) => `<li class="mem">${esc(m)}<button data-a="cusDel" data-c="${kind}" data-k="${k}" aria-label="${t('remove')} ${esc(m)}">${ico('close')}</button></li>`).join('')}</ul>` : ''}
+    ${list.length < cap ? `<form class="addf" data-addc="${kind}" autocomplete="off"><input class="fld" id="cw-${kind}" placeholder="${t(isW ? 'wordPh' : 'promptPh')}" aria-label="${t(isW ? 'myWordsH' : 'myPromptsH')}" maxlength="${isW ? 30 : 70}" enterkeyhint="done"><button class="ib addb" type="submit" aria-label="${t('add')}">${ico('plus')}</button></form>` : ''}
+  </section>`;
 }
 function viewWordSetup() {
   const g = gById(curGame === 'desc' ? 'desc' : 'act'), ready = teamsReady(2), cats = wordCats();
@@ -1088,6 +1121,7 @@ function viewWordSetup() {
     <section class="card"><h2 class="ch">${t('wordCats2')}</h2>
       <div class="chips"><button class="chip ${wordCfg.cats.length ? '' : 'on'}" data-a="wAll" aria-pressed="${!wordCfg.cats.length}">${ico('spark')}${t('all')}</button>${cats.map(c => { const on = wordCfg.cats.includes(c.id); return `<button class="chip ${on ? 'on' : ''}" data-a="wCat" data-id="${c.id}" aria-pressed="${on}">${c.icon} ${esc(c.n)}</button>`; }).join('')}</div>
     </section>
+    ${customBlock('words')}
     ${dock(`${ready ? '' : `<p class="hint warn center-t">${fmt(t('teamMin'), { n: 2 })}</p>`}<button class="btn lg block" data-a="wStart" ${ready ? '' : 'disabled'}>${ico('play', 'flip pl')}${t('start')}</button>`)}
   </main>`;
 }
@@ -1103,6 +1137,11 @@ function viewWord() {
       <div class="rule">${ico(WD.style === 'desc' ? 'chat' : 'act')}<span>${rule}</span></div>
       ${dock(`<button class="btn lg block t${tm + 1}" data-a="wGo">${ico('play', 'flip pl')}${t('readyGo')}</button>`)}
     </main>`;
+  }
+  if (WD.phase === 'count') {
+    return `<main class="wrap narrow center wplay"><p class="sub" style="margin-top:20px">${t('getReady')}</p>
+      <div class="cdown t${tm + 1}c" id="wcd" aria-live="assertive">${WD.cd}</div>
+      <div class="rule">${ico(WD.style === 'desc' ? 'chat' : 'act')}<span>${rule}</span></div></main>`;
   }
   if (WD.phase === 'play') {
     const ok = WD.log.filter(x => x.ok).length;
@@ -1187,7 +1226,12 @@ function viewBuzz() {
       ${visualFor(q)}
       ${status}
       <div class="bz-host">${host}</div>
-      ${finishLink('buzz')}
+      <div class="bz-tools">
+        <button class="ib" data-a="hub" aria-label="${t('allGames')}" title="${t('allGames')}">${ico('grid')}</button>
+        <button class="ib" data-a="how" data-mode="buzz" aria-label="${t('howTo')}" title="${t('howTo')}">${ico('help')}</button>
+        <button class="ib" data-a="sound" aria-label="${t('sound')}" aria-pressed="${!muted}" title="${t('sound')}">${ico(muted ? 'mute' : 'sound')}</button>
+        ${finishLink('buzz')}
+      </div>
     </section>
     ${pad(0)}
   </main>`;
@@ -1278,10 +1322,14 @@ const saveLK = () => LS.set('w_like', LK);
 function startLike() {
   if (roster.length < 3) return;
   const names = roster.slice(0, 15);
-  LK = { names, titles: names.map(() => []), prompts: shuffle(LIKEP.map((_, i) => i)).slice(0, likeCfg.n), i: 0, hist: [], done: false };
+  const mine = shuffle(myPrompts.map(x => [x, x])), base = LIKEP.filter(x => !myPrompts.includes(x[0]));
+  const fresh = shuffle(base.filter(x => !usedLike.includes(x[1]))), old = shuffle(base.filter(x => usedLike.includes(x[1])));
+  const prompts = mine.concat(fresh, old).slice(0, likeCfg.n);
+  usedLike = usedLike.concat(prompts.map(x => x[1])).slice(-120); LS.set('w_usedlike', usedLike);
+  LK = { names, titles: names.map(() => []), prompts, i: 0, hist: [], done: false };
   keepAwake(); go('like');
 }
-const likeText = i => (LIKEP[i] ? LIKEP[i][lang === 'en' ? 1 : 0] : '');
+const likeText = p => (Array.isArray(p) ? p[lang === 'en' ? 1 : 0] : LIKEP[p] ? LIKEP[p][lang === 'en' ? 1 : 0] : '');
 function viewLikeSetup() {
   const g = gById('like'), ok = roster.length >= 3;
   return `<main class="wrap narrow">
@@ -1289,6 +1337,7 @@ function viewLikeSetup() {
     ${rosterBlock(3, 15)}
     <section class="card"><h2 class="ch">${t('settingsH')}</h2>
       <div class="row"><span class="lbl">${ico('list')}${t('qCount')}</span>${seg(t('qCount'), [10, 15, 25].map(v => `<button class="${likeCfg.n === v ? 'on' : ''}" data-a="lkCfg" data-v="${v}" aria-pressed="${likeCfg.n === v}">${v}</button>`))}</div></section>
+    ${customBlock('prompts')}
     ${dock(`<button class="btn lg block" data-a="lkStart" ${ok ? '' : 'disabled'}>${ico('play', 'flip pl')}${t('start')}</button>`)}
   </main>`;
 }
@@ -1704,6 +1753,7 @@ const actions = {
     const all = shuffle(teamCfg.members[0].concat(teamCfg.members[1])), h = Math.ceil(all.length / 2);
     teamCfg.members = [all.slice(0, h), all.slice(h)]; saveTeamCfg(); sfx.flip(); render();
   },
+  cusDel(d) { const L0 = d.c === 'words' ? myWords : myPrompts; L0.splice(+d.k, 1); LS.set(d.c === 'words' ? 'w_mywords' : 'w_myprompts', L0); if (d.c === 'words' && !myWords.length) wordCfg.cats = wordCfg.cats.filter(x => x !== 'mine'); render(); },
   rosDel(d) { roster.splice(+d.k, 1); saveRoster(); render(); },
   // team setup
   timer(d) { teamCfg.timer = +d.v; saveTeamCfg(); render(); },
@@ -1802,7 +1852,7 @@ const actions = {
   },
   wStart() { if (WD && !WD.done) confirmThen(t('replaceQ'), 'wStartNow'); else startWord(); },
   wStartNow() { modal = null; startWord(); },
-  wGo() { if (WD && WD.phase === 'pass') wordGo(); },
+  wGo() { if (WD && WD.phase === 'pass') wordCount(); },
   wOk() { wordMark(true); },
   wSkip() { if (WD && WD.skip) wordMark(false); },
   wToggle(d) { const x = WD && WD.log[+d.k]; if (x) { x.ok = !x.ok; render(); } },
@@ -1921,6 +1971,15 @@ document.addEventListener('submit', e => {
     const r = addName(teamCfg.members[i], inp.value, 10, teamCfg.members[1 - i]);
     if (r === true) { saveTeamCfg(); sfx.tick(); refocusId = 'mi' + i; render(); }
     else if (r === 'dup') { inp.select(); inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); }
+    return;
+  }
+  if (f.dataset.addc !== undefined) {
+    e.preventDefault();
+    const kind = f.dataset.addc, inp = f.querySelector('input'), L0 = kind === 'words' ? myWords : myPrompts;
+    const v = String(inp.value || '').trim().replace(/\s+/g, ' ').replace(/[؟?]+$/, '').slice(0, kind === 'words' ? 30 : 70);
+    if (v && !L0.some(x => x.toLowerCase() === v.toLowerCase()) && L0.length < (kind === 'words' ? 60 : 40)) {
+      L0.push(v); LS.set(kind === 'words' ? 'w_mywords' : 'w_myprompts', L0); sfx.tick(); refocusId = 'cw-' + kind; render();
+    } else if (v) { inp.select(); inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); }
     return;
   }
   if (f.dataset.addr !== undefined) {

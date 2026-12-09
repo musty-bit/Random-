@@ -116,3 +116,99 @@ window.LET_LETTERS = {
   ar:['ا','ب','ت','ج','ح','خ','د','ر','ز','س','ش','ص','ط','ع','ف','ق','ك','ل','م','ن','ه','و','ي'],
   en:['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','R','S','T','U','V','W','Y']
 };
+
+/* ---------- more content (added for replay value) ---------- */
+window.ACT_WORDS.push(
+ ['يفرّش أسنانه','Brushing teeth'],['يلبس ساعة','Putting on a watch'],['ينفخ بالون','Blowing up a balloon'],['يمشي بالمطر','Walking in the rain'],['يتثاوب','Yawning'],
+ ['يلعب بولينج','Bowling a strike'],['يقطع بصل ويبكي','Chopping onions and crying'],['يلعب سلة','Playing basketball'],['يصيد بالصقر','Hunting with a falcon'],['يحلب ناقة','Milking a camel'],
+ ['يركب جمل','Riding a camel'],['يشرب شاي حار','Drinking hot tea'],['يأكل آيسكريم','Eating ice cream'],['يأكل شي حار','Eating something spicy'],['يفتح علبة صعبة','Opening a tight jar'],
+ ['يمشي على شاطئ حار','Walking on hot sand'],['يبني رجل ثلج','Building a snowman'],['يدفع سيارة خربانة','Pushing a broken-down car'],['يلعب كرة طائرة','Playing volleyball'],['يسوق بالزحمة','Driving in traffic'],
+ ['يصفّ سيارة بصعوبة','Parallel parking badly'],['ينتظر المصعد','Waiting for the lift'],['يلحق باص','Running for the bus'],['يركب أفعوانية','Riding a rollercoaster'],['يطير بالمظلة','Skydiving'],
+ ['يتصوّر صورة جماعية','Posing for a group photo'],['يرد على مكالمة مهمة','Taking an important call'],['يدوّر على مفاتيحه','Looking for keys'],['يقرأ خريطة','Reading a map'],['يعدّ فلوس','Counting money'],
+ ['يتسوّق بالسوبرماركت','Grocery shopping'],['يدفع عربة تسوق','Pushing a shopping cart'],['يقيس ملابس','Trying on clothes'],['ينام بالمحاضرة','Falling asleep in class'],['يرفع يده يجاوب','Raising a hand to answer'],
+ ['يكتب على السبورة','Writing on the board'],['يصحح امتحان','Marking an exam'],['يحلّ واجب','Doing homework'],['يمسح الأرض','Mopping the floor'],['يرتّب السرير','Making the bed'],
+ ['يطوي ملابس','Folding laundry'],['يغسل السيارة','Washing the car'],['يسقي الزرع','Watering plants'],['يقص العشب','Mowing the lawn'],['يصلّح حنفية','Fixing a tap'],
+ ['يدق مسمار','Hammering a nail'],['يصبغ جدار','Painting a wall'],['يركّب لمبة','Changing a light bulb'],['يقرأ الكف','Reading palms'],['يسوي يوقا','Doing yoga'],
+ ['يتأمل','Meditating'],['يرفع أثقال','Lifting weights'],['ينط حبل','Skipping rope'],['يسوي ضغط','Doing push-ups'],['يلعب ملاكمة','Boxing'],
+ ['يلعب كاراتيه','Doing karate'],['يلعب غولف','Playing golf'],['يركب أمواج','Surfing'],['يلعب هوكي على الجليد','Playing ice hockey'],['يتزحلق على الجليد','Ice skating'],
+ ['يتسلّق شجرة','Climbing a tree'],['يقطف تمر','Picking dates'],['يشوي مارشملو','Roasting marshmallows'],['يولّع نار بالبر','Lighting a campfire'],['ينصب شبكة','Setting up a net'],
+ ['يصوّر فيديو تيك توك','Filming a TikTok'],['يبث مباشر','Going live'],['يرسل فويس طويل','Sending a long voice note'],['يشحن جواله','Charging a phone'],['يدوّر على الواي فاي','Looking for Wi-Fi'],
+ ['يلعب ببجي','Playing a battle game'],['يحجز تذكرة','Booking a ticket'],['يمر من تفتيش المطار','Going through airport security'],['يسحب شنطة سفر','Pulling a suitcase'],['ضايع بالمطار','Lost in an airport'],
+ ['ينتظر الأكل بالمطعم','Waiting for food at a restaurant'],['يطلب من الجرسون','Ordering from a waiter'],['يقسّم الفاتورة','Splitting the bill'],['يتذوّق أكل','Taste-testing food'],['يقلب بيض','Flipping an egg'],
+ ['يعجن عجين','Kneading dough'],['يسوي شاورما','Making shawarma'],['يقلّي بطاطس','Frying chips'],['يفتح بطيخة','Cutting a watermelon'],['يقشّر موز','Peeling a banana'],
+ ['يعزف بيانو','Playing piano'],['يطبّل','Playing drums'],['يقود أوركسترا','Conducting an orchestra'],['يغني أوبرا','Singing opera'],['يرقص عرضة','Doing the ardha dance'],
+ ['يمثّل روبوت','Acting like a robot'],['يمشي مثل البطريق','Walking like a penguin'],['يقلّد قرد','Acting like a monkey'],['يزأر مثل الأسد','Roaring like a lion'],['يطير مثل الطير','Flying like a bird'],
+ ['يتحوّل لسوبرهيرو','Turning into a superhero'],['ساحر يطلع أرنب','A magician pulling out a rabbit'],['مهرج بالسيرك','A circus clown'],['شرطي ينظّم السير','A police officer directing traffic'],['حكم كورة يطلع كرت','A referee showing a card'],
+ ['طبيب أسنان','A dentist at work'],['حلاق','A barber at work'],['طيار يعلن','A pilot making an announcement'],['معلم زعلان','An angry teacher'],['مصوّر عرس','A wedding photographer'],
+ ['رائد فضاء يمشي على القمر','An astronaut on the moon'],['غواص يدوّر لؤلؤ','A pearl diver'],['نوخذة يقود سفينة','A captain steering a ship'],['صياد يسحب شبكة','A fisherman pulling a net'],['مزارع يحرث','A farmer ploughing']
+);
+
+window.WORD_PACKS = [
+ { id:'p_home', icon:'🏠', ar:'أشياء حولنا', en:'Everyday things', w:[
+  ['مكيف','Air conditioner'],['ثلاجة','Fridge'],['ريموت','Remote control'],['مخدة','Pillow'],['مرآة','Mirror'],['شاحن','Charger'],['مظلة','Umbrella'],['نظارة','Glasses'],
+  ['محفظة','Wallet'],['مفتاح','Key'],['شمعة','Candle'],['ساعة','Clock'],['كرسي','Chair'],['سجادة','Rug'],['ستارة','Curtain'],['مكنسة','Broom'],
+  ['غسالة','Washing machine'],['ميكرويف','Microwave'],['فرشاة أسنان','Toothbrush'],['منشفة','Towel'],['صابون','Soap'],['كاميرا','Camera'],['سمّاعة','Headphones'],['شنطة','Bag'],
+  ['قلم','Pen'],['دفتر','Notebook'],['مقص','Scissors'],['ولاعة','Lighter'],['بطانية','Blanket'],['مروحة','Fan'],['جرس الباب','Doorbell'],['مصباح','Lamp'] ] },
+ { id:'p_gulf', icon:'🌴', ar:'من الخليج', en:'Gulf favourites', w:[
+  ['دلّة','Coffee pot'],['فنجان','Coffee cup'],['مجلس','Majlis'],['بخور','Incense'],['مبخرة','Incense burner'],['عقال','Agal'],['بشت','Bisht'],['عباية','Abaya'],
+  ['كرك','Karak tea'],['لقيمات','Luqaimat'],['مجبوس','Machboos'],['هريس','Harees'],['ثريد','Thareed'],['تمر','Dates'],['خيمة','Tent'],['كشتة','Desert trip'],
+  ['سدو','Sadu weaving'],['صقر','Falcon'],['جمل','Camel'],['نخلة','Palm tree'],['برج','Tower'],['سوق شعبي','Old souq'],['لؤلؤ','Pearl'],['سفينة شراعية','Dhow'],
+  ['قرقيعان','Gergean'],['عيدية','Eid money'],['ملكة','Engagement party'],['حنّة','Henna'],['غترة','Ghutra'],['مسباح','Prayer beads'],['شيشة','Shisha'],['صحراء','Desert'] ] },
+ { id:'p_places', icon:'🗺️', ar:'أماكن بالعالم', en:'Places in the world', w:[
+  ['برج إيفل','Eiffel Tower'],['الأهرامات','The Pyramids'],['سور الصين','Great Wall of China'],['ساعة بيغ بن','Big Ben'],['تمثال الحرية','Statue of Liberty'],['برج خليفة','Burj Khalifa'],['المطار','Airport'],['المستشفى','Hospital'],
+  ['المدرسة','School'],['المكتبة','Library'],['الشاطئ','Beach'],['الجبل','Mountain'],['الغابة','Forest'],['البركان','Volcano'],['الشلال','Waterfall'],['الجزيرة','Island'],
+  ['حديقة الحيوان','Zoo'],['مدينة الملاهي','Theme park'],['السينما','Cinema'],['الملعب','Stadium'],['المطبخ','Kitchen'],['المول','Mall'],['البنك','Bank'],['محطة البنزين','Petrol station'],
+  ['الفضاء','Outer space'],['القطب الشمالي','North Pole'],['قصر','Palace'],['قلعة','Castle'],['كهف','Cave'],['سفينة','Ship'],['مزرعة','Farm'],['فندق','Hotel'] ] },
+ { id:'p_people', icon:'🧑‍🚒', ar:'شخصيات ومهن', en:'Characters & jobs', w:[
+  ['إطفائي','Firefighter'],['طبيب','Doctor'],['ممرض','Nurse'],['مهندس','Engineer'],['طيار','Pilot'],['مضيفة طيران','Flight attendant'],['شرطي','Police officer'],['طباخ','Chef'],
+  ['خياط','Tailor'],['نجار','Carpenter'],['ساعي البريد','Postman'],['مذيع','News anchor'],['مصوّر','Photographer'],['رسام','Painter'],['ساحر','Magician'],['مهرّج','Clown'],
+  ['قرصان','Pirate'],['نينجا','Ninja'],['فارس','Knight'],['ملك','King'],['ملكة','Queen'],['روبوت','Robot'],['مصاص دماء','Vampire'],['زومبي','Zombie'],
+  ['رائد فضاء','Astronaut'],['غوّاص','Diver'],['حارس مرمى','Goalkeeper'],['حكم','Referee'],['معلم','Teacher'],['جدّة','Grandma'],['بائع','Shopkeeper'],['سائق تاكسي','Taxi driver'] ] },
+ { id:'p_animals', icon:'🦁', ar:'حيوانات تتمثّل', en:'Animals to act', w:[
+  ['أسد','Lion'],['فيل','Elephant'],['زرافة','Giraffe'],['قرد','Monkey'],['كنغر','Kangaroo'],['بطريق','Penguin'],['أفعى','Snake'],['تمساح','Crocodile'],
+  ['ضفدع','Frog'],['أرنب','Rabbit'],['دجاجة','Chicken'],['ديك','Rooster'],['بقرة','Cow'],['خروف','Sheep'],['حصان','Horse'],['دب','Bear'],
+  ['قطوة','Cat'],['كلب','Dog'],['فأر','Mouse'],['سلحفاة','Tortoise'],['أخطبوط','Octopus'],['قرش','Shark'],['دلفين','Dolphin'],['نحلة','Bee'],
+  ['فراشة','Butterfly'],['بومة','Owl'],['ببغاء','Parrot'],['طاووس','Peacock'],['غوريلا','Gorilla'],['سرطان بحر','Crab'],['عنكبوت','Spider'],['ديناصور','Dinosaur'] ] },
+ { id:'p_sports', icon:'🏅', ar:'رياضة وحركات', en:'Sports & moves', w:[
+  ['ضربة جزاء','Penalty kick'],['تسلل','Offside'],['هدف','Goal'],['كرة سلة','Basketball'],['تنس','Tennis'],['سباحة','Swimming'],['ملاكمة','Boxing'],['مصارعة','Wrestling'],
+  ['جمباز','Gymnastics'],['تزلّج','Skiing'],['ركوب خيل','Horse riding'],['سباق سيارات','Car racing'],['سباق هجن','Camel racing'],['رمي الرمح','Javelin'],['قفز عالي','High jump'],['ماراثون','Marathon'],
+  ['بولينغ','Bowling'],['بلياردو','Pool'],['غولف','Golf'],['كاراتيه','Karate'],['يوقا','Yoga'],['ركوب أمواج','Surfing'],['غوص','Scuba diving'],['تسلّق','Climbing'],
+  ['تشجيع بالمدرجات','Cheering in the stands'],['كأس العالم','World Cup'],['ميدالية ذهبية','Gold medal'],['صافرة النهاية','Final whistle'],['ركلة ركنية','Corner kick'],['كرت أحمر','Red card'],['احتفال بالهدف','Goal celebration'],['شوط إضافي','Extra time'] ] }
+];
+
+window.LIKE_PROMPTS.push(
+ ['يصير رئيس قسم بشغله','become the boss at work'],['يرجع يشتري نفس الشي مرتين','buy the same thing twice'],['يقعد ساعة يختار مطعم','take an hour to pick a restaurant'],['ياكل من صحن غيره','eat from someone else\'s plate'],
+ ['يطلع آخر واحد من البيت','be the last one out the door'],['ينسى الشاحن بالسفر','forget their charger on a trip'],['يرد على الإيميل بنفس الثانية','reply to an email instantly'],['يشتري كل جديد بالسوق','buy every new gadget'],
+ ['يبدأ هواية جديدة كل شهر','start a new hobby every month'],['يسوي مقلب بالكل','prank everyone'],['يصدّق أي إشاعة','believe any rumour'],['يحكي نفس القصة مرتين','tell the same story twice'],
+ ['يطبخ وينسى الأكل على النار','forget food on the stove'],['يرقص بالعرس أول واحد','be first on the dance floor'],['يغفى وهو يتفرج فلم','fall asleep during a movie'],['يكشف نهاية الفلم','spoil the movie ending'],
+ ['يصير يوتيوبر مشهور','become a famous YouTuber'],['يتأخر عن الطيارة','miss a flight'],['ينسى الجواز','forget their passport'],['يرجع من السفر بشنطة زيادة','come back from a trip with an extra suitcase'],
+ ['يتكلم مع نفسه','talk to themselves'],['يكلم الحيوانات','talk to animals'],['يسمّي سيارته','give their car a name'],['يحفظ كل الأغاني','know every song by heart'],
+ ['يعرف وين أحسن مطعم','know the best restaurant in town'],['ينام ١٢ ساعة','sleep twelve hours straight'],['يصحى يتصل الفجر يسأل عن شي تافه','call at dawn about something trivial'],['يحط ميمز بالقروب','flood the group chat with memes'],
+ ['يطلع من القروب وهو زعلان','leave the group chat in a huff'],['يكتب مسج طويل ويمسحه','type a long message then delete it'],['يحجز وما يروح','book and never show up'],['يقول «آخر مرة» وما تكون آخر مرة','say "last time" and not mean it'],
+ ['يخلّص الأكل قبل الكل','finish eating before everyone'],['يتصوّر مع المشاهير','take selfies with celebrities'],['يقابل شخص مشهور بالصدفة','bump into a celebrity'],['يعيش بالمستقبل بفكره','live in the future'],
+ ['يخترع شي مفيد','invent something useful'],['يصير وزير','become a minister'],['يتطوّع بكل فعالية','volunteer for everything'],['يتبرع بكل فلوسه','give away all their money'],
+ ['يتزوج أول واحد','be the first to get married'],['يكون عنده عشرة عيال','have ten kids'],['يربّي حيوانات غريبة','keep strange pets'],['يعيش بالبر','live out in the desert'],
+ ['يهاجر لبلد بعيد','move to a far-away country'],['يتعلم خمس لغات','learn five languages'],['يفوز باليانصيب ويخسره كله','win the lottery and lose it all'],['يسوي حفلة مفاجأة','throw a surprise party'],
+ ['ينسى إنه مسوّي حفلة','forget they planned a party'],['يطلب نفس الطلب كل مرة','order the same thing every time'],['يجرب كل شي بالمنيو','try everything on the menu'],['يتحدّى نفسه بأكل حار','take on a spicy food challenge'],
+ ['يصير شيف مشهور','become a famous chef'],['يقرأ كتاب بيوم','read a book in a day'],['يضيّع الوقت بالجوال','waste hours on their phone'],['يقفل جواله أسبوع','switch off their phone for a week'],
+ ['يتابع الأخبار كل ساعة','check the news every hour'],['يحلل كل شي','overthink everything'],['يقرر بسرعة بدون تفكير','decide instantly without thinking'],['يدافع عن الكل','stand up for everyone'],
+ ['يزعل ويرضى بنفس الدقيقة','get upset and over it in a minute'],['يضحك على نكتته قبل يكملها','laugh at their own joke before finishing it'],['يقلّد أصوات الناس','do impressions of people'],['يصير ممثل','become an actor'],
+ ['يغني بالكاريوكي','sing karaoke'],['يرقص وهو ما يعرف','dance without knowing how'],['يتسلق إيفرست','climb Everest'],['يقفز من طيارة','jump out of a plane'],
+ ['يخاف من الظلام','be scared of the dark'],['يصرخ بأفلام الرعب','scream at horror movies'],['ياكل بالليل من الثلاجة','raid the fridge at night'],['يخبي حلويات بغرفته','hide sweets in their room'],
+ ['يشتري ملابس وما يلبسها','buy clothes and never wear them'],['يلبس أحلى ستايل','have the best style'],['يتأخر بالتجهز ساعة','take an hour to get ready'],['يجهز بخمس دقايق','get ready in five minutes'],
+ ['ينسى يرد على أمه','forget to call their mum back'],['يتصل كل يوم على أهله','call family every day'],['يحفظ تواريخ أعياد الميلاد','remember every birthday'],['يجيب هدية غريبة','give a weird gift'],
+ ['يفتح الهدية قبل وقتها','open a present early'],['يعرف الهدية قبل لا يفتحها','guess a present before opening it'],['يسوق بسرعة','drive too fast'],['يسوق ببطء','drive too slowly'],
+ ['يضيع والقوقل ماب معه','get lost even with maps'],['يعرف الطرق بدون خريطة','know every road without a map'],['يخسر بالشطرنج ويقول ما ركزت','lose at chess and blame focus'],['يغش بالألعاب','cheat at games'],
+ ['يفوز بكل لعبة','win every game'],['يصير حكم وهو لاعب','referee while playing'],['يقول جواب غلط بثقة','give a wrong answer confidently'],['يعرف جواب كل سؤال','know the answer to everything'],
+ ['يسأل أسئلة غريبة','ask strange questions'],['يحب النقاش','love a good debate'],['ينام أول واحد بالسهرة','fall asleep first at a sleepover'],['يسهر لين الصبح','stay up till sunrise'],
+ ['يصوّر كل لحظة','film every moment'],['ينسى يصوّر أي شي','forget to take any photos'],['يرسل صور مقلوبة','send sideways photos'],['يكتب بأخطاء إملائية','make spelling mistakes'],
+ ['يصير معلم','become a teacher'],['يفتح مشروعه الخاص','start their own business'],['يصير مستثمر','become an investor'],['يخسر بالأسهم','lose money on stocks'],
+ ['يوفّر كل ريال','save every penny'],['يصرف الراتب بيومين','spend their salary in two days'],['يتعلّق بمسلسل تركي','get hooked on a long drama'],['يبكي من الضحك','cry from laughing']
+);
+
+window.LET_CATS.push(
+ { id:'boy', ar:'اسم ولد', en:'Boy\'s name' }, { id:'girl', ar:'اسم بنت', en:'Girl\'s name' }, { id:'fruit', ar:'فاكهة أو خضار', en:'Fruit or veg' },
+ { id:'drink', ar:'مشروب', en:'Drink' }, { id:'sport', ar:'رياضة', en:'Sport' }, { id:'car', ar:'سيارة', en:'Car' },
+ { id:'show', ar:'فلم أو مسلسل', en:'Film or series' }, { id:'clothes', ar:'ملابس', en:'Clothing' }, { id:'home', ar:'شي بالبيت', en:'Thing at home' },
+ { id:'river', ar:'نهر أو بحر', en:'River or sea' }
+);
