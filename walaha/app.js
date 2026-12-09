@@ -216,6 +216,135 @@ Object.assign(T.en, {
     'Spelling is forgiving: small typos are fine, and Arabic or English both work.'
   ]
 });
+/* ---------- strings for the hub, details pages, rosters and the newer games ---------- */
+Object.assign(T.ar, {
+  introTitle: 'ألعاب الجمعة بجوال واحد', introGo: 'يلا نبدأ', skip: 'تخطّي',
+  f1: 'جوال واحد للكل', f1d: 'لا تحميل ولا حسابات', f2: 'فرق أو كل واحد لحاله', f2d: 'من لاعبين لين ٢٠', f3: '{n} ألعاب', f3d: 'أسئلة، تمثيل، كلمات وضحك',
+  hubTitle: '{n} ألعاب لجمعتكم', hubSub: 'اختاروا لعبة عشان تشوفون طريقتها وتجهّزونها.',
+  f_all: 'الكل', f_teams: 'فرق', f_players: 'لاعبين', newTag: 'جديدة',
+  k_teams: 'فريقين', k_players: 'كل واحد لحاله', playersRange: '{a}–{b} لاعب', minsRange: '{a}–{b} دقيقة',
+  need_phone: 'جوال واحد بس', need_paper: 'جوال + ورقة وقلم لكل لاعب',
+  d_players: 'اللاعبين', d_time: 'المدة تقريباً', d_kind: 'نوع اللعب', d_need: 'تحتاجون',
+  d_about: 'وش اللعبة؟', d_how: 'طريقة اللعب', d_tips: 'نصايح', setUp: 'جهّزوا اللعبة', allGames: 'كل الألعاب', back: 'رجوع',
+  members: 'اللاعبين', optional: 'اختياري', addPlayer: 'أضف لاعب', namePh: 'اكتبوا اسم…', add: 'إضافة', remove: 'شيل',
+  presets: 'أسماء جاهزة', custom: 'أو اكتبوا اسم', teamMin: 'كل فريق يحتاج {n} لاعبين على الأقل',
+  needPlayers: 'تحتاجون {n} لاعبين على الأقل', maxPlayers: 'الحد الأعلى {n} لاعب', playersCount: '{n} لاعب',
+  emptyRoster: 'لسا ما أضفتوا أحد. اكتبوا الأسماء تحت.', upNow: 'يجاوب: {name}', actorNow: 'الدور على: {name}', shuffleTeams: 'وزّعوا عشوائي',
+  roundTime: 'وقت الدور', turnsN: 'عدد الأدوار لكل فريق', skips: 'التخطّي', allowed: 'مسموح', notAllowed: 'ممنوع',
+  wordCats2: 'فئات الكلمات', actionsCat: 'حركات وأفعال',
+  passPhone: 'مرّروا الجوال إلى', ofTeam: 'من فريق {team}', actRule: 'مثّل بدون كلام ولا أصوات', descRule: 'وصّف بدون ما تقول الكلمة أو جزء منها',
+  readyGo: 'جاهز؟ ابدأ', got: 'صح', skipW: 'تخطّي', turnOver: 'خلص الوقت!', turnPts: '{team} جاب {n}', fixHint: 'اضغطوا على أي كلمة لتصحيحها', saveTurn: 'تمام، الدور اللي بعده', seeResult: 'النتيجة النهائية',
+  turnX: 'الدور {n} من {m}', noWords: 'ما فيه كلمات', wordsRight: 'كلمات صح',
+  qCount: 'عدد الأسئلة', level: 'الصعوبة', mixed: 'خليط', buzzHint: 'حطّوا الجوال بالنص بين الفريقين', buzzIt: 'اضغط!', buzzed: '{team} ضغط أول!',
+  buzzWait: 'استعدوا…', right: 'صح', wrong: 'غلط', nextQ: 'السؤال اللي بعده', showAns: 'اكشف الجواب', nobodyBuzz: 'محد عرف', qX: 'السؤال {n} من {m}', otherChance: 'فرصة {team}!',
+  minN: 'أقل شي {n}', letCats: 'الفئات', letTime: 'الوقت', noTime: 'بدون', roundsN: 'عدد الجولات', letterIs: 'الحرف', startTime: 'ابدأ الوقت', stop: 'وقف!',
+  scoreRound: 'نقاط الجولة', scoreHint: '١٠ للجواب اللي ما أحد كتبه، ٥ للمكرر، وصفر للفاضي.', saveRound: 'احفظوا الجولة', roundOf: 'الجولة {n} من {m}', drawLetter: 'اسحب الحرف', writeNow: 'اكتبوا الحين!',
+  board: 'الترتيب', titlesN: 'ألقاب: {n}', totalN: 'المجموع: {n}', mostLikely: 'مين أكثر واحد…', pointNow: 'عدّوا ٣-٢-١ وكل واحد يأشّر', whoMost: 'مين عليه أكثر أصابع؟', tieSkip: 'تعادل', promptX: 'السؤال {n} من {m}',
+  champion: '{name} بطل الجمعة!', tieAll: 'تعادل!', playAgain: 'العب مرة ثانية', endEarly: 'إنهاء', endConfirm2: 'تبون تنهون اللعبة وتشوفون الترتيب؟',
+  howAct: [
+    'قسّموا نفسكم فريقين، وكل فريق فيه لاعبين على الأقل.',
+    'بكل دور، لاعب من الفريق ياخذ الجوال ويضغط «جاهز؟ ابدأ».',
+    'يمثّل الكلمة اللي على الشاشة بدون كلام ولا أصوات، وفريقه يخمّن.',
+    'خمّنوها؟ اضغط «صح». صعبة؟ «تخطّي» (إذا مسموح).',
+    'لما يخلص الوقت، صحّحوا لو فيه غلط، والجوال يروح للفريق الثاني.',
+    'الدور يلف على كل اللاعبين. اللي يجمع كلمات أكثر يفوز.'
+  ],
+  howDesc: [
+    'قسّموا نفسكم فريقين، وكل فريق فيه لاعبين على الأقل.',
+    'بكل دور، لاعب ياخذ الجوال ويوصف الكلمة لفريقه بالكلام.',
+    'ممنوع يقول الكلمة نفسها أو جزء منها أو يترجمها أو يأشّر عليها.',
+    'كل كلمة يخمّنونها «صح» بنقطة. لو قالها بالغلط، اضغطوا «تخطّي».',
+    'لما يخلص الوقت، الجوال يروح للفريق الثاني.',
+    'بعد كل الأدوار، الفريق اللي جمع أكثر يفوز.'
+  ],
+  howBuzz: [
+    'حطّوا الجوال على الطاولة بين الفريقين. الجرس الأحمر لفريق، والأخضر للثاني.',
+    'واحد يكون المقدّم: يقرأ السؤال بصوت عالي.',
+    'اللي يضغط جرسه أول يجاوب.',
+    'المقدّم يضغط «صح» (نقطة للفريق) أو «غلط» (فرصة للفريق الثاني).',
+    'لو محد عرف، اكشفوا الجواب وكمّلوا.',
+    'بعد آخر سؤال، الفريق اللي عنده نقاط أكثر يفوز.'
+  ],
+  howLet: [
+    'كل لاعب يجهّز ورقة وقلم، ويكتب فوق الفئات اللي اخترتوها.',
+    'اسحبوا الحرف، وبعدين اضغطوا «ابدأ الوقت».',
+    'كل واحد يكتب كلمة تبدأ بالحرف لكل فئة.',
+    'أول واحد يخلص يقول «وقف!» ويضغطها، أو ينتهي الوقت.',
+    'قارنوا الأجوبة: ١٠ للجواب اللي ما أحد كتبه، ٥ للمكرر، وصفر للفاضي أو الغلط.',
+    'سجّلوا نقاط كل واحد. بعد آخر جولة، صاحب أكثر نقاط يفوز.'
+  ],
+  howLike: [
+    'اكتبوا أسماء كل اللي بيلعبون.',
+    'يطلع سؤال «مين أكثر واحد…؟»، واحد يقراه بصوت عالي.',
+    'عدّوا ٣-٢-١ وكل واحد يأشّر على شخص (مسموح تأشّر على نفسك).',
+    'اضغطوا على اسم اللي عليه أكثر أصابع. تعادل؟ اضغطوا «تعادل».',
+    'بالنهاية، اللي جمع ألقاب أكثر هو بطل الجمعة.'
+  ]
+});
+Object.assign(T.en, {
+  introTitle: 'Game night, one phone', introGo: 'Let\'s play', skip: 'Skip',
+  f1: 'One phone for everyone', f1d: 'No downloads, no accounts', f2: 'Teams or solo', f2d: 'From 2 up to 20 players', f3: '{n} games', f3d: 'Quizzes, acting, words and laughs',
+  hubTitle: '{n} games for your gathering', hubSub: 'Pick a game to see how it works and set it up.',
+  f_all: 'All', f_teams: 'Teams', f_players: 'Solo', newTag: 'New',
+  k_teams: 'Two teams', k_players: 'Every player for themselves', playersRange: '{a}–{b} players', minsRange: '{a}–{b} min',
+  need_phone: 'Just one phone', need_paper: 'Phone + pen and paper each',
+  d_players: 'Players', d_time: 'About', d_kind: 'Format', d_need: 'You need',
+  d_about: 'What is it?', d_how: 'How to play', d_tips: 'Tips', setUp: 'Set up the game', allGames: 'All games', back: 'Back',
+  members: 'Players', optional: 'optional', addPlayer: 'Add a player', namePh: 'Type a name…', add: 'Add', remove: 'Remove',
+  presets: 'Ready-made names', custom: 'or type your own', teamMin: 'Each team needs at least {n} players',
+  needPlayers: 'You need at least {n} players', maxPlayers: 'Up to {n} players', playersCount: '{n} players',
+  emptyRoster: 'Nobody added yet. Type the names below.', upNow: 'Answering: {name}', actorNow: 'Up now: {name}', shuffleTeams: 'Shuffle teams',
+  roundTime: 'Time per turn', turnsN: 'Turns per team', skips: 'Skipping', allowed: 'Allowed', notAllowed: 'Not allowed',
+  wordCats2: 'Word categories', actionsCat: 'Actions',
+  passPhone: 'Pass the phone to', ofTeam: 'from {team}', actRule: 'Act it out, no words or sounds', descRule: 'Describe it without saying the word or part of it',
+  readyGo: 'Ready? Go', got: 'Got it', skipW: 'Skip', turnOver: 'Time\'s up!', turnPts: '{team} got {n}', fixHint: 'Tap a word to correct it', saveTurn: 'OK, next turn', seeResult: 'Final result',
+  turnX: 'Turn {n} of {m}', noWords: 'No words', wordsRight: 'words right',
+  qCount: 'Questions', level: 'Difficulty', mixed: 'Mixed', buzzHint: 'Put the phone in the middle, between the teams', buzzIt: 'Buzz!', buzzed: '{team} buzzed first!',
+  buzzWait: 'Get ready…', right: 'Right', wrong: 'Wrong', nextQ: 'Next question', showAns: 'Show answer', nobodyBuzz: 'Nobody knew', qX: 'Question {n} of {m}', otherChance: '{team}\'s chance!',
+  minN: 'min {n}', letCats: 'Categories', letTime: 'Time', noTime: 'Off', roundsN: 'Rounds', letterIs: 'Letter', startTime: 'Start the clock', stop: 'Stop!',
+  scoreRound: 'Round points', scoreHint: '10 for an answer nobody else wrote, 5 if shared, 0 if blank.', saveRound: 'Save round', roundOf: 'Round {n} of {m}', drawLetter: 'Draw the letter', writeNow: 'Write now!',
+  board: 'Standings', titlesN: 'Titles: {n}', totalN: 'Total: {n}', mostLikely: 'Who\'s most likely to…', pointNow: 'Count 3-2-1 and everyone points', whoMost: 'Who got the most fingers?', tieSkip: 'Tie', promptX: 'Prompt {n} of {m}',
+  champion: '{name} is the champion!', tieAll: 'It\'s a tie!', playAgain: 'Play again', endEarly: 'Finish', endConfirm2: 'Finish now and see the standings?',
+  howAct: [
+    'Split into two teams, with at least two players on each.',
+    'Each turn, one player takes the phone and taps "Ready? Go".',
+    'They act out the word on screen with no talking or sounds while their team guesses.',
+    'Guessed it? Tap "Got it". Too hard? "Skip" (if allowed).',
+    'When the time runs out, fix any mistakes, and the phone goes to the other team.',
+    'Turns rotate through every player. The team with the most words wins.'
+  ],
+  howDesc: [
+    'Split into two teams, with at least two players on each.',
+    'Each turn, one player takes the phone and describes the word to their team out loud.',
+    'No saying the word, part of it, a translation, or pointing at it.',
+    'Each word guessed is a point. If the word slips out, tap "Skip".',
+    'When the time runs out, the phone goes to the other team.',
+    'After all turns, the team with the most points wins.'
+  ],
+  howBuzz: [
+    'Put the phone flat on the table between the teams. One team gets the red buzzer, the other the green.',
+    'One person is the host and reads each question out loud.',
+    'Whoever buzzes first answers.',
+    'The host taps "Right" (a point to that team) or "Wrong" (the other team gets a chance).',
+    'If nobody knows, show the answer and move on.',
+    'After the last question, the team with more points wins.'
+  ],
+  howLet: [
+    'Everyone gets pen and paper and writes the chosen categories across the top.',
+    'Draw the letter, then tap "Start the clock".',
+    'Everyone writes one word starting with that letter for each category.',
+    'The first to finish shouts "Stop!" and taps it, or the time runs out.',
+    'Compare answers: 10 for an answer nobody else wrote, 5 if shared, 0 if blank or wrong.',
+    'Enter each player\'s points. After the last round, the highest score wins.'
+  ],
+  howLike: [
+    'Add the names of everyone playing.',
+    'A "Who\'s most likely to…" prompt appears. Someone reads it out loud.',
+    'Count 3-2-1 and everyone points at someone (pointing at yourself is allowed).',
+    'Tap the name with the most fingers pointing at them. A tie? Tap "Tie".',
+    'At the end, whoever collected the most titles is the champion.'
+  ]
+});
 let lang = LS.get('w_lang', 'ar') === 'en' ? 'en' : 'ar';
 const t = k => (T[lang][k] !== undefined ? T[lang][k] : k);
 const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
@@ -251,14 +380,16 @@ let wakeLock = null;
 function keepAwake() { try { if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(w => { wakeLock = w; w.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {}); } catch (e) {} }
 
 /* ---------- state ---------- */
-let screen = 'home';
+let screen = 'intro';
+let curGame = LS.get('w_curgame', 'teams');
 let modal = null;
 let G = LS.get('w_game', null);           // team game
 let Q = null;                              // open question
 let IM = LS.get('w_imp', null);            // imposter round (kept across reloads)
 if (IM && (!Array.isArray(IM.names) || !Array.isArray(IM.imps) || !Array.isArray(IM.scores) || !IMP.some(c => c.id === IM.cat))) IM = null;
 if (IM) IM.shown = false;
-let teamCfg = Object.assign({ names: ['', ''], timer: 60, life: true, picks: [] }, LS.get('w_teamcfg', {}));
+let teamCfg = Object.assign({ names: ['', ''], members: [[], []], timer: 60, life: true, picks: [] }, LS.get('w_teamcfg', {}));
+if (!Array.isArray(teamCfg.members) || teamCfg.members.length !== 2) teamCfg.members = [[], []];
 let impCfg = Object.assign({ n: 4, names: [], cats: [], mode: 'classic', hint: true, imps: 1, rounds: 3 }, LS.get('w_impcfg', {}));
 let used = new Set(LS.get('w_used', []));
 let usedWords = LS.get('w_usedwords', []);
@@ -267,13 +398,24 @@ const saveTeamCfg = () => LS.set('w_teamcfg', teamCfg);
 const saveImpCfg = () => LS.set('w_impcfg', impCfg);
 const saveUsed = () => LS.set('w_used', Array.from(used));
 if (G && (!G.cats || !G.tiles || !G.teams)) G = null;
+/* one shared player list for the every-player-for-themselves games */
+let roster = LS.get('w_players', null);
+if (!Array.isArray(roster)) roster = (impCfg.names || []).slice(0, impCfg.n).map(x => String(x || '').trim()).filter(Boolean);
+const saveRoster = () => LS.set('w_players', roster);
+const memberOf = (members, mi, i) => (members && members[i] && members[i].length ? members[i][(mi[i] || 0) % members[i].length] : '');
 
 const teamName = i => (G && G.teams[i].name) || t('team' + (i + 1));
 const cfgTeamName = i => teamCfg.names[i] || t('team' + (i + 1));
 const allDone = () => G && G.cats.every(id => G.tiles[id].every(x => x.done));
 
 /* ---------- navigation ---------- */
-function go(s) { stopTimer(); Q = null; modal = null; screen = s; render(); try { window.scrollTo(0, 0); } catch (e) {} }
+function go(s) {
+  stopTimer(); stopW(); stopL(); Q = null; modal = null;
+  if (WD && WD.phase === 'play') { WD.phase = 'review'; WD.cur = null; }
+  if (LT && LT.phase === 'drawing') LT.phase = 'draw';
+  if (LT && LT.phase === 'write') { LT.phase = 'score'; LT.rs = LT.names.map(() => 0); }
+  screen = s; render(); try { window.scrollTo(0, 0); } catch (e) {}
+}
 
 /* ---------- team game ---------- */
 function newTeamGame() {
@@ -294,7 +436,7 @@ function newTeamGame() {
     tiles[id] = arr;
   });
   saveUsed();
-  const mk = i => ({ name: (teamCfg.names[i] || '').trim(), score: 0, used: { call: false, two: false, dbl: false } });
+  const mk = i => ({ name: (teamCfg.names[i] || '').trim(), score: 0, used: { call: false, two: false, dbl: false }, members: teamCfg.members[i].slice(), mi: 0 });
   G = { teams: [mk(0), mk(1)], cats: picks, tiles, turn: 0, timer: teamCfg.timer, life: teamCfg.life !== false };
   saveGame(); keepAwake(); go('board');
 }
@@ -349,6 +491,7 @@ function award(w) {
   const pts = w >= 0 ? PTS[tile.lvl] * (w === Q.multTeam ? 2 : 1) : 0;
   if (w >= 0) { G.teams[w].score += pts; sfx.ok(); }
   tile.done = true; tile.w = w; tile.pts = pts;
+  G.teams[G.turn].mi = (G.teams[G.turn].mi || 0) + 1;
   G.turn = 1 - G.turn;
   Q = null; stopTimer(); saveGame();
   if (allDone()) { screen = 'end'; sfx.win(); }
@@ -357,8 +500,9 @@ function award(w) {
 
 /* ---------- imposter ---------- */
 function startImp() {
-  const n = impCfg.n;
-  const names = Array.from({ length: n }, (_, i) => (impCfg.names[i] || '').trim() || fmt(t('playerN'), { n: i + 1 }));
+  const names = roster.slice(0, 15), n = names.length;
+  if (n < 3) return;
+  impCfg.n = n; saveImpCfg();
   const cats = impCfg.cats.length ? IMP.filter(c => impCfg.cats.includes(c.id)) : IMP;
   const all = [];
   (cats.length ? cats : IMP).forEach(c => c.w.forEach((w, i) => all.push({ c, i, w })));
@@ -580,11 +724,11 @@ function startTop() {
   if (fresh.length < n) { usedTop = []; fresh = TOP.map(l => l.id); }
   const lists = shuffle(fresh).slice(0, n);
   usedTop = usedTop.concat(lists); LS.set('w_usedtop', usedTop);
-  TP = { lists, li: 0, names: [(teamCfg.names[0] || '').trim(), (teamCfg.names[1] || '').trim()], scores: [0, 0],
+  TP = { lists, li: 0, names: [(teamCfg.names[0] || '').trim(), (teamCfg.names[1] || '').trim()], scores: [0, 0], members: teamCfg.members.map(m => m.slice()), mi: [0, 0],
          maxLives: topCfg.lives, lives: [topCfg.lives, topCfg.lives], turn: 0, startTurn: 0, found: {}, over: false, msg: null, hist: [] };
   saveTP(); keepAwake(); go('top');
 }
-function snapTP() { TP.hist.push(JSON.stringify({ found: TP.found, lives: TP.lives, turn: TP.turn, scores: TP.scores, over: TP.over, msg: TP.msg })); if (TP.hist.length > 30) TP.hist.shift(); }
+function snapTP() { TP.hist.push(JSON.stringify({ found: TP.found, lives: TP.lives, turn: TP.turn, scores: TP.scores, over: TP.over, msg: TP.msg, mi: TP.mi })); if (TP.hist.length > 30) TP.hist.shift(); }
 function topAdvance() {
   const n = topList().items.length;
   if (Object.keys(TP.found).length >= n || (TP.lives[0] <= 0 && TP.lives[1] <= 0)) { TP.over = true; return; }
@@ -601,6 +745,7 @@ function topGuess(raw) {
   if (r.i !== undefined && TP.found[r.i] !== undefined) { TP.msg = { k: 'dup', i: r.i }; refocus = true; render(); return; }
   snapTP();
   const tm = TP.turn;
+  if (TP.mi) TP.mi[tm]++;
   if (r.kind === 'miss') { TP.lives[tm]--; TP.msg = { k: 'miss', g: String(raw).trim().slice(0, 40), tm }; sfx.buzz(); }
   else { TP.found[r.i] = tm; TP.scores[tm] += r.i + 1; TP.msg = { k: 'hit', i: r.i, pts: r.i + 1, tm }; sfx.ok(); }
   topAdvance();
@@ -609,7 +754,7 @@ function topGuess(raw) {
 }
 function topPass() {
   if (!TP || TP.over) return;
-  snapTP(); TP.lives[TP.turn]--; TP.msg = { k: 'pass', tm: TP.turn }; sfx.buzz();
+  snapTP(); if (TP.mi) TP.mi[TP.turn]++; TP.lives[TP.turn]--; TP.msg = { k: 'pass', tm: TP.turn }; sfx.buzz();
   topAdvance(); saveTP(); render();
 }
 
@@ -648,10 +793,18 @@ const IC = {
   swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
   vote: '<path d="M4 13.5h16V20H4z"/><path d="M7.5 13.5V4.5h9v9"/><path d="M10 9l1.5 1.5L14.5 7.5"/>',
   trophy: '<path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3 4M16.5 6h3a3 3 0 0 1-3 4M12 13.5V17M8 20h8M9.5 17h5"/>',
-  chat2: '<path d="M4 5.5h16v10H9l-5 4z"/><path d="M8.5 10.5h7"/>'
+  chat2: '<path d="M4 5.5h16v10H9l-5 4z"/><path d="M8.5 10.5h7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  userplus: '<circle cx="10" cy="8" r="4"/><path d="M3 20.5a7 7 0 0 1 13.5-2.6M19 14v6M16 17h6"/>',
+  versus: '<path d="M4 5l4.5 11L13 5"/><path d="M20 6.5A3 3 0 0 0 15 8c0 3 5 2 5 5a3 3 0 0 1-5.2 1.8"/>',
+  paper: '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5M9 12.5h7M9 16h5"/>',
+  shuffle: '<path d="M3.5 7h3c4.5 0 6.5 10 11 10H20"/><path d="M3.5 17h3c1.8 0 3-1.5 4-3.3M13.5 10.3c1-1.8 2.2-3.3 4-3.3H20"/><path d="M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/>',
+  act: '<circle cx="12" cy="4.8" r="2.3"/><path d="M12 8v7l-3.5 6M12 15l3.5 6M5.5 9.5 12 10l6-3.5"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>'
 };
 const ico = (n, c) => `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
-const mark = () => `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e0412f" d="M12 2.5c.6 3.4 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.7 1.6-4.6 2.7-6.2.1 2.4 1.1 3.6 2.2 3.9-.6-3-.4-5.9.6-8.7z"/><path fill="#f5a524" d="M12.2 10.6c.4 2 3 3.1 3 6a3.2 3.2 0 0 1-6.4 0c0-1.5.8-2.6 1.5-3.4.2 1.1.7 1.7 1.3 1.9-.2-1.5 0-3 .6-4.5z"/></svg>`;
+const mark = c => `<svg class="mark${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e0412f" d="M12 2.5c.6 3.4 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.7 1.6-4.6 2.7-6.2.1 2.4 1.1 3.6 2.2 3.9-.6-3-.4-5.9.6-8.7z"/><path fill="#f5a524" d="M12.2 10.6c.4 2 3 3.1 3 6a3.2 3.2 0 0 1-6.4 0c0-1.5.8-2.6 1.5-3.4.2 1.1.7 1.7 1.3 1.9-.2-1.5 0-3 .6-4.5z"/></svg>`;
 const HEAT = ['', '#f7c95a', '#f08a2c', '#e0412f'];
 const artTeams = () => `<svg viewBox="0 0 76 76" aria-hidden="true">${[0, 1, 2].map(c => [0, 1].map(r => {
   const x = 9 + c * 20, y = 17 + r * 22, done = c === 0 && r === 1;
@@ -682,16 +835,23 @@ const GROUPS = [
   ['culture', ['islamic', 'ramadan', 'seerah', 'gulf', 'bahrain', 'arabic', 'proverbs', 'english']],
   ['puzzle', ['riddles', 'whoami', 'truefalse']]
 ];
-const modeOf = s => ({ teamSetup: 'teams', board: 'teams', end: 'teams', topSetup: 'top', top: 'top', topEnd: 'top', impSetup: 'imp', imp: 'imp' }[s] || '');
+const SCREEN_GAME = { teamSetup: 'teams', board: 'teams', end: 'teams', topSetup: 'top', top: 'top', topEnd: 'top', impSetup: 'imp', imp: 'imp',
+  buzzSetup: 'buzz', buzz: 'buzz', letSetup: 'let', let: 'let', likeSetup: 'like', like: 'like' };
+const modeOf = s => (s === 'game' || s === 'wordSetup' ? curGame : s === 'word' ? (WD ? WD.style : curGame) : SCREEN_GAME[s] || '');
+const SETUP_SCREENS = ['teamSetup', 'topSetup', 'impSetup', 'wordSetup', 'buzzSetup', 'letSetup', 'likeSetup'];
 const teamGameLive = () => G && !G.ended && !allDone();
 
 /* ---------- views ---------- */
 function topbar() {
-  const mode = modeOf(screen), fsOK = !!document.fullscreenEnabled;
+  const mode = modeOf(screen), fsOK = !!document.fullscreenEnabled, hub = screen === 'hub';
+  const inSetup = screen === 'game' || SETUP_SCREENS.includes(screen);
+  const nav = hub ? '' : inSetup
+    ? `<button class="ib" data-a="back" aria-label="${t('back')}" title="${t('back')}">${ico('back', 'flip')}</button>`
+    : `<button class="ib" data-a="hub" aria-label="${t('allGames')}" title="${t('allGames')}">${ico('grid')}</button>`;
   return `<header class="top">
-    <div class="top-s">${screen !== 'home' ? `<button class="ib" data-a="home" aria-label="${t('home')}" title="${t('home')}">${ico('home')}</button><span class="brand">${mark()}<span>ولّعها</span></span>` : ''}</div>
+    <div class="top-s">${nav}<button class="brand${hub ? ' keep' : ''}" data-a="hub" aria-label="${t('allGames')}">${mark()}<span>ولّعها</span></button></div>
     <div class="top-s">
-      ${mode ? `<button class="ib" data-a="how" data-mode="${mode}" aria-label="${t('howTo')}" title="${t('howTo')}">${ico('help')}</button>` : ''}
+      ${mode && screen !== 'game' ? `<button class="ib" data-a="how" data-mode="${mode}" aria-label="${t('howTo')}" title="${t('howTo')}">${ico('help')}</button>` : ''}
       <button class="ib" data-a="sound" aria-label="${t('sound')}" aria-pressed="${!muted}" title="${t('sound')}">${ico(muted ? 'mute' : 'sound')}</button>
       ${fsOK ? `<button class="ib hide-sm" data-a="fs" aria-label="${t('fullscreen')}" title="${t('fullscreen')}">${ico('full')}</button>` : ''}
       <button class="pill" data-a="lang" lang="${lang === 'ar' ? 'en' : 'ar'}" aria-label="${lang === 'ar' ? 'English' : 'عربي'}">${lang === 'ar' ? 'EN' : 'عربي'}</button>
@@ -699,58 +859,453 @@ function topbar() {
   </header>`;
 }
 
-function viewHome() {
-  const w = IMP.reduce((s, c) => s + c.w.length, 0);
-  const q = availCats().reduce((s, c) => s + c.q.length, 0);
-  const res = [];
-  if (teamGameLive()) {
-    const total = G.cats.length * 6, left = G.cats.reduce((s, id) => s + G.tiles[id].filter(x => !x.done).length, 0);
-    res.push({ to: 'board', name: t('teams'), sub: fmt(t('resTeams'), { n: left, m: total }) });
-  }
-  if (TP && !TP.done) res.push({ to: 'top', name: t('top'), sub: fmt(t('resTop'), { n: TP.li + 1, m: TP.lists.length }) });
-  if (IM && IM.phase !== 'result') res.push({ to: 'imp', name: t('imp'), sub: fmt(t('resImp'), { n: IM.names.length }) });
-  const modes = [
-    { k: 'teams', to: 'teamSetup', art: artTeams(), h: t('teams'), d: t('teamsShort'), meta: [['users', t('m_twoTeams')], ['grid', fmt(t('m_cats'), { n: availCats().length })]] },
-    { k: 'top', to: 'topSetup', art: artTop(), h: t('top'), d: t('topShort'), meta: [['users', t('m_twoTeams')], ['list', fmt(t('m_lists'), { n: TOP.length })]] },
-    { k: 'imp', to: 'impSetup', art: artImp(), h: t('imp'), d: t('impShort'), meta: [['users', t('m_players')], ['chat', fmt(t('m_words'), { n: w })]] }
-  ];
-  return `<main class="wrap">
-    <section class="hero">
-      <h1 class="logo">ولّعها</h1>
-      <p class="en" lang="en" dir="ltr">Walli'ha · Light it up</p>
-      <p class="tagline">${t('tagline')}</p>
-      <div class="sadu" aria-hidden="true"></div>
-    </section>
-    ${res.map(r => `<button class="resume" data-a="go" data-to="${r.to}">
-      <span class="rs-ic">${ico('play', 'flip pl')}</span>
-      <span class="rs-t"><small>${t('inProgress')}</small><b>${r.name}</b><span>${r.sub}</span></span>
-      <span class="rs-go">${t('cont')}${ico('chev', 'flip')}</span></button>`).join('')}
-    <section class="modes" aria-label="${t('pickGame')}">${modes.map(m => `
-      <article class="mode">
-        <button class="mode-main" data-a="go" data-to="${m.to}">
-          <span class="mode-art">${m.art}</span>
-          <span class="mode-txt"><span class="mode-h">${m.h}</span><span class="mode-d">${m.d}</span></span>
-          <span class="mode-go" aria-hidden="true">${ico('play', 'pl')}</span>
-        </button>
-        <div class="mode-foot">
-          <span class="meta">${m.meta.map(([i, s]) => `<span>${ico(i)}${s}</span>`).join('')}</span>
-          <button class="lnk" data-a="how" data-mode="${m.k}">${ico('help')}${t('howTo')}</button>
-        </div>
-      </article>`).join('')}
-    </section>
-    <footer class="foot">${fmt(t('stats'), { c: availCats().length, q, w, l: TOP.length })}</footer>
-  </main>`;
-}
-
-const teamInputs = () => `<div class="tins">${[0, 1].map(i => `
-  <label class="tin t${i + 1}"><span>${t('team' + (i + 1))}</span>
-  <input class="fld" id="tn${i}" data-tn="${i}" value="${esc(teamCfg.names[i])}" placeholder="${t('teamPh' + (i + 1))}" maxlength="22" autocomplete="off"></label>`).join('')}</div>`;
 const seg = (label, opts) => `<div class="seg" role="group" aria-label="${label}">${opts.join('')}</div>`;
 const stepper = (a, v, min, max) => `<div class="stepper">
   <button class="ib" data-a="${a}" data-v="-1" aria-label="−1" ${v <= min ? 'disabled' : ''}>${ico('minus')}</button>
   <b aria-live="polite">${v}</b>
   <button class="ib" data-a="${a}" data-v="1" aria-label="+1" ${v >= max ? 'disabled' : ''}>${ico('plus')}</button></div>`;
 const dock = inner => `<div class="dock"><div class="dock-in">${inner}</div></div>`;
+
+/* ================= catalogue, intro, hub, details ================= */
+const GI = window.GAMES_INFO || [], ACTW = window.ACT_WORDS || [], LIKEP = window.LIKE_PROMPTS || [], LCATS = window.LET_CATS || [], LLET = window.LET_LETTERS || { ar: [], en: [] };
+const gInfo = g => g[lang] || g.ar;
+const gById = id => GI.find(g => g.id === id) || GI[0];
+const SETUP = { teams: 'teamSetup', top: 'topSetup', imp: 'impSetup', act: 'wordSetup', desc: 'wordSetup', buzz: 'buzzSetup', let: 'letSetup', like: 'likeSetup' };
+const HOWK = { teams: 'howTeams', top: 'howTop', imp: 'howImp', act: 'howAct', desc: 'howDesc', buzz: 'howBuzz', let: 'howLet', like: 'howLike' };
+let introFull = !LS.get('w_intro', false);
+let hubFilter = 'all';
+let introTimer = null;
+let refocusId = '';
+
+/* ---- new game state, kept across reloads ---- */
+let wordCfg = Object.assign({ time: 60, turns: 3, skip: true, cats: [] }, LS.get('w_wordcfg', {}));
+let buzzCfg = Object.assign({ n: 15, lvl: 0 }, LS.get('w_buzzcfg', {}));
+let letCfg = Object.assign({ cats: LCATS.filter(c => c.def).map(c => c.id), time: 90, rounds: 5 }, LS.get('w_letcfg', {}));
+let likeCfg = Object.assign({ n: 15 }, LS.get('w_likecfg', {}));
+let WD = LS.get('w_word', null), BZ = LS.get('w_buzz', null), LT = LS.get('w_let', null), LK = LS.get('w_like', null);
+if (WD && (!Array.isArray(WD.pool) || !Array.isArray(WD.scores))) WD = null;
+if (WD && WD.phase === 'play') WD.phase = 'review';
+if (BZ && (!Array.isArray(BZ.qs) || !BZ.qs.every(([c, i]) => catById(c) && catById(c).q[i]))) BZ = null;
+if (LT && (!Array.isArray(LT.names) || !Array.isArray(LT.scores))) LT = null;
+if (LT && LT.phase === 'write') LT.phase = 'score';
+if (LK && (!Array.isArray(LK.names) || !Array.isArray(LK.prompts))) LK = null;
+let usedWW = LS.get('w_usedww', []);
+
+function liveOf(id) {
+  if (id === 'teams') return teamGameLive() ? 'board' : '';
+  if (id === 'top') return TP && !TP.done ? 'top' : '';
+  if (id === 'imp') return IM && IM.phase !== 'result' ? 'imp' : '';
+  if (id === 'act' || id === 'desc') return WD && !WD.done && WD.style === id ? 'word' : '';
+  if (id === 'buzz') return BZ && !BZ.done ? 'buzz' : '';
+  if (id === 'let') return LT && !LT.done ? 'let' : '';
+  if (id === 'like') return LK && !LK.done ? 'like' : '';
+  return '';
+}
+function liveSub(id) {
+  if (id === 'teams') { const total = G.cats.length * 6, left = G.cats.reduce((s, c) => s + G.tiles[c].filter(x => !x.done).length, 0); return fmt(t('resTeams'), { n: left, m: total }); }
+  if (id === 'top') return fmt(t('resTop'), { n: TP.li + 1, m: TP.lists.length });
+  if (id === 'imp') return fmt(t('resImp'), { n: IM.names.length });
+  if (id === 'act' || id === 'desc') return fmt(t('turnX'), { n: WD.turnNo, m: WD.turns });
+  if (id === 'buzz') return fmt(t('qX'), { n: BZ.i + 1, m: BZ.qs.length });
+  if (id === 'let') return fmt(t('roundOf'), { n: LT.round, m: LT.rounds });
+  if (id === 'like') return fmt(t('promptX'), { n: LK.i + 1, m: LK.prompts.length });
+  return '';
+}
+const resumeBanner = g => `<button class="resume" data-a="go" data-to="${liveOf(g.id)}">
+  <span class="rs-ic">${ico('play', 'flip pl')}</span>
+  <span class="rs-t"><small>${t('inProgress')}</small><b>${gInfo(g).name}</b><span>${liveSub(g.id)}</span></span>
+  <span class="rs-go">${t('cont')}${ico('chev', 'flip')}</span></button>`;
+
+const artAct = () => `<svg viewBox="0 0 76 76" aria-hidden="true"><g stroke="#f8d27a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M38 31v17M38 48l-9 14M38 48l9 14M38 35 25 24M38 35l13-13"/></g><circle cx="38" cy="19" r="7.5" fill="#f8d27a"/><path d="M15 13a11 11 0 0 0 0 15M61 11a11 11 0 0 1 0 15" stroke="#f5a524" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const artDesc = () => `<svg viewBox="0 0 76 76" aria-hidden="true"><path d="M12 14h44a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H32L20 58V48h-8a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z" fill="#f5a524"/><path d="M17 26h34M17 35h22" stroke="#2a1605" stroke-width="4" stroke-linecap="round"/><circle cx="58" cy="57" r="11" fill="#1b1412" stroke="#33c3b0" stroke-width="3"/><path d="M58 51v6l4 3" stroke="#33c3b0" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const artBuzz = () => `<svg viewBox="0 0 76 76" aria-hidden="true">${[[21, '#ff6b4a', '#c2452c'], [55, '#33c3b0', '#1f8a7c']].map(([x, c, d]) => `<ellipse cx="${x}" cy="55" rx="15" ry="6" fill="#2d231f"/><rect x="${x - 15}" y="46" width="30" height="9" fill="#2d231f"/><ellipse cx="${x}" cy="46" rx="15" ry="6" fill="#3a2e29"/><path d="M${x - 11} 46a11 11 0 0 1 22 0z" fill="${c}"/><ellipse cx="${x}" cy="46" rx="11" ry="3.5" fill="${d}"/><path d="M${x - 6} 39a7 7 0 0 1 5-4" stroke="#fff" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>`).join('')}<path d="M38 12v9M29 15l3.5 6M47 15l-3.5 6" stroke="#f5a524" stroke-width="3" stroke-linecap="round"/></svg>`;
+const artLet = () => `<svg viewBox="0 0 76 76" aria-hidden="true"><rect x="18" y="11" width="42" height="54" rx="6" fill="#fbefdc" transform="rotate(-8 39 38)"/><rect x="20" y="11" width="40" height="54" rx="6" fill="#f5a524"/><text x="40" y="50" text-anchor="middle" font-family="Lalezar, Readex Pro, sans-serif" font-size="34" fill="#2a1605">${lang === 'ar' ? 'ح' : 'A'}</text></svg>`;
+const artLike = () => `<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="37" r="8" fill="#f5a524"/><path d="M26 62a12 12 0 0 1 24 0z" fill="#f5a524"/><path d="M30.5 22l3.5 3 4-6 4 6 3.5-3-1.5 7h-12z" fill="#f8d27a"/>${[[10, 18, 26, 31], [66, 18, 50, 31], [9, 52, 24, 50], [67, 52, 52, 50]].map(([x1, y1, x2, y2]) => `<circle cx="${x1}" cy="${y1}" r="4.5" fill="rgba(251,239,220,.4)"/><path d="M${x1 + (x2 > x1 ? 6 : -6)} ${y1 + (y2 - y1) * 0.3}L${x2} ${y2}" stroke="rgba(251,239,220,.5)" stroke-width="2.5" stroke-linecap="round"/>`).join('')}</svg>`;
+const ART = { teams: artTeams, top: artTop, imp: artImp, act: artAct, desc: artDesc, buzz: artBuzz, let: artLet, like: artLike };
+
+function viewIntro() {
+  const n = GI.length;
+  return `<main class="intro ${introFull ? 'full' : 'mini'}" ${introFull ? '' : 'data-a="introDone"'}>
+    ${introFull ? `<button class="pill in-lang" data-a="lang" lang="${lang === 'ar' ? 'en' : 'ar'}">${lang === 'ar' ? 'EN' : 'عربي'}</button>` : ''}
+    <div class="in-top"><div class="in-mark">${mark('big')}</div>
+      <h1 class="logo">ولّعها</h1>
+      <p class="en" lang="en" dir="ltr">Walli'ha · Light it up</p>
+      <div class="sadu in-sadu" aria-hidden="true"></div></div>
+    ${introFull ? `<p class="tagline">${t('introTitle')}</p>
+      <ul class="feats">${[['phone', 'f1', 'f1d'], ['users', 'f2', 'f2d'], ['grid', 'f3', 'f3d']].map(([i, a, b], k) => `<li style="animation-delay:${0.5 + k * 0.12}s"><span class="fi">${ico(i)}</span><span><b>${fmt(t(a), { n })}</b><small>${t(b)}</small></span></li>`).join('')}</ul>
+      <button class="btn lg block in-go" data-a="introDone">${t('introGo')}${ico('chev', 'flip')}</button>` : `<p class="tagline">${fmt(t('f3'), { n })}</p>`}
+  </main>`;
+}
+
+function viewHub() {
+  const list = GI.filter(g => hubFilter === 'all' || g.kind === hubFilter);
+  const live = GI.filter(g => liveOf(g.id));
+  const q = availCats().reduce((s, c) => s + c.q.length, 0), w = IMP.reduce((s, c) => s + c.w.length, 0);
+  return `<main class="wrap">
+    <section class="hub-h">
+      <div><h1 class="title">${fmt(t('hubTitle'), { n: GI.length })}</h1><p class="sub">${t('hubSub')}</p></div>
+      ${seg(t('f_all'), ['all', 'teams', 'players'].map(k => `<button class="${hubFilter === k ? 'on' : ''}" data-a="hubF" data-v="${k}" aria-pressed="${hubFilter === k}">${k === 'all' ? '' : ico(k === 'teams' ? 'users' : 'user')}${t('f_' + k)}</button>`))}
+    </section>
+    ${live.map(resumeBanner).join('')}
+    <section class="games">${list.map(g => {
+      const i = gInfo(g);
+      return `<button class="gcard" data-a="game" data-id="${g.id}">
+        <span class="g-art">${ART[g.id]()}</span>
+        <span class="g-txt"><span class="g-h">${i.name}${g.isNew ? `<span class="newt">${t('newTag')}</span>` : ''}</span><span class="g-d">${i.short}</span>
+          <span class="meta"><span>${ico('users')}${fmt(t('playersRange'), { a: g.min, b: g.max })}</span><span>${ico('clock')}${fmt(t('minsRange'), { a: g.mins[0], b: g.mins[1] })}</span><span>${ico(g.kind === 'teams' ? 'versus' : 'user')}${t('f_' + g.kind)}</span></span></span>
+        <span class="mode-go" aria-hidden="true">${ico('play', 'pl')}</span></button>`;
+    }).join('')}</section>
+    <footer class="foot">${fmt(t('stats'), { c: availCats().length, q, w, l: TOP.length })} • ${ACTW.length + LIKEP.length} ${lang === 'ar' ? 'تحدّي إضافي' : 'more prompts'}</footer>
+  </main>`;
+}
+
+function viewGame() {
+  const g = gById(curGame), i = gInfo(g), live = liveOf(g.id);
+  const facts = [['users', t('d_players'), fmt(t('playersRange'), { a: g.min, b: g.max })], ['clock', t('d_time'), fmt(t('minsRange'), { a: g.mins[0], b: g.mins[1] })],
+    [g.kind === 'teams' ? 'versus' : 'user', t('d_kind'), t('k_' + g.kind)], [g.need === 'paper' ? 'paper' : 'phone', t('d_need'), t('need_' + g.need)]];
+  return `<main class="wrap narrow">
+    <section class="g-hero"><div class="g-hero-art">${ART[g.id]()}</div>
+      <div class="g-hero-t">${g.isNew ? `<span class="newt">${t('newTag')}</span>` : ''}<h1 class="title">${i.name}</h1><p class="sub">${i.short}</p></div></section>
+    <dl class="facts">${facts.map(([ic, k, v]) => `<div><dt>${ico(ic)}${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <section class="card"><h2 class="ch">${t('d_about')}</h2><p class="body">${i.about}</p></section>
+    <section class="card"><h2 class="ch">${t('d_how')}</h2><ol class="steps">${t(HOWK[g.id]).map(x => `<li><span>${x}</span></li>`).join('')}</ol></section>
+    <section class="card"><h2 class="ch">${t('d_tips')}</h2><ul class="tipl">${i.tips.map(x => `<li>${ico('spark')}<span>${x}</span></li>`).join('')}</ul></section>
+    ${dock(`${live ? `<button class="btn sec lg block" data-a="go" data-to="${live}">${ico('play', 'flip pl')}${t('cont')}</button>` : ''}
+      <button class="btn lg block" data-a="setup" data-id="${g.id}">${t('setUp')}${ico('chev', 'flip')}</button>`)}
+  </main>`;
+}
+
+/* ================= team + player rosters ================= */
+function teamBlock(minPer) {
+  const P = (window.TEAM_PRESETS || {})[lang] || [];
+  const total = teamCfg.members[0].length + teamCfg.members[1].length;
+  return `<section class="card"><div class="sh"><h2 class="ch">${t('teamsH')}</h2>
+      ${total >= 2 ? `<button class="btn sec sm" data-a="memShuffle">${ico('shuffle')}${t('shuffleTeams')}</button>` : ''}</div>
+    <div class="tcols">${[0, 1].map(i => {
+      const mem = teamCfg.members[i], short = mem.length < minPer;
+      return `<div class="tcol t${i + 1}">
+        <label class="tin t${i + 1}"><span>${t('team' + (i + 1))}</span>
+          <input class="fld" id="tn${i}" data-tn="${i}" value="${esc(teamCfg.names[i])}" placeholder="${t('teamPh' + (i + 1))}" maxlength="22" autocomplete="off"></label>
+        <div class="presets" role="group" aria-label="${t('presets')}">${P.filter(p => p !== teamCfg.names[1 - i]).slice(0, 6).map(p => `<button class="mini ${teamCfg.names[i] === p ? 'on' : ''}" data-a="preset" data-t="${i}" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+        <div class="memh"><span>${t('members')} <small class="${short && minPer ? 'warn' : ''}">${minPer ? fmt(t('minN'), { n: minPer }) : t('optional')}</small></span><b class="cnt">${mem.length}</b></div>
+        ${mem.length ? `<ul class="mems">${mem.map((m, k) => `<li class="mem">${esc(m)}<button data-a="memDel" data-t="${i}" data-k="${k}" aria-label="${t('remove')} ${esc(m)}">${ico('close')}</button></li>`).join('')}</ul>` : ''}
+        ${mem.length < 10 ? `<form class="addf" data-addt="${i}" autocomplete="off"><input class="fld" id="mi${i}" placeholder="${t('namePh')}" aria-label="${t('addPlayer')}" maxlength="18" enterkeyhint="done"><button class="ib addb" type="submit" aria-label="${t('add')}">${ico('plus')}</button></form>` : ''}
+      </div>`;
+    }).join('')}</div></section>`;
+}
+const teamsReady = minPer => teamCfg.members[0].length >= minPer && teamCfg.members[1].length >= minPer;
+
+function rosterBlock(min, max) {
+  const n = roster.length;
+  return `<section class="card"><div class="sh"><h2 class="ch">${t('members')}</h2><b class="cnt-pill">${fmt(t('playersCount'), { n })}</b></div>
+    ${n ? `<ul class="mems">${roster.map((m, k) => `<li class="mem">${esc(m)}<button data-a="rosDel" data-k="${k}" aria-label="${t('remove')} ${esc(m)}">${ico('close')}</button></li>`).join('')}</ul>` : `<p class="hint">${ico('userplus')}${t('emptyRoster')}</p>`}
+    ${n < max ? `<form class="addf" data-addr="1" autocomplete="off"><input class="fld" id="ri" placeholder="${t('namePh')}" aria-label="${t('addPlayer')}" maxlength="18" enterkeyhint="done"><button class="btn sm" type="submit">${ico('plus')}${t('add')}</button></form>` : ''}
+    <p class="hint ${n < min ? 'warn' : ''}">${ico(n < min ? 'help' : 'users')}${n < min ? fmt(t('needPlayers'), { n: min }) : fmt(t('maxPlayers'), { n: max })}</p>
+  </section>`;
+}
+function addName(list, raw, cap, others) {
+  const v = String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 18);
+  if (!v || list.length >= cap) return false;
+  if (list.concat(others || []).some(x => x.toLowerCase() === v.toLowerCase())) return 'dup';
+  list.push(v); return true;
+}
+
+function rankView(rows, valFmt, again, extra) {
+  const sorted = rows.slice().sort((a, b) => b.v - a.v), tie = sorted.length > 1 && sorted[1].v === sorted[0].v;
+  return `<main class="wrap narrow end">
+    ${tie ? `<div class="bigic">${ico('users')}</div>` : trophy()}
+    <h1 class="title">${tie ? t('tieAll') : fmt(t('champion'), { name: esc(sorted[0].n) })}</h1>
+    <section class="card res"><h2 class="ch">${t('board')}</h2>
+      <ol class="blist rank">${sorted.map((r, k) => `<li class="${k === 0 && !tie ? 'win' : ''}"><span class="rk-n"><span class="num">${k + 1}</span><span>${esc(r.n)}${r.sub ? `<small>${r.sub}</small>` : ''}</span></span><b>${valFmt(r.v)}</b></li>`).join('')}</ol>${extra || ''}</section>
+    <div class="sadu" aria-hidden="true"></div>
+    <div class="acts"><button class="btn lg" data-a="${again}">${ico('refresh')}${t('playAgain')}</button><button class="btn sec lg" data-a="hub">${ico('grid')}${t('allGames')}</button></div>
+  </main>${tie ? '' : confetti()}`;
+}
+const ring = (id, left, total, cls) => `<div class="timer ${cls || ''} ${left <= 5 ? 'low' : ''}" id="${id}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="trk"/><circle cx="50" cy="50" r="44" class="tb" style="stroke-dasharray:${RING};stroke-dashoffset:${RING * (1 - Math.max(0, left) / total)}"/></svg><span role="timer">${Math.max(0, left)}</span></div>`;
+function tickRing(id, left, total) {
+  const el = document.getElementById(id); if (!el) return;
+  el.querySelector('span').textContent = Math.max(0, left);
+  el.querySelector('.tb').style.strokeDashoffset = RING * (1 - Math.max(0, left) / total);
+  el.classList.toggle('low', left <= 5);
+}
+const finishLink = g => `<button class="lnk" data-a="askFinish" data-g="${g}">${ico('flag')}${t('endEarly')}</button>`;
+
+/* ================= Act it out / Describe it ================= */
+const wordCats = () => IMP.map(c => ({ id: c.id, icon: c.icon, n: L(c) })).concat([{ id: 'actions', icon: '🎭', n: t('actionsCat') }]);
+function wordPool(cats) {
+  const all = [];
+  IMP.forEach(c => { if (cats.length && !cats.includes(c.id)) return; c.w.forEach(w => { all.push([w[0], w[1]]); if (w[2]) all.push([w[2], w[3]]); }); });
+  if (!cats.length || cats.includes('actions')) ACTW.forEach(w => all.push(w));
+  const seen = new Set(), uniq = all.filter(w => (seen.has(w[1]) ? false : seen.add(w[1])));
+  const fresh = shuffle(uniq.filter(w => !usedWW.includes(w[1]))), old = shuffle(uniq.filter(w => usedWW.includes(w[1])));
+  return fresh.concat(old);
+}
+let wTimer = null;
+const stopW = () => { if (wTimer) { clearInterval(wTimer); wTimer = null; } };
+const saveWD = () => LS.set('w_word', WD);
+const wName = i => (WD && WD.names[i]) || t('team' + (i + 1));
+function startWord() {
+  if (!teamsReady(2)) return;
+  WD = { style: curGame === 'desc' ? 'desc' : 'act', names: teamCfg.names.map(x => (x || '').trim()), members: teamCfg.members.map(m => m.slice()), mi: [0, 0],
+    scores: [0, 0], turn: 0, turnNo: 1, turns: wordCfg.turns * 2, time: wordCfg.time, skip: wordCfg.skip, pool: wordPool(wordCfg.cats), pi: 0, phase: 'pass', cur: null, log: [], timeLeft: 0, done: false };
+  keepAwake(); go('word');
+}
+function nextWord() {
+  if (WD.pi >= WD.pool.length) { WD.pool = shuffle(WD.pool); WD.pi = 0; }
+  const w = WD.pool[WD.pi++];
+  usedWW.push(w[1]); if (usedWW.length > 400) usedWW = usedWW.slice(-400); LS.set('w_usedww', usedWW);
+  return w;
+}
+function wordGo() {
+  WD.phase = 'play'; WD.log = []; WD.cur = nextWord(); WD.timeLeft = WD.time; sfx.flip(); render();
+  stopW();
+  wTimer = setInterval(() => {
+    if (!WD || WD.phase !== 'play') { stopW(); return; }
+    WD.timeLeft--;
+    if (WD.timeLeft > 0 && WD.timeLeft <= 5) sfx.tick();
+    if (WD.timeLeft <= 0) { stopW(); sfx.buzz(); WD.phase = 'review'; WD.cur = null; render(); return; }
+    tickRing('wring', WD.timeLeft, WD.time);
+  }, 1000);
+}
+function wordMark(ok) {
+  if (!WD || WD.phase !== 'play' || !WD.cur) return;
+  WD.log.push({ w: WD.cur, ok }); ok ? sfx.ok() : sfx.flip();
+  WD.cur = nextWord();
+  const el = document.getElementById('wword');
+  if (el) { el.textContent = WD.cur[lang === 'en' ? 1 : 0]; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); const c = document.getElementById('wcount'); if (c) c.textContent = WD.log.filter(x => x.ok).length; }
+  else render();
+}
+function viewWordSetup() {
+  const g = gById(curGame === 'desc' ? 'desc' : 'act'), ready = teamsReady(2), cats = wordCats();
+  return `<main class="wrap narrow">
+    <div class="ph"><h1 class="title">${gInfo(g).name}</h1><p class="sub">${gInfo(g).short}</p></div>
+    ${teamBlock(2)}
+    <section class="card"><h2 class="ch">${t('settingsH')}</h2>
+      <div class="row"><span class="lbl">${ico('clock')}${t('roundTime')}</span>${seg(t('roundTime'), [45, 60, 90].map(v => `<button class="${wordCfg.time === v ? 'on' : ''}" data-a="wCfg" data-k="time" data-v="${v}" aria-pressed="${wordCfg.time === v}">${v}${t('s')}</button>`))}</div>
+      <div class="row"><span class="lbl">${ico('refresh')}${t('turnsN')}</span>${seg(t('turnsN'), [2, 3, 4, 5].map(v => `<button class="${wordCfg.turns === v ? 'on' : ''}" data-a="wCfg" data-k="turns" data-v="${v}" aria-pressed="${wordCfg.turns === v}">${v}</button>`))}</div>
+      <div class="row"><span class="lbl">${ico('chev', 'flip')}${t('skips')}</span><button class="switch ${wordCfg.skip ? 'on' : ''}" data-a="wSkipT" role="switch" aria-checked="${!!wordCfg.skip}" aria-label="${t('skips')}"><i></i></button></div>
+    </section>
+    <section class="card"><h2 class="ch">${t('wordCats2')}</h2>
+      <div class="chips"><button class="chip ${wordCfg.cats.length ? '' : 'on'}" data-a="wAll" aria-pressed="${!wordCfg.cats.length}">${ico('spark')}${t('all')}</button>${cats.map(c => { const on = wordCfg.cats.includes(c.id); return `<button class="chip ${on ? 'on' : ''}" data-a="wCat" data-id="${c.id}" aria-pressed="${on}">${c.icon} ${esc(c.n)}</button>`; }).join('')}</div>
+    </section>
+    ${dock(`${ready ? '' : `<p class="hint warn center-t">${fmt(t('teamMin'), { n: 2 })}</p>`}<button class="btn lg block" data-a="wStart" ${ready ? '' : 'disabled'}>${ico('play', 'flip pl')}${t('start')}</button>`)}
+  </main>`;
+}
+function viewWord() {
+  if (!WD) return viewWordSetup();
+  const tm = WD.turn, actor = memberOf(WD.members, WD.mi, tm), rule = WD.style === 'desc' ? t('descRule') : t('actRule');
+  const sb = `<div class="sb">${scoreboard('word')}<div class="prog"><span>${fmt(t('turnX'), { n: WD.turnNo, m: WD.turns })}</span><span class="bar"><i style="width:${((WD.turnNo - 1) / WD.turns * 100).toFixed(1)}%"></i></span></div></div>`;
+  if (WD.phase === 'pass') {
+    return `<main class="wrap narrow center">${sb}
+      <p class="sub" style="margin-top:12px">${t('passPhone')}</p>
+      <h1 class="huge t${tm + 1}c">${esc(actor || wName(tm))}</h1>
+      ${actor ? `<p class="sub">${fmt(t('ofTeam'), { team: `<b class="t${tm + 1}c">${esc(wName(tm))}</b>` })}</p>` : ''}
+      <div class="rule">${ico(WD.style === 'desc' ? 'chat' : 'act')}<span>${rule}</span></div>
+      ${dock(`<button class="btn lg block t${tm + 1}" data-a="wGo">${ico('play', 'flip pl')}${t('readyGo')}</button>`)}
+    </main>`;
+  }
+  if (WD.phase === 'play') {
+    const ok = WD.log.filter(x => x.ok).length;
+    return `<main class="wrap narrow center wplay">
+      <div class="wtop t${tm + 1}"><span class="wteam">${esc(wName(tm))}</span>${ring('wring', WD.timeLeft, WD.time, 'big')}<span class="wscore"><b id="wcount">${ok}</b> ${ico('check')}</span></div>
+      <div class="wcard t${tm + 1}"><small>${rule}</small><div class="wword" id="wword">${esc(WD.cur ? WD.cur[lang === 'en' ? 1 : 0] : '')}</div></div>
+      ${dock(`<div class="award">${WD.skip ? `<button class="btn sec lg" data-a="wSkip">${ico('chev', 'flip')}${t('skipW')}</button>` : ''}<button class="btn lg ${WD.skip ? '' : 'nob'} wok" data-a="wOk">${ico('check')}${t('got')}</button></div>`)}
+    </main>`;
+  }
+  // review
+  const ok = WD.log.filter(x => x.ok).length, last = WD.turnNo >= WD.turns;
+  return `<main class="wrap narrow center">${sb}
+    <div class="bigic ${ok ? 'ok' : ''}">${ico(ok ? 'check' : 'clock')}</div>
+    <h1 class="title">${t('turnOver')}</h1>
+    <p class="sub">${fmt(t('turnPts'), { team: `<b class="t${tm + 1}c">${esc(wName(tm))}</b>`, n: ok })}</p>
+    ${WD.log.length ? `<p class="hint">${ico('edit')}${t('fixHint')}</p>
+      <ul class="wlog">${WD.log.map((x, k) => `<li><button class="${x.ok ? 'ok' : ''}" data-a="wToggle" data-k="${k}" aria-pressed="${x.ok}">${ico(x.ok ? 'check' : 'close')}<span>${esc(x.w[lang === 'en' ? 1 : 0])}</span></button></li>`).join('')}</ul>` : `<p class="hint">${t('noWords')}</p>`}
+    ${dock(`<button class="btn lg block" data-a="wSave">${last ? ico('trophy') + t('seeResult') : t('saveTurn') + ico('chev', 'flip')}</button>`)}
+  </main>`;
+}
+
+/* ================= Buzzer Battle ================= */
+const saveBZ = () => LS.set('w_buzz', BZ);
+const bName = i => (BZ && BZ.names[i]) || t('team' + (i + 1));
+function startBuzz() {
+  const all = [];
+  availCats().forEach(c => c.q.forEach((q, i) => { if ((!buzzCfg.lvl || q[0] === buzzCfg.lvl) && qText(q) !== undefined) all.push([c.id, i]); }));
+  let fresh = all.filter(([c, i]) => !used.has(c + ':' + i));
+  if (fresh.length < buzzCfg.n) fresh = all;
+  const qs = shuffle(fresh).slice(0, buzzCfg.n);
+  qs.forEach(([c, i]) => used.add(c + ':' + i)); saveUsed();
+  BZ = { names: teamCfg.names.map(x => (x || '').trim()), members: teamCfg.members.map(m => m.slice()), scores: [0, 0], qs, i: 0, phase: 'live', who: -1, locked: [false, false], done: false };
+  keepAwake(); go('buzz');
+}
+function buzzPress(team) {
+  if (!BZ || BZ.phase !== 'live' || BZ.locked[team]) return;
+  BZ.who = team; BZ.phase = 'buzzed';
+  beep(team ? 740 : 520, 0.25, 'square', 0.12);
+  try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) {}
+  render();
+}
+function viewBuzzSetup() {
+  const g = gById('buzz');
+  return `<main class="wrap narrow">
+    <div class="ph"><h1 class="title">${gInfo(g).name}</h1><p class="sub">${gInfo(g).short}</p></div>
+    ${teamBlock(0)}
+    <section class="card"><h2 class="ch">${t('settingsH')}</h2>
+      <div class="row"><span class="lbl">${ico('list')}${t('qCount')}</span>${seg(t('qCount'), [10, 15, 20, 30].map(v => `<button class="${buzzCfg.n === v ? 'on' : ''}" data-a="bzCfg" data-k="n" data-v="${v}" aria-pressed="${buzzCfg.n === v}">${v}</button>`))}</div>
+      <div class="row"><span class="lbl">${ico('spark')}${t('level')}</span>${seg(t('level'), [0, 1, 2, 3].map(v => `<button class="${buzzCfg.lvl === v ? 'on' : ''}" data-a="bzCfg" data-k="lvl" data-v="${v}" aria-pressed="${buzzCfg.lvl === v}">${v ? t('heat' + v) : t('mixed')}</button>`))}</div>
+      <p class="hint">${ico('help')}${t('buzzHint')}</p>
+    </section>
+    ${dock(`<button class="btn lg block" data-a="bzStart">${ico('play', 'flip pl')}${t('start')}</button>`)}
+  </main>`;
+}
+function viewBuzz() {
+  if (!BZ) return viewBuzzSetup();
+  const [cid, qi] = BZ.qs[BZ.i], c = catById(cid), q = c.q[qi], last = BZ.i >= BZ.qs.length - 1;
+  const pad = i => {
+    const st = BZ.phase === 'buzzed' ? (BZ.who === i ? 'won' : 'lost') : BZ.locked[i] || BZ.phase === 'answer' ? 'off' : '';
+    return `<div class="pad t${i + 1} ${i === 1 ? 'flipd' : ''} ${st}">
+      <div class="pad-i"><span class="pad-n">${esc(bName(i))}</span><b class="pad-s">${BZ.scores[i]}</b></div>
+      <button class="bz" data-buzz="${i}" ${st ? 'disabled' : ''} aria-label="${t('buzzIt')} — ${esc(bName(i))}"><span>${BZ.phase === 'buzzed' && BZ.who === i ? ico('bell') : t('buzzIt')}</span></button></div>`;
+  };
+  let status = '', host = '';
+  if (BZ.phase === 'live') {
+    const other = BZ.locked[0] ? 1 : BZ.locked[1] ? 0 : -1;
+    status = other >= 0 ? `<p class="bz-st t${other + 1}c">${fmt(t('otherChance'), { team: esc(bName(other)) })}</p>` : '';
+    host = `<button class="btn sec" data-a="bzReveal">${ico('eye')}${t('nobodyBuzz')}</button>`;
+  } else if (BZ.phase === 'buzzed') {
+    status = `<p class="bz-st t${BZ.who + 1}c">${ico('bell')}${fmt(t('buzzed'), { team: esc(bName(BZ.who)) })}</p>`;
+    host = `<button class="btn t1 bzw" data-a="bzWrong">${ico('close')}${t('wrong')}</button><button class="btn bzr" data-a="bzRight">${ico('check')}${t('right')}</button>`;
+  } else {
+    status = `<div class="ans sm"><span>${t('answer')}</span><b>${esc(aText(q))}</b></div>`;
+    host = `<button class="btn" data-a="bzNext">${last ? ico('trophy') + t('seeResult') : t('nextQ') + ico('chev', 'flip')}</button>`;
+  }
+  return `<main class="buzzpg">
+    ${pad(1)}
+    <section class="bz-mid">
+      <div class="qchips"><span class="qc">${fmt(t('qX'), { n: BZ.i + 1, m: BZ.qs.length })}</span><span class="qc">${c.icon} ${esc(L(c))}</span><span class="qc pts l${q[0]}">${t('heat' + q[0])}</span></div>
+      ${c.prompt ? `<p class="qprompt">${esc(L(c.prompt))}</p>` : ''}
+      ${qText(q) ? `<h1 class="bz-q ${c.big ? 'big' : ''}">${esc(qText(q))}</h1>` : ''}
+      ${visualFor(q)}
+      ${status}
+      <div class="bz-host">${host}</div>
+      ${finishLink('buzz')}
+    </section>
+    ${pad(0)}
+  </main>`;
+}
+
+/* ================= Letters ================= */
+let lTimer = null, lShuf = null;
+const stopL = () => { if (lTimer) { clearInterval(lTimer); lTimer = null; } if (lShuf) { clearInterval(lShuf); lShuf = null; } };
+const saveLT = () => LS.set('w_let', LT);
+function startLet() {
+  if (roster.length < 2) return;
+  const names = roster.slice(0, 12);
+  LT = { names, scores: names.map(() => 0), round: 1, rounds: letCfg.rounds, cats: letCfg.cats.slice(), time: letCfg.time, usedL: [], letter: '', phase: 'draw', timeLeft: 0, rs: names.map(() => 0), done: false };
+  keepAwake(); go('let');
+}
+function letDraw() {
+  if (!LT || LT.phase !== 'draw') return;
+  const set = LLET[lang] || LLET.ar, pool = set.filter(x => !LT.usedL.includes(x)), pick = (pool.length ? pool : set)[Math.floor(Math.random() * (pool.length || set.length))];
+  let k = 0; stopL(); LT.phase = 'drawing'; render();
+  lShuf = setInterval(() => {
+    const el = document.getElementById('lbig'); if (el) el.textContent = set[Math.floor(Math.random() * set.length)];
+    if (++k % 2) sfx.tick();
+    if (k >= 12) { stopL(); LT.letter = pick; LT.usedL.push(pick); LT.phase = 'ready'; sfx.ok(); render(); }
+  }, 75);
+}
+function letStart() {
+  if (!LT) return;
+  LT.phase = 'write'; LT.timeLeft = LT.time; render();
+  if (!LT.time) return;
+  stopL();
+  lTimer = setInterval(() => {
+    if (!LT || LT.phase !== 'write') { stopL(); return; }
+    LT.timeLeft--;
+    if (LT.timeLeft > 0 && LT.timeLeft <= 5) sfx.tick();
+    if (LT.timeLeft <= 0) { letStop(); return; }
+    tickRing('lring', LT.timeLeft, LT.time);
+  }, 1000);
+}
+function letStop() { stopL(); sfx.buzz(); LT.phase = 'score'; LT.rs = LT.names.map(() => 0); render(); }
+function viewLetSetup() {
+  const g = gById('let'), ok = roster.length >= 2;
+  return `<main class="wrap narrow">
+    <div class="ph"><h1 class="title">${gInfo(g).name}</h1><p class="sub">${gInfo(g).short}</p></div>
+    ${rosterBlock(2, 12)}
+    <section class="card"><h2 class="ch">${t('letCats')}</h2>
+      <div class="chips">${LCATS.map(c => { const on = letCfg.cats.includes(c.id); return `<button class="chip ${on ? 'on' : ''}" data-a="ltCat" data-id="${c.id}" aria-pressed="${on}">${esc(L(c))}</button>`; }).join('')}</div></section>
+    <section class="card"><h2 class="ch">${t('settingsH')}</h2>
+      <div class="row"><span class="lbl">${ico('clock')}${t('letTime')}</span>${seg(t('letTime'), [0, 60, 90, 120].map(v => `<button class="${letCfg.time === v ? 'on' : ''}" data-a="ltCfg" data-k="time" data-v="${v}" aria-pressed="${letCfg.time === v}">${v ? v + t('s') : t('noTime')}</button>`))}</div>
+      <div class="row"><span class="lbl">${ico('refresh')}${t('roundsN')}</span>${seg(t('roundsN'), [3, 5, 8].map(v => `<button class="${letCfg.rounds === v ? 'on' : ''}" data-a="ltCfg" data-k="rounds" data-v="${v}" aria-pressed="${letCfg.rounds === v}">${v}</button>`))}</div>
+      <p class="hint">${ico('paper')}${t('need_paper')}</p></section>
+    ${dock(`<button class="btn lg block" data-a="ltStart" ${ok && letCfg.cats.length ? '' : 'disabled'}>${ico('play', 'flip pl')}${t('start')}</button>`)}
+  </main>`;
+}
+function viewLet() {
+  if (!LT) return viewLetSetup();
+  const cats = `<div class="lcats">${LT.cats.map(id => { const c = LCATS.find(x => x.id === id); return c ? `<span>${esc(L(c))}</span>` : ''; }).join('')}</div>`;
+  const head = `<div class="prog"><span>${fmt(t('roundOf'), { n: LT.round, m: LT.rounds })}</span><span class="bar"><i style="width:${((LT.round - 1) / LT.rounds * 100).toFixed(1)}%"></i></span></div>`;
+  if (LT.phase === 'draw' || LT.phase === 'drawing' || LT.phase === 'ready') {
+    const ready = LT.phase === 'ready';
+    return `<main class="wrap narrow center">${head}
+      <div class="ltile ${ready ? 'in' : ''}"><small>${t('letterIs')}</small><b id="lbig">${ready ? esc(LT.letter) : '?'}</b></div>
+      ${cats}
+      ${dock(ready ? `<button class="btn lg block" data-a="ltGo">${ico('clock')}${LT.time ? t('startTime') : t('writeNow')}</button>`
+        : `<button class="btn lg block" data-a="ltDraw" ${LT.phase === 'drawing' ? 'disabled' : ''}>${ico('dice')}${t('drawLetter')}</button>`)}
+      ${finishLink('let')}
+    </main>`;
+  }
+  if (LT.phase === 'write') {
+    return `<main class="wrap narrow center">${head}
+      <div class="lwrite"><div class="ltile in sm"><b>${esc(LT.letter)}</b></div>${LT.time ? ring('lring', LT.timeLeft, LT.time, 'big') : ''}</div>
+      <p class="title" style="font-size:30px">${t('writeNow')}</p>
+      ${cats}
+      ${dock(`<button class="btn lg block t1 stopb" data-a="ltStop">${ico('flag')}${t('stop')}</button>`)}
+    </main>`;
+  }
+  const max = LT.cats.length * 10, last = LT.round >= LT.rounds;
+  return `<main class="wrap narrow">${head}
+    <div class="ph"><h1 class="title">${t('scoreRound')} <span class="ltag">${esc(LT.letter)}</span></h1><p class="sub">${t('scoreHint')}</p></div>
+    <ul class="lscore">${LT.names.map((nm, i) => `<li><span class="ls-n">${esc(nm)}<small>${fmt(t('totalN'), { n: LT.scores[i] })}</small></span>
+      <span class="ls-c"><button class="ib" data-a="ltPts" data-p="${i}" data-v="-5" ${LT.rs[i] <= 0 ? 'disabled' : ''} aria-label="−5">${ico('minus')}</button><b>${LT.rs[i]}</b>
+      <button class="ib" data-a="ltPts" data-p="${i}" data-v="5" ${LT.rs[i] >= max ? 'disabled' : ''} aria-label="+5"><bdi dir="ltr">+5</bdi></button><button class="ib" data-a="ltPts" data-p="${i}" data-v="10" ${LT.rs[i] + 10 > max ? 'disabled' : ''} aria-label="+10"><bdi dir="ltr">+10</bdi></button></span></li>`).join('')}</ul>
+    ${dock(`<button class="btn lg block" data-a="ltSave">${last ? ico('trophy') + t('seeResult') : t('saveRound') + ico('chev', 'flip')}</button>`)}
+  </main>`;
+}
+
+/* ================= Most Likely To ================= */
+const saveLK = () => LS.set('w_like', LK);
+function startLike() {
+  if (roster.length < 3) return;
+  const names = roster.slice(0, 15);
+  LK = { names, titles: names.map(() => []), prompts: shuffle(LIKEP.map((_, i) => i)).slice(0, likeCfg.n), i: 0, hist: [], done: false };
+  keepAwake(); go('like');
+}
+const likeText = i => (LIKEP[i] ? LIKEP[i][lang === 'en' ? 1 : 0] : '');
+function viewLikeSetup() {
+  const g = gById('like'), ok = roster.length >= 3;
+  return `<main class="wrap narrow">
+    <div class="ph"><h1 class="title">${gInfo(g).name}</h1><p class="sub">${gInfo(g).short}</p></div>
+    ${rosterBlock(3, 15)}
+    <section class="card"><h2 class="ch">${t('settingsH')}</h2>
+      <div class="row"><span class="lbl">${ico('list')}${t('qCount')}</span>${seg(t('qCount'), [10, 15, 25].map(v => `<button class="${likeCfg.n === v ? 'on' : ''}" data-a="lkCfg" data-v="${v}" aria-pressed="${likeCfg.n === v}">${v}</button>`))}</div></section>
+    ${dock(`<button class="btn lg block" data-a="lkStart" ${ok ? '' : 'disabled'}>${ico('play', 'flip pl')}${t('start')}</button>`)}
+  </main>`;
+}
+function viewLike() {
+  if (!LK) return viewLikeSetup();
+  const p = LK.prompts[LK.i];
+  return `<main class="wrap narrow center">
+    <div class="prog"><span>${fmt(t('promptX'), { n: LK.i + 1, m: LK.prompts.length })}</span><span class="bar"><i style="width:${(LK.i / LK.prompts.length * 100).toFixed(1)}%"></i></span></div>
+    <div class="lkcard"><small>${t('mostLikely')}</small><h1 class="lkq">${esc(likeText(p))}${lang === 'ar' ? '؟' : '?'}</h1></div>
+    <p class="note">${ico('users')}${t('pointNow')}</p>
+    <h2 class="ch">${t('whoMost')}</h2>
+    <div class="votes">${LK.names.map((n, i) => `<button class="vote" data-a="lkPick" data-p="${i}">${esc(n)}${LK.titles[i].length ? `<small>${fmt(t('titlesN'), { n: LK.titles[i].length })}</small>` : ''}</button>`).join('')}</div>
+    <div class="acts"><button class="btn sec" data-a="lkTie">${t('tieSkip')}</button>${LK.hist.length ? `<button class="btn sec" data-a="lkUndo">${ico('undo')}${t('undo')}</button>` : ''}</div>
+    ${finishLink('like')}
+  </main>`;
+}
+
 
 function viewTeamSetup() {
   const av = availCats();
@@ -767,7 +1322,7 @@ function viewTeamSetup() {
   };
   return `<main class="wrap narrow">
     <div class="ph"><h1 class="title">${t('teams')}</h1><p class="sub">${t('sub_teams')}</p></div>
-    <section class="card"><h2 class="ch">${t('teamsH')}</h2>${teamInputs()}</section>
+    ${teamBlock(0)}
     <section class="card"><h2 class="ch">${t('settingsH')}</h2>
       <div class="row"><span class="lbl">${ico('clock')}${t('timer')}</span>
         ${seg(t('timer'), [0, 30, 45, 60, 90].map(v => `<button class="${teamCfg.timer === v ? 'on' : ''}" data-a="timer" data-v="${v}" aria-pressed="${teamCfg.timer === v}">${v ? v + t('s') : t('off')}</button>`))}</div>
@@ -789,16 +1344,21 @@ function viewTeamSetup() {
   </main>`;
 }
 
+function sbData(kind) {
+  if (kind === 'teams') return { name: teamName, sc: i => G.teams[i].score, turn: G.turn };
+  if (kind === 'top') return { name: topName, sc: i => TP.scores[i], turn: TP.over ? -1 : TP.turn };
+  return { name: wName, sc: i => WD.scores[i], turn: WD.turn };
+}
 function scoreboard(kind) {
-  const isT = kind === 'teams', turn = isT ? G.turn : (TP.over ? -1 : TP.turn);
+  const isT = kind === 'teams', D = sbData(kind), turn = D.turn;
   const card = i => {
-    const nm = esc(isT ? teamName(i) : topName(i)), sc = isT ? G.teams[i].score : TP.scores[i];
+    const nm = esc(D.name(i)), sc = D.sc(i);
     let st = '';
     if (isT && G.life) {
       const u = G.teams[i].used;
       st = `<span class="st">${[['call', 'phone'], ['two', 'two'], ['dbl', 'x2']].map(([k, ic]) => `<span class="lf ${u[k] ? 'used' : ''}" role="img" aria-label="${t('life_' + k)}${u[k] ? ' — ' + t('used') : ''}" title="${t('life_' + k)}${u[k] ? ' — ' + t('used') : ''}">${ico(ic)}</span>`).join('')}</span>`;
     }
-    if (!isT) {
+    if (kind === 'top') {
       const lv = Math.max(0, TP.lives[i]);
       st = `<span class="st" role="img" aria-label="${lv} / ${TP.maxLives}">${Array.from({ length: TP.maxLives }, (_, k) => `<span class="hrt ${k < lv ? '' : 'lost'}">${ico('heart')}</span>`).join('')}</span>`;
     }
@@ -811,7 +1371,7 @@ function scoreboard(kind) {
 }
 
 function viewBoard() {
-  if (!G) return viewHome();
+  if (!G) return viewHub();
   const total = G.cats.length * 6, done = G.cats.reduce((s, id) => s + G.tiles[id].filter(x => x.done).length, 0);
   return `<main class="wrap">
     <div class="sb">${scoreboard('teams')}
@@ -836,7 +1396,9 @@ function viewQuestion() {
     const label = Q.over ? t('timeUp') : Q.stealing ? fmt(t('steal'), { team: esc(teamName(1 - G.turn)) }) : fmt(t('turnOf'), { team: esc(teamName(G.turn)) });
     const sub = Q.over ? t('overSub') : Q.stealing ? t('stealSub') : '';
     const ring = G.timer ? `<div class="timer ${Q.timeLeft <= 5 ? 'low' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="trk"/><circle id="tbar" cx="50" cy="50" r="44" class="tb" style="stroke-dasharray:${RING};stroke-dashoffset:${RING * (1 - Math.max(0, Q.timeLeft) / total)}"/></svg><span id="tnum" role="timer">${Math.max(0, Q.timeLeft)}</span></div>` : '';
-    turn = `<div class="turn t${(Q.over ? G.turn : active) + 1}">${ring}<div class="turn-t"><b>${label}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>`;
+    const who = Q.over ? '' : memberOf(G.teams.map(x => x.members), G.teams.map(x => x.mi), active);
+    const sub2 = sub || (who ? fmt(t('upNow'), { name: esc(who) }) : '');
+    turn = `<div class="turn t${(Q.over ? G.turn : active) + 1}">${ring}<div class="turn-t"><b>${label}</b>${sub2 ? `<span>${sub2}</span>` : ''}</div></div>`;
   }
   const mods = showLives ? '' : [
     Q.multTeam !== null ? `<span class="qc dbl">${ico('x2')}${fmt(t('dblFor'), { team: esc(teamName(Q.multTeam)) })}</span>` : '',
@@ -875,21 +1437,18 @@ function endView(nameFn, scores, again) {
     ${w >= 0 ? `<p class="sub">${fmt(t('byPts'), { n: Math.abs(a - b) })}</p>` : ''}
     <div class="final">${[0, 1].map(i => `<div class="fs t${i + 1} ${w === i ? 'win' : ''}"><span class="fs-n">${esc(nameFn(i))}</span><b>${scores[i]}</b><span class="fs-bar"><i style="width:${(Math.max(0, scores[i]) / mx * 100).toFixed(1)}%"></i></span></div>`).join('')}</div>
     <div class="sadu" aria-hidden="true"></div>
-    <div class="acts"><button class="btn lg" data-a="${again}">${ico('refresh')}${t('rematch')}</button><button class="btn sec lg" data-a="home">${ico('home')}${t('home')}</button></div>
+    <div class="acts"><button class="btn lg" data-a="${again}">${ico('refresh')}${t('rematch')}</button><button class="btn sec lg" data-a="hub">${ico('grid')}${t('allGames')}</button></div>
   </main>${w >= 0 ? confetti() : ''}`;
 }
-const viewEnd = () => (G ? endView(teamName, [G.teams[0].score, G.teams[1].score], 'rematch') : viewHome());
-const viewTopEnd = () => (TP ? endView(topName, TP.scores, 'tpAgain') : viewHome());
+const viewEnd = () => (G ? endView(teamName, [G.teams[0].score, G.teams[1].score], 'rematch') : viewHub());
+const viewTopEnd = () => (TP ? endView(topName, TP.scores, 'tpAgain') : viewHub());
 
 function viewImpSetup() {
-  const n = impCfg.n, mode = impCfg.mode;
+  const n = roster.length, mode = impCfg.mode;
   if (n < 6) impCfg.imps = 1;
   return `<main class="wrap narrow">
     <div class="ph"><h1 class="title">${t('imp')}</h1><p class="sub">${t('sub_imp')}</p></div>
-    <section class="card">
-      <div class="row"><h2 class="ch">${t('players')}</h2>${stepper('impN', n, 3, 15)}</div>
-      <div class="names">${Array.from({ length: n }, (_, i) => `<input class="fld" id="pn${i}" data-pn="${i}" value="${esc(impCfg.names[i] || '')}" placeholder="${fmt(t('playerN'), { n: i + 1 })}" maxlength="18" autocomplete="off" aria-label="${fmt(t('playerN'), { n: i + 1 })}">`).join('')}</div>
-    </section>
+    ${rosterBlock(3, 15)}
     <section class="card"><h2 class="ch">${t('wordCats')}</h2><p class="hint">${t('wordsHint')}</p>
       <div class="chips"><button class="chip ${impCfg.cats.length ? '' : 'on'}" data-a="impAll" aria-pressed="${!impCfg.cats.length}">${ico('spark')}${t('all')}</button>${IMP.map(c => {
         const on = impCfg.cats.includes(c.id);
@@ -906,7 +1465,7 @@ function viewImpSetup() {
         ${seg(t('impCount'), [1, 2].map(v => `<button class="${impCfg.imps === v ? 'on' : ''}" data-a="impImps" data-v="${v}" ${v === 2 && n < 6 ? 'disabled' : ''} aria-pressed="${impCfg.imps === v}">${v}</button>`))}</div>
       <div class="row"><span class="lbl">${t('rounds')}</span>${stepper('impR', impCfg.rounds, 1, 5)}</div>
     </section>
-    ${dock(`<button class="btn lg block" data-a="impStart">${ico('play', 'flip pl')}${t('start')}</button>`)}
+    ${dock(`<button class="btn lg block" data-a="impStart" ${n >= 3 ? '' : 'disabled'}>${ico('play', 'flip pl')}${t('start')}</button>`)}
   </main>`;
 }
 
@@ -975,7 +1534,7 @@ function viewImp() {
     </section>
     <div class="acts">
       <button class="btn lg" data-a="impStart">${ico('refresh')}${t('nextWord')}</button>
-      <button class="btn sec lg" data-a="go" data-to="impSetup">${ico('users')}${t('editPlayers')}</button>
+      <button class="btn sec lg" data-a="impEdit">${ico('users')}${t('editPlayers')}</button>
     </div>
     <button class="lnk" data-a="impResetScores">${ico('trash')}${t('resetScores')}</button>
   </main>${r.caught && !r.guessed ? confetti() : ''}`;
@@ -986,16 +1545,16 @@ function viewModal() {
   const shell = (title, body) => `<div class="mbg" data-a="closeModal"><div class="modal" data-a="noop" role="dialog" aria-modal="true" aria-labelledby="mt">
     <div class="m-h"><h2 id="mt" class="m-t">${title}</h2><button class="ib" data-a="closeModal" aria-label="${t('close')}">${ico('close')}</button></div>${body}</div></div>`;
   if (modal.kind === 'how') {
-    const key = { teams: 'Teams', imp: 'Imp', top: 'Top' }[modal.mode] || 'Teams';
-    return shell(t({ teams: 'teams', imp: 'imp', top: 'top' }[modal.mode] || 'teams'),
-      `<ol class="steps">${t('how' + key).map(x => `<li><span>${x}</span></li>`).join('')}</ol>
+    const g = gById(modal.mode);
+    return shell(gInfo(g).name,
+      `<ol class="steps">${t(HOWK[g.id]).map(x => `<li><span>${x}</span></li>`).join('')}</ol>
        <button class="btn lg block" data-a="closeModal">${t('gotIt')}</button>`);
   }
   if (modal.kind === 'adj') {
-    const isT = modal.k === 'teams', i = modal.t, step = isT ? 100 : 1;
-    if (isT ? !G : !TP) return '';
-    const sc = isT ? G.teams[i].score : TP.scores[i];
-    return shell(fmt(t('adjTitle'), { team: esc(isT ? teamName(i) : topName(i)) }),
+    const k = modal.k, i = modal.t, step = k === 'teams' ? 100 : 1;
+    if (k === 'teams' ? !G : k === 'top' ? !TP : !WD) return '';
+    const D = sbData(k), sc = D.sc(i);
+    return shell(fmt(t('adjTitle'), { team: esc(D.name(i)) }),
       `<div class="adj"><button class="btn sec lg" data-a="adj" data-v="${-step}"><bdi dir="ltr">−${step}</bdi></button><b class="adj-n" aria-live="polite">${sc}</b><button class="btn sec lg" data-a="adj" data-v="${step}"><bdi dir="ltr">+${step}</bdi></button></div>
        <p class="hint">${ico('help')}${t('adjHint')}</p>
        <button class="btn lg block" data-a="closeModal">${t('done')}</button>`);
@@ -1008,7 +1567,7 @@ function viewModal() {
 function viewTopSetup() {
   return `<main class="wrap narrow">
     <div class="ph"><h1 class="title">${t('top')}</h1><p class="sub">${t('sub_top')}</p></div>
-    <section class="card"><h2 class="ch">${t('teamsH')}</h2>${teamInputs()}</section>
+    ${teamBlock(0)}
     <section class="card"><h2 class="ch">${t('settingsH')}</h2>
       <div class="row"><span class="lbl">${ico('list')}${t('listsN')}</span>
         ${seg(t('listsN'), [3, 5, 8].map(v => `<button class="${topCfg.lists === v ? 'on' : ''}" data-a="tpCfg" data-k="lists" data-v="${v}" aria-pressed="${topCfg.lists === v}">${v}</button>`))}</div>
@@ -1048,7 +1607,7 @@ function viewTop() {
         <div aria-live="polite">${msg}</div>
         ${TP.over
           ? `<button class="btn lg block" data-a="tpNext">${lastList ? ico('trophy') + t('finalRes') : t('nextList') + ico('chev', 'flip')}</button>`
-          : `<p class="turnsay t${TP.turn + 1}">${fmt(t('saysTurn'), { team: nm(TP.turn) })}</p>
+          : `<p class="turnsay t${TP.turn + 1}">${fmt(t('saysTurn'), { team: nm(TP.turn) })}${memberOf(TP.members, TP.mi, TP.turn) ? `<small>${fmt(t('upNow'), { name: esc(memberOf(TP.members, TP.mi, TP.turn)) })}</small>` : ''}</p>
              <form class="guess" id="tpForm" autocomplete="off">
                <input class="fld" id="tpIn" type="text" placeholder="${t('guessPh')}" aria-label="${t('guessPh')}" enterkeyhint="send" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" style="--tc:var(--t${TP.turn + 1})">
                <button class="btn lg t${TP.turn + 1}" type="submit">${ico('check')}${t('submit')}</button>
@@ -1074,8 +1633,11 @@ function render() {
   const root = document.documentElement;
   root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = lang === 'ar' ? 'ولّعها' : "Walli'ha";
+  if (introTimer && screen !== 'intro') { clearTimeout(introTimer); introTimer = null; }
   let body;
   switch (screen) {
+    case 'intro': body = viewIntro(); break;
+    case 'game': body = viewGame(); break;
     case 'teamSetup': body = viewTeamSetup(); break;
     case 'board': body = viewBoard(); break;
     case 'end': body = viewEnd(); break;
@@ -1084,27 +1646,65 @@ function render() {
     case 'topSetup': body = viewTopSetup(); break;
     case 'top': body = viewTop(); break;
     case 'topEnd': body = viewTopEnd(); break;
-    default: body = viewHome();
+    case 'wordSetup': body = viewWordSetup(); break;
+    case 'word': body = WD && WD.done ? endView(wName, WD.scores, 'wAgain') : viewWord(); break;
+    case 'buzzSetup': body = viewBuzzSetup(); break;
+    case 'buzz': body = BZ && BZ.done ? endView(bName, BZ.scores, 'bzAgain') : viewBuzz(); break;
+    case 'letSetup': body = viewLetSetup(); break;
+    case 'let': body = LT && LT.done ? rankView(LT.names.map((n, i) => ({ n, v: LT.scores[i] })), v => v, 'ltAgain') : viewLet(); break;
+    case 'likeSetup': body = viewLikeSetup(); break;
+    case 'like': body = LK && LK.done ? rankView(LK.names.map((n, i) => ({ n, v: LK.titles[i].length, sub: LK.titles[i].slice(0, 2).map(likeText).map(esc).join(' • ') })), v => fmt(t('titlesN'), { n: v }), 'lkAgain') : viewLike(); break;
+    default: screen = 'hub'; body = viewHub();
   }
-  $app.innerHTML = topbar() + body + (Q && G && screen === 'board' ? viewQuestion() : '') + viewModal();
+  const bare = screen === 'intro' || screen === 'buzz' && BZ && !BZ.done;
+  $app.innerHTML = (bare ? '' : topbar()) + body + (Q && G && screen === 'board' ? viewQuestion() : '') + viewModal();
   document.body.style.overflow = (Q || modal) ? 'hidden' : '';
+  document.body.classList.toggle('is-buzz', screen === 'buzz' && !!BZ && !BZ.done);
   if (screen === 'top' && TP && TP.over) TP.confettiDone = true;
   if (screen === 'top' && TP && TP.msg) TP.msg.shown = true;
-  if (IM) LS.set('w_imp', IM); else LS.del('w_imp');
+  [['w_imp', IM], ['w_word', WD], ['w_buzz', BZ], ['w_let', LT], ['w_like', LK]].forEach(([k, v]) => (v ? LS.set(k, v) : LS.del(k)));
   if (refocus) { refocus = false; const inp = document.getElementById('tpIn'); if (inp) try { inp.focus({ preventScroll: true }); } catch (e) {} }
+  if (refocusId) { const inp = document.getElementById(refocusId); refocusId = ''; if (inp) try { inp.focus({ preventScroll: true }); } catch (e) {} }
+  if (screen === 'intro' && !introFull && !introTimer) introTimer = setTimeout(() => { introTimer = null; if (screen === 'intro') actions.introDone(); }, 1700);
 }
 
 /* ---------- actions ---------- */
 const confirmThen = (text, yes) => { modal = { kind: 'confirm', text, yes }; render(); };
+const setCur = id => { curGame = id; LS.set('w_curgame', id); };
+const FINISH = {
+  buzz: () => { BZ.done = true; },
+  let: () => { stopL(); LT.done = true; },
+  like: () => { LK.done = true; }
+};
 const actions = {
   noop() {},
-  home() { go('home'); },
-  go(d) { if (d.to === 'board' && !G) return; if (d.to === 'top' && !TP) return; if (d.to === 'imp' && !IM) return; go(d.to); },
+  home() { go('hub'); },
+  hub() { go('hub'); },
+  introDone() { LS.set('w_intro', true); introFull = false; go('hub'); },
+  hubF(d) { hubFilter = d.v; render(); },
+  game(d) { setCur(d.id); go('game'); },
+  setup(d) { setCur(d.id); go(SETUP[d.id] || 'hub'); },
+  back() { go(screen === 'game' ? 'hub' : 'game'); },
+  go(d) {
+    const need = { board: G, top: TP, imp: IM, word: WD, buzz: BZ, let: LT, like: LK };
+    if (d.to in need && !need[d.to]) return;
+    if (d.to === 'word' && WD) setCur(WD.style);
+    else if (SCREEN_GAME[d.to]) setCur(SCREEN_GAME[d.to]);
+    go(d.to);
+  },
   lang() { lang = lang === 'ar' ? 'en' : 'ar'; LS.set('w_lang', lang); render(); },
   sound() { muted = !muted; LS.set('w_muted', muted); render(); if (!muted) sfx.flip(); },
   fs() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} },
   how(d) { modal = { kind: 'how', mode: d.mode }; render(); },
   closeModal() { modal = null; render(); },
+  // teams + rosters
+  preset(d) { const i = +d.t; teamCfg.names[i] = teamCfg.names[i] === d.v ? '' : d.v; saveTeamCfg(); render(); },
+  memDel(d) { teamCfg.members[+d.t].splice(+d.k, 1); saveTeamCfg(); render(); },
+  memShuffle() {
+    const all = shuffle(teamCfg.members[0].concat(teamCfg.members[1])), h = Math.ceil(all.length / 2);
+    teamCfg.members = [all.slice(0, h), all.slice(h)]; saveTeamCfg(); sfx.flip(); render();
+  },
+  rosDel(d) { roster.splice(+d.k, 1); saveRoster(); render(); },
   // team setup
   timer(d) { teamCfg.timer = +d.v; saveTeamCfg(); render(); },
   lifeT() { teamCfg.life = teamCfg.life === false; saveTeamCfg(); render(); },
@@ -1127,18 +1727,18 @@ const actions = {
   reveal() { if (!Q) return; Q.phase = 'answer'; stopTimer(); sfx.flip(); render(); },
   award(d) { if (Q && Q.phase === 'answer') award(+d.w); },
   qclose() { stopTimer(); Q = null; render(); },
-  adjOpen(d) { modal = { kind: 'adj', k: d.k === 'top' ? 'top' : 'teams', t: +d.t }; render(); },
+  adjOpen(d) { modal = { kind: 'adj', k: ['top', 'word'].includes(d.k) ? d.k : 'teams', t: +d.t }; render(); },
   adj(d) {
     if (!modal || modal.kind !== 'adj') return;
     if (modal.k === 'teams' && G) { G.teams[modal.t].score += +d.v; saveGame(); }
     if (modal.k === 'top' && TP) { TP.scores[modal.t] += +d.v; saveTP(); }
+    if (modal.k === 'word' && WD) WD.scores[modal.t] += +d.v;
     render();
   },
   endAsk() { confirmThen(t('endConfirm'), 'endNow'); },
   endNow() { modal = null; if (G) { G.ended = true; saveGame(); } screen = 'end'; sfx.win(); render(); },
   rematch() { G = null; LS.del('w_game'); teamCfg.picks = []; saveTeamCfg(); go('teamSetup'); },
   // imposter setup
-  impN(d) { impCfg.n = Math.max(3, Math.min(15, impCfg.n + +d.v)); if (impCfg.n < 6) impCfg.imps = 1; saveImpCfg(); render(); },
   impAll() { impCfg.cats = []; saveImpCfg(); render(); },
   impCat(d) {
     const i = impCfg.cats.indexOf(d.id);
@@ -1148,9 +1748,10 @@ const actions = {
   },
   impMode(d) { impCfg.mode = d.v === 'under' ? 'under' : 'classic'; saveImpCfg(); render(); },
   impHint() { impCfg.hint = !impCfg.hint; saveImpCfg(); render(); },
-  impImps(d) { impCfg.imps = +d.v === 2 && impCfg.n >= 6 ? 2 : 1; saveImpCfg(); render(); },
+  impImps(d) { impCfg.imps = +d.v === 2 && roster.length >= 6 ? 2 : 1; saveImpCfg(); render(); },
   impR(d) { impCfg.rounds = Math.max(1, Math.min(5, impCfg.rounds + +d.v)); saveImpCfg(); render(); },
   impStart() { startImp(); },
+  impEdit() { IM = null; go('impSetup'); },
   // imposter play
   impShow() { IM.shown = true; sfx.flip(); render(); },
   impNext() { IM.shown = false; IM.i++; if (IM.i >= IM.names.length) IM.phase = 'rounds'; render(); try { window.scrollTo(0, 0); } catch (e) {} },
@@ -1188,8 +1789,97 @@ const actions = {
     TP.li++; TP.found = {}; TP.lives = [TP.maxLives, TP.maxLives]; TP.startTurn = 1 - TP.startTurn; TP.turn = TP.startTurn;
     TP.over = false; TP.msg = null; TP.hist = []; TP.confettiDone = false; saveTP(); go('top');
   },
-  tpAgain() { TP = null; LS.del('w_top'); go('topSetup'); }
+  tpAgain() { TP = null; LS.del('w_top'); go('topSetup'); },
+  // act it out / describe it
+  wCfg(d) { wordCfg[d.k] = +d.v; LS.set('w_wordcfg', wordCfg); render(); },
+  wSkipT() { wordCfg.skip = !wordCfg.skip; LS.set('w_wordcfg', wordCfg); render(); },
+  wAll() { wordCfg.cats = []; LS.set('w_wordcfg', wordCfg); render(); },
+  wCat(d) {
+    const i = wordCfg.cats.indexOf(d.id);
+    if (i >= 0) wordCfg.cats.splice(i, 1); else wordCfg.cats.push(d.id);
+    if (wordCfg.cats.length === wordCats().length) wordCfg.cats = [];
+    LS.set('w_wordcfg', wordCfg); render();
+  },
+  wStart() { if (WD && !WD.done) confirmThen(t('replaceQ'), 'wStartNow'); else startWord(); },
+  wStartNow() { modal = null; startWord(); },
+  wGo() { if (WD && WD.phase === 'pass') wordGo(); },
+  wOk() { wordMark(true); },
+  wSkip() { if (WD && WD.skip) wordMark(false); },
+  wToggle(d) { const x = WD && WD.log[+d.k]; if (x) { x.ok = !x.ok; render(); } },
+  wSave() {
+    if (!WD || WD.phase !== 'review') return;
+    const tm = WD.turn;
+    WD.scores[tm] += WD.log.filter(x => x.ok).length;
+    WD.mi[tm] = (WD.mi[tm] || 0) + 1; WD.log = [];
+    if (WD.turnNo >= WD.turns) { WD.done = true; sfx.win(); render(); try { window.scrollTo(0, 0); } catch (e) {} return; }
+    WD.turnNo++; WD.turn = 1 - tm; WD.phase = 'pass'; sfx.flip(); render(); try { window.scrollTo(0, 0); } catch (e) {}
+  },
+  wAgain() { const st = WD ? WD.style : curGame; WD = null; setCur(st); go('wordSetup'); },
+  // buzzer battle
+  bzCfg(d) { buzzCfg[d.k] = +d.v; LS.set('w_buzzcfg', buzzCfg); render(); },
+  bzStart() { if (BZ && !BZ.done) confirmThen(t('replaceQ'), 'bzStartNow'); else startBuzz(); },
+  bzStartNow() { modal = null; startBuzz(); },
+  bzRight() { if (!BZ || BZ.phase !== 'buzzed') return; BZ.scores[BZ.who]++; BZ.phase = 'answer'; sfx.ok(); render(); },
+  bzWrong() {
+    if (!BZ || BZ.phase !== 'buzzed') return;
+    BZ.locked[BZ.who] = true; sfx.buzz();
+    BZ.phase = BZ.locked[0] && BZ.locked[1] ? 'answer' : 'live'; BZ.who = -1; render();
+  },
+  bzReveal() { if (!BZ || BZ.phase !== 'live') return; BZ.phase = 'answer'; sfx.flip(); render(); },
+  bzNext() {
+    if (!BZ || BZ.phase !== 'answer') return;
+    if (BZ.i >= BZ.qs.length - 1) { BZ.done = true; sfx.win(); render(); return; }
+    BZ.i++; BZ.phase = 'live'; BZ.who = -1; BZ.locked = [false, false]; sfx.flip(); render();
+  },
+  bzAgain() { BZ = null; go('buzzSetup'); },
+  // letters
+  ltCat(d) {
+    const i = letCfg.cats.indexOf(d.id);
+    if (i >= 0) letCfg.cats.splice(i, 1); else letCfg.cats.push(d.id);
+    LS.set('w_letcfg', letCfg); render();
+  },
+  ltCfg(d) { letCfg[d.k] = +d.v; LS.set('w_letcfg', letCfg); render(); },
+  ltStart() { if (LT && !LT.done) confirmThen(t('replaceQ'), 'ltStartNow'); else startLet(); },
+  ltStartNow() { modal = null; startLet(); },
+  ltDraw() { letDraw(); },
+  ltGo() { if (LT && LT.phase === 'ready') letStart(); },
+  ltStop() { if (LT && LT.phase === 'write') letStop(); },
+  ltPts(d) {
+    if (!LT || LT.phase !== 'score') return;
+    const i = +d.p, max = LT.cats.length * 10;
+    LT.rs[i] = Math.max(0, Math.min(max, LT.rs[i] + +d.v)); sfx.tick(); render();
+  },
+  ltSave() {
+    if (!LT || LT.phase !== 'score') return;
+    LT.rs.forEach((v, i) => { LT.scores[i] += v; });
+    if (LT.round >= LT.rounds) { LT.done = true; sfx.win(); render(); try { window.scrollTo(0, 0); } catch (e) {} return; }
+    LT.round++; LT.phase = 'draw'; LT.letter = ''; LT.rs = LT.names.map(() => 0); render(); try { window.scrollTo(0, 0); } catch (e) {}
+  },
+  ltAgain() { LT = null; go('letSetup'); },
+  // most likely to
+  lkCfg(d) { likeCfg.n = +d.v; LS.set('w_likecfg', likeCfg); render(); },
+  lkStart() { if (LK && !LK.done) confirmThen(t('replaceQ'), 'lkStartNow'); else startLike(); },
+  lkStartNow() { modal = null; startLike(); },
+  lkPick(d) { if (!LK) return; LK.titles[+d.p].push(LK.prompts[LK.i]); LK.hist.push(+d.p); sfx.ok(); lkAdvance(); },
+  lkTie() { if (!LK) return; LK.hist.push(-1); sfx.flip(); lkAdvance(); },
+  lkUndo() {
+    if (!LK || !LK.hist.length) return;
+    const p = LK.hist.pop(); LK.i--; if (p >= 0) LK.titles[p].pop(); render();
+  },
+  lkAgain() { LK = null; go('likeSetup'); },
+  // finish early
+  askFinish(d) { modal = { kind: 'confirm', text: t('endConfirm2'), yes: 'finishNow' }; FINISH.cur = d.g; render(); },
+  finishNow() {
+    modal = null; const f = FINISH[FINISH.cur];
+    if (f && ({ buzz: BZ, let: LT, like: LK })[FINISH.cur]) { f(); sfx.win(); }
+    render(); try { window.scrollTo(0, 0); } catch (e) {}
+  }
 };
+function lkAdvance() {
+  if (LK.i >= LK.prompts.length - 1) { LK.done = true; sfx.win(); }
+  else LK.i++;
+  render(); try { window.scrollTo(0, 0); } catch (e) {}
+}
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
@@ -1197,6 +1887,14 @@ document.addEventListener('click', e => {
   const f = actions[el.dataset.a];
   if (f) f(el.dataset, e);
 });
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-buzz]');
+  if (!el || el.disabled) return;
+  e.preventDefault(); buzzPress(+el.dataset.buzz);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('[data-buzz]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); buzzPress(+e.target.dataset.buzz); }
+}, true);
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.tn !== undefined) {
@@ -1205,21 +1903,39 @@ document.addEventListener('input', e => {
     document.querySelectorAll(`[data-tnl="${i}"]`).forEach(n => { n.textContent = cfgTeamName(i); });
     const line = document.querySelector('.turnline b');
     if (line && teamCfg.picks.length < 6 && teamCfg.picks.length % 2 === i) line.textContent = cfgTeamName(i);
+    document.querySelectorAll(`[data-a="preset"][data-t="${i}"]`).forEach(b => b.classList.toggle('on', b.dataset.v === el.value));
   }
-  if (el.dataset.pn !== undefined) { impCfg.names[+el.dataset.pn] = el.value; saveImpCfg(); }
 });
 document.addEventListener('submit', e => {
-  if (e.target && e.target.id === 'tpForm') {
+  const f = e.target;
+  if (!f) return;
+  if (f.id === 'tpForm') {
     e.preventDefault();
     const inp = document.getElementById('tpIn');
     if (inp && inp.value.trim()) topGuess(inp.value);
+    return;
+  }
+  if (f.dataset.addt !== undefined) {
+    e.preventDefault();
+    const i = +f.dataset.addt, inp = f.querySelector('input');
+    const r = addName(teamCfg.members[i], inp.value, 10, teamCfg.members[1 - i]);
+    if (r === true) { saveTeamCfg(); sfx.tick(); refocusId = 'mi' + i; render(); }
+    else if (r === 'dup') { inp.select(); inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); }
+    return;
+  }
+  if (f.dataset.addr !== undefined) {
+    e.preventDefault();
+    const inp = f.querySelector('input'), cap = screen === 'letSetup' ? 12 : 15;
+    const r = addName(roster, inp.value, cap);
+    if (r === true) { saveRoster(); sfx.tick(); refocusId = 'ri'; render(); }
+    else if (r === 'dup') { inp.select(); inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); }
   }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (modal) actions.closeModal(); else if (Q) actions.qclose(); }
   if (Q && !modal && Q.phase === 'ask' && (e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,input')) { e.preventDefault(); actions.reveal(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (screen === 'board' || screen === 'imp' || screen === 'top')) keepAwake(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ['board', 'imp', 'top', 'word', 'buzz', 'let', 'like'].includes(screen)) keepAwake(); });
 
 render();
 })();
