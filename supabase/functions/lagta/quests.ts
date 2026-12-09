@@ -1,4 +1,4 @@
-// Daily Drop and side quests. Must stay identical to the copy in app/index.html,
+// Daily Drop, side quests and the duo quest. Must stay identical to the copy in app/index.html,
 // so the server and the phone agree on today's prompts and Drop time.
 // scripts/check-quests.mjs compares the two.
 
@@ -30,6 +30,20 @@ export const SIDES = [
   "Make a door look like a portal",
   "Your car's dashboard, cinematic"
 ];
+export const DUOS = [
+  "Recreate a meme together",
+  "Same pose, two different places",
+  "Twin fit check, no planning allowed",
+  "Your duo, but make it a movie poster",
+  "Your duo's most unserious habit",
+  "Hands only: your friendship in one frame",
+  "Shoot your duo from the lowest angle possible",
+  "A photo your duo would screenshot instantly",
+  "Your two snacks, styled like an ad",
+  "Your shoes next to your duo's shoes",
+  "Recreate a childhood photo vibe",
+  "The most chaotic thing you two did today"
+];
 
 export const HOUR = 3600e3, DAY = 24 * HOUR, BH = 3 * HOUR;
 export const dayKey = (t = Date.now()) => new Date(t + BH).toISOString().slice(0, 10);
@@ -47,10 +61,14 @@ export function dropFor(k: string) {
   return { k, at, prompt, sides };
 }
 
-// The quest behind a key such as "2026-11-30:drop" or "2026-11-30:side1", if it is open right now.
-export function openQuest(key: unknown, now = Date.now()): { key: string; type: "drop" | "side"; prompt: string; at?: number } | null {
-  const m = /^(\d{4}-\d{2}-\d{2}):(drop|side[0-2])$/.exec(String(key));
+// Today's duo quest: one prompt both partners shoot. Separate seed, so the Drop and side quests never change.
+export const duoFor = (k: string) => DUOS[Math.floor(rng(hash("duo" + k))() * DUOS.length)];
+
+// The quest behind a key such as "2026-11-30:drop", "2026-11-30:side1" or "2026-11-30:duo", if it is open right now.
+export function openQuest(key: unknown, now = Date.now()): { key: string; type: "drop" | "side" | "duo"; prompt: string; at?: number } | null {
+  const m = /^(\d{4}-\d{2}-\d{2}):(drop|side[0-2]|duo)$/.exec(String(key));
   if (!m || m[1] !== dayKey(now)) return null;
+  if (m[2] === "duo") return { key: m[0], type: "duo", prompt: duoFor(m[1]) };
   const d = dropFor(m[1]);
   if (m[2] === "drop") {
     if (now < d.at) return null;

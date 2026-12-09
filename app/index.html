@@ -223,6 +223,35 @@ nav .shootbtn i::after{content:"";width:26px;height:26px;border-radius:50%;borde
 .rep{margin:0 14px 12px;padding:12px;border-radius:16px;background:var(--card2);display:grid;gap:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .link{color:var(--lime);font-weight:800;font-size:14px}
+a{color:inherit}
+.duo{border-radius:24px;padding:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--pink) 24%,var(--card)),var(--card) 70%);display:grid;gap:10px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pink) 45%,transparent)}
+.duo .k{font-size:12px;font-weight:800;color:var(--pink);text-transform:uppercase;letter-spacing:.06em}
+.duo .q{font:800 19px/1.15 Unbounded,sans-serif;letter-spacing:-.03em}
+.duo .btn.pink{background:var(--pink);color:#111}
+.pair{display:flex;align-items:center}
+.pair .av{width:40px;height:40px;box-shadow:0 0 0 3px var(--card)}
+.pair .av+.av{margin-left:-10px}
+.status{display:flex;gap:8px;flex-wrap:wrap}
+.status span{font-size:13px;font-weight:800;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.28)}
+.status .y{color:var(--lime)}
+.nudge{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:12px 14px;width:100%;text-align:left}
+.nudge .ic{font-size:24px;line-height:1}
+.nudge b{display:block;font-weight:800;line-height:1.3}
+.nudge small{color:var(--mute);display:block;line-height:1.35}
+.code6{font:800 30px/1 Unbounded,monospace;letter-spacing:.14em;color:var(--lime)}
+.bcode{font:800 20px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:var(--card2);border-radius:14px;padding:14px;text-align:center;color:var(--lime);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.row2{display:flex;gap:8px;align-items:center}
+.row2 .input{flex:1;height:48px}
+.foot{display:flex;justify-content:center;gap:18px;padding:4px 0}
+.foot a{color:var(--mute);font-size:13px;font-weight:700}
+.share{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink);margin-right:-4px}
+.share:hover{background:var(--card2)}
+.share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.post .duoline{font-size:12px;font-weight:800;color:var(--pink)}
+.steps{display:grid;gap:10px;font-size:14px;margin:0;padding:0;counter-reset:st}
+.steps li{list-style:none;display:flex;gap:10px;align-items:flex-start}
+.steps li::before{counter-increment:st;content:counter(st);flex:none;width:24px;height:24px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:12px}
+.tip{font-size:13px;background:color-mix(in srgb,var(--lime) 12%,var(--card));border-radius:14px;padding:10px 12px;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -323,6 +352,20 @@ const SIDES = [
   "Make a door look like a portal",
   "Your car's dashboard, cinematic"
 ];
+const DUOS = [
+  "Recreate a meme together",
+  "Same pose, two different places",
+  "Twin fit check, no planning allowed",
+  "Your duo, but make it a movie poster",
+  "Your duo's most unserious habit",
+  "Hands only: your friendship in one frame",
+  "Shoot your duo from the lowest angle possible",
+  "A photo your duo would screenshot instantly",
+  "Your two snacks, styled like an ad",
+  "Your shoes next to your duo's shoes",
+  "Recreate a childhood photo vibe",
+  "The most chaotic thing you two did today"
+];
 const DEMO = [["karak.kween","Riffa",12],["mo7d.jpg","Muharraq",200],["noor.4k","Seef",320],["3abood.exe","Isa Town",140],["fatoom.creates","Saar",280],["salman.vibes","Budaiya",40],["dana.dlulu","Juffair",300],["yousif.npc","Hamad Town",180],["maryam.shoots","Adliya",350],["ali.unserious","Sitra",90],["zainab.png","Tubli",260],["hamad.raw","Riffa",20],["lulwa.lens","Amwaj",190],["khalid.mp4","Muharraq",110],["reem.core","Seef",330],["bader.blurry","Janabiya",60],["sara.snapz","Manama",290],["jassim.goat","Busaiteen",160],["hessa.frames","Galali",230],["omar.aura","Sanad",80]]
   .map(([handle, fareej, hue], i) => ({id: "d" + i, handle, fareej, hue}));
 const SAMPLE_POOL = [
@@ -347,7 +390,15 @@ const JUDGE_ERRORS = {
   quest_closed: "This quest isn't open right now. Pick another one.",
   not_signed_in: "You've been signed out. Reload the app.",
   no_profile: "Finish setting up your profile first.",
-  bad_image: "That photo didn't upload properly. Try again."
+  bad_image: "That photo didn't upload properly. Try again.",
+  no_duo: "You need a duo for this quest. Pair up on the Me tab."
+};
+const DUO_ERRORS = {
+  bad_code: "That code doesn't exist. Check it and try again.",
+  own_code: "That's your own code. Send it to a friend.",
+  you_have_duo: "Leave your current duo first.",
+  they_have_duo: "They already have a duo.",
+  no_profile: "Finish setting up your profile first."
 };
 
 /* ---------- daily drop ---------- */
@@ -359,12 +410,18 @@ function dropFor(k) {
   for (let i = 0; i < 3; i++) sides.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
   return {k, at, prompt, sides};
 }
+const duoFor = k => DUOS[Math.floor(rng(hash("duo" + k))() * DUOS.length)];
 function quests() {
   const d = dropFor(dayKey()), now = Date.now();
   const list = [{key: d.k + ":drop", type: "drop", prompt: d.prompt, open: now >= d.at, at: d.at}];
   d.sides.forEach((p, i) => list.push({key: d.k + ":side" + i, type: "side", prompt: p, open: true}));
+  if (me && me.duo) list.push({key: d.k + ":duo", type: "duo", prompt: duoFor(d.k), open: true});
   return list.map(q => ({...q, done: !!done[q.key]}));
 }
+const sideQuests = () => quests().filter(q => q.type === "side");
+const duoQuest = () => quests().find(q => q.type === "duo");
+// Demo partners post their half of the duo quest at 14:00.
+const partnerPosted = () => !!(me && me.duo) && (ONLINE ? !!me.duo.posted : Date.now() > dayStart(dayKey()) + 14 * HOUR);
 const dropState = () => {
   const d = dropFor(dayKey()), now = Date.now();
   if (now < d.at) return {s: "soon", left: d.at - now, d};
@@ -400,6 +457,12 @@ let tab = "feed", rankScope = "today", rankArea = "bh";
 let shoot = null;
 let sampleApi = null, sampleImages = false;
 let sb = null, uid = null, loadErr = null, goSeq = 0;
+let duoCode = null, backedUp = false, freshCode = null, pushOn = false, installEvt = null, leaveArmed = false;
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const duoLink = code => (INVITE_URL || location.href.split(/[?#]/)[0]) + (INVITE_URL.includes("?") ? "&" : "?") + "duo=" + encodeURIComponent(code);
+const fn = body => sb.functions.invoke("lagta", {body});
 const view = {feed: null, ranks: null, wars: null};
 
 const saveMe = () => ONLINE || LS.set("me", me) || toast("Phone storage is full. Your profile may not be saved.");
@@ -416,15 +479,27 @@ async function loadMe() {
   if (!prof) { me = null; return; }
   const [st, mine] = await Promise.all([sb.rpc("my_stats"), sb.from("posts").select("quest_key").eq("user_id", uid).eq("published", true).like("quest_key", dayKey() + ":%")]);
   if (st.error) throw st.error;
+  const duo = st.data.duo ? {...st.data.duo, pfp: pubUrl("pfps", st.data.duo.pfp_path)} : null;
   me = {handle: prof.handle, fareej: prof.fareej, pfpPath: prof.pfp_path, pfp: pubUrl("pfps", prof.pfp_path), hue: prof.hue, joined: Date.parse(prof.created_at),
-    aura: st.data.aura, today: st.data.today, best: st.data.best, days: st.data.days};
+    aura: st.data.aura, today: st.data.today, best: st.data.best, days: st.data.days, duo};
   done = Object.fromEntries((mine.data || []).map(r => [r.quest_key, true]));
+  if (!duo && !duoCode) { const c = await sb.rpc("duo_code"); if (!c.error) duoCode = c.data; }
+}
+async function tryPendingDuo() {
+  const code = LS.get("pendingDuo", null);
+  if (!code || !me) return;
+  LS.del("pendingDuo");
+  if (!ONLINE) return;
+  const {data, error} = await sb.rpc("duo_join", {p_code: code});
+  if (error) { const m = String(error.message || ""); const k = Object.keys(DUO_ERRORS).find(x => m.includes(x)); return toast(k === "own_code" ? "That's your own duo invite. Send it to a friend." : DUO_ERRORS[k] || "Couldn't join that duo."); }
+  toast(`You and @${data.handle} are a duo now 👯`);
+  await loadMe(); paint();
 }
 function mapPost(p) {
   const mine = new Set(p.mine || []);
   reacts[p.id] = Object.fromEntries([...mine].map(e => [e, true]));
   return {id: p.id, own: p.user_id === uid, user: {handle: p.handle, fareej: p.fareej, pfp: pubUrl("pfps", p.pfp_path), hue: p.hue},
-    img: pubUrl("shots", p.image_path), prompt: p.prompt, caption: p.caption, total: p.total, createdAt: Date.parse(p.created_at),
+    img: pubUrl("shots", p.image_path), prompt: p.prompt, type: p.quest_type, duoHandle: p.duo_handle, caption: p.caption, total: p.total, createdAt: Date.parse(p.created_at),
     result: {funny: p.funny, creative: p.creative, aesthetic: p.aesthetic, comment: p.comment, judge: p.judge},
     base: Object.fromEntries(EMO.map(e => [e, ((p.reacts || {})[e] || 0) - (mine.has(e) ? 1 : 0)]))};
 }
@@ -464,14 +539,35 @@ function dropCard() {
 function postCard(p) {
   const u = p.user || me, r = p.result, mine = reacts[p.id] || {};
   const img = p.sample ? art(p.art, p.id) : `<img src="${esc(p.img)}" alt="${esc(p.caption || "Photo")}" loading="lazy">`;
-  const canReport = ONLINE && !p.own && !p.mineLocal;
-  return `<article class="post" data-post="${esc(p.id)}"><header>${av(u)}<div class="who"><b>@${esc(u.handle)}</b><small>${esc(u.fareej)} · ${new Date(p.createdAt + BH).toISOString().slice(11, 16)}</small></div>${ring(p.createdAt)}${canReport ? `<button class="more" data-report="${esc(p.id)}" aria-label="Report this post">⋯</button>` : ""}</header>
+  const canReport = ONLINE && !p.own && !p.mineLocal, mineP = p.own || p.mineLocal;
+  return `<article class="post" data-post="${esc(p.id)}"><header>${av(u)}<div class="who"><b>@${esc(u.handle)}</b><small>${esc(u.fareej)} · ${new Date(p.createdAt + BH).toISOString().slice(11, 16)}</small></div>${ring(p.createdAt)}${mineP ? `<button class="share" data-share="${esc(p.id)}" aria-label="Share to your story">${SHARE_ICON}</button>` : ""}${canReport ? `<button class="more" data-report="${esc(p.id)}" aria-label="Report this post">⋯</button>` : ""}</header>
   ${canReport ? `<div class="rep" hidden><b>Report this post?</b><small class="mute">Moderators will review it. Three reports hide it straight away.</small><div class="two"><button class="btn ghost sm" data-rep-no>Cancel</button><button class="btn sm" data-rep-yes="${esc(p.id)}">Report</button></div></div>` : ""}
   <div class="shot">${img}<span class="score">+${fmtNum(p.total)}<small>AURA</small></span>${p.sample ? `<span class="tag">Sample post</span>` : ""}</div>
-  <div class="body"><span class="prompt">${esc(p.prompt)}</span>${p.caption ? `<p class="cap">${esc(p.caption)}</p>` : ""}
+  <div class="body">${p.duoHandle ? `<span class="duoline">👯 Duo quest with @${esc(p.duoHandle)}</span>` : ""}<span class="prompt">${esc(p.prompt)}</span>${p.caption ? `<p class="cap">${esc(p.caption)}</p>` : ""}
   <div class="chips"><span class="chip">😂 Funny ${Number(r.funny)}</span><span class="chip">🎨 Creative ${Number(r.creative)}</span><span class="chip">✨ Aesthetic ${Number(r.aesthetic)}</span></div>
   <p class="verdict"><b>Judge:</b> ${esc(r.comment)}</p>
   <div class="reacts">${EMO.map(e => `<button class="react ${mine[e] ? "on" : ""}" data-react="${esc(p.id)}" data-e="${e}">${e} ${((p.base && p.base[e]) || 0) + (mine[e] ? 1 : 0)}</button>`).join("")}</div></div></article>`;
+}
+const SHARE_ICON = `<svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+function duoCard() {
+  if (!me.duo) return `<button class="nudge" data-go="me" data-to="duoBox"><span class="ic">👯</span><span><b>Get a duo</b><small>Pair up with a friend: one shared quest a day, +100 each when you both post it.</small></span><span class="link">Pair up</span></button>`;
+  const q = duoQuest(), them = partnerPosted();
+  return `<section class="duo"><div class="sec-h"><span class="k">Duo quest</span><span class="pair">${av(me)}${av(me.duo)}</span></div>
+    <p class="q">${esc(q.prompt)}</p>
+    <div class="status"><span class="${q.done ? "y" : ""}">You: ${q.done ? "posted ✓" : "not yet"}</span><span class="${them ? "y" : ""}">@${esc(me.duo.handle)}: ${them ? "posted ✓" : "not yet"}</span></div>
+    <small class="mute">${q.done && them ? "Synced. You both got +100 today." : "When you both post it today, you each get +100."}</small>
+    ${q.done ? "" : `<button class="btn pink" data-shoot="${esc(q.key)}">Shoot the duo quest</button>`}</section>`;
+}
+function alertSupport() {
+  if (!ONLINE || !CFG.pwa) return "none";
+  if (isIOS && !standalone()) return "ios-install";
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "none";
+  return Notification.permission === "denied" ? "denied" : "ok";
+}
+function alertsNudge() {
+  const a = alertSupport();
+  if (pushOn || a === "none" || a === "denied" || LS.get("alertsHide", false)) return "";
+  return `<div class="nudge"><span class="ic">🔔</span><span><b>Never miss the Drop</b><small>${a === "ios-install" ? "On iPhone, alerts work once Lagta is on your Home Screen." : "Get a ping the second it lands."}</small></span><button class="btn sm lime" ${a === "ios-install" ? `data-go="me" data-to="appBox"` : "data-alerts"}>${a === "ios-install" ? "Show me" : "Turn on"}</button></div>`;
 }
 const loadingView = () => `<p class="mute" style="padding:40px 0;text-align:center">Loading…</p>`;
 const errorView = () => `<div class="empty" style="margin-top:20px"><b>Couldn't reach Lagta</b><span class="small mute">Check your connection and try again.</span><button class="btn sm" data-go="${esc(tab)}">Try again</button></div>`;
@@ -484,14 +580,17 @@ function renderOnboarding(edit) {
   const d = edit ? me : {handle: "", pfp: "", fareej: ""};
   $("#nav").hidden = true;
   $("#app").innerHTML = `<form class="onb wrap" id="onbForm" novalidate>
-    <div class="hero">${edit ? `<div class="toggle"><span class="logo">lagta<i></i></span><button type="button" class="btn ghost sm" id="cancelEdit">Cancel</button></div><h1>Edit your profile</h1>` : `<span class="logo">lagta<i></i></span><h1>Shoot the Drop. Earn <span>Aura</span>. Gone in 24h.</h1><p class="mute">Bahrain's photo game. One daily prompt, an AI judge that scores how funny, creative and aesthetic your shot is, and posts that vanish after a day.</p>`}</div>
+    <div class="hero">${edit ? `<div class="toggle"><span class="logo">lagta<i></i></span><button type="button" class="btn ghost sm" id="cancelEdit">Cancel</button></div><h1>Edit your profile</h1>` : `<span class="logo">lagta<i></i></span><h1>Shoot the Drop. Earn <span>Aura</span>. Gone in 24h.</h1><p class="mute">Bahrain's photo game. One daily prompt, an AI judge that scores how funny, creative and aesthetic your shot is, and posts that vanish after a day.</p>
+      ${LS.get("pendingDuo", null) ? `<p class="tip">👯 A friend invited you to be their duo. Sign up and you're paired automatically.</p>` : ""}
+      ${alertSupport() === "ios-install" ? `<p class="tip">📲 Tip: add Lagta to your Home Screen first (Share, then Add to Home Screen) and sign up there. That's where Drop alerts work.</p>` : ""}`}</div>
     <div style="position:relative"><button type="button" class="pfp" id="pfpBtn" aria-label="Add profile photo">${d.pfp ? `<img src="${esc(d.pfp)}" alt="">` : `<span class="plus">Add your<br>pfp</span>`}</button><span class="pfp-edit" aria-hidden="true">+</span></div>
     <div class="field"><label for="handleIn">Username</label><div class="handle"><span>@</span><input class="input" id="handleIn" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" placeholder="karak.enjoyer" value="${esc(d.handle)}"></div><small class="mute">3 to 16 characters: letters, numbers, dots and underscores.</small></div>
     <div class="field"><label for="areaIn">Your fareej</label><select class="input" id="areaIn"><option value="">Pick your area</option>${AREAS.map(a => `<option ${a === d.fareej ? "selected" : ""}>${esc(a)}</option>`).join("")}</select><small class="mute">Only your area shows publicly, never your exact location.</small></div>
-    ${edit ? "" : `<label class="check"><input type="checkbox" id="okIn"> <span>I'm 16 or older, and I'll keep it fun: no photos of strangers, nothing unsafe, nothing I wouldn't show my family.</span></label>`}
+    ${edit ? "" : `<label class="check"><input type="checkbox" id="okIn"> <span>I'm 16 or older, and I'll keep it fun: no photos of strangers, nothing unsafe, nothing I wouldn't show my family.${CFG.pwa ? ` I agree to the <a href="terms.html" target="_blank" rel="noopener" class="link">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener" class="link">Privacy policy</a>.` : ""}</span></label>`}
     <p class="err" id="onbErr"></p>
     <button class="btn lime full" type="submit" id="onbGo">${edit ? "Save" : "Let's go"}</button>
-    ${edit ? "" : `<p class="small mute" style="text-align:center">No password, no email. You stay signed in on this phone${ONLINE ? ", so don't clear your browser data or you'll lose your account" : ""}.</p>`}
+    ${edit ? "" : `<p class="small mute" style="text-align:center">No password, no email. You stay signed in on this phone${ONLINE ? ". Save a backup code on the Me tab so you can sign back in anywhere" : ""}.</p>`}
+    ${edit || !ONLINE ? "" : `<button type="button" class="link" id="restoreLink" style="justify-self:center">Already playing? Restore your account</button>`}
   </form>`;
   let pfp = d.pfp, pfpBlob = null;
   $("#pfpBtn").onclick = () => $("#pfpIn").click();
@@ -504,6 +603,7 @@ function renderOnboarding(edit) {
     } catch (err) { $("#onbErr").textContent = "Couldn't read that photo. Try another one."; }
   };
   if (edit) $("#cancelEdit").onclick = () => go("me");
+  if ($("#restoreLink")) $("#restoreLink").onclick = renderRestore;
   $("#onbForm").onsubmit = async e => {
     e.preventDefault();
     const handle = $("#handleIn").value.trim().toLowerCase().replace(/^@/, ""), fareej = $("#areaIn").value, err = $("#onbErr"), btn = $("#onbGo");
@@ -522,7 +622,39 @@ function renderOnboarding(edit) {
     }
     toast(edit ? "Profile saved" : `Welcome to Lagta, @${handle}`);
     go(edit ? "me" : "feed");
+    if (!edit) tryPendingDuo();
   };
+}
+function renderRestore() {
+  $("#nav").hidden = true;
+  $("#app").innerHTML = `<form class="onb wrap" id="onbForm" novalidate>
+    <div class="hero"><div class="toggle"><span class="logo">lagta<i></i></span><button type="button" class="btn ghost sm" id="backBtn">Back</button></div>
+    <h1>Restore your account</h1><p class="mute">Enter the backup code you saved from the Me tab. It looks like ABCD-EFGH-JKLM-NPQR.</p></div>
+    <div class="field"><label for="codeIn">Backup code</label><input class="input" id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em"></div>
+    <p class="err" id="onbErr"></p>
+    <button class="btn lime full" type="submit" id="onbGo">Restore</button>
+  </form>`;
+  $("#backBtn").onclick = () => renderOnboarding(false);
+  $("#onbForm").onsubmit = async e => {
+    e.preventDefault();
+    const btn = $("#onbGo"), err = $("#onbErr");
+    btn.disabled = true; btn.textContent = "Checking…"; err.textContent = "";
+    const msg = await restoreAccount($("#codeIn").value);
+    if (msg) { err.textContent = msg; btn.disabled = false; btn.textContent = "Restore"; return; }
+    toast(`Welcome back, @${me.handle}`); go("feed"); tryPendingDuo();
+  };
+}
+async function restoreAccount(input) {
+  const c = String(input).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (c.length !== 16) return "Backup codes have 16 letters and numbers.";
+  try {
+    for (const dom of ["lagta.invalid", "example.com"]) {
+      const {data, error} = await sb.auth.signInWithPassword({email: c.slice(0, 8).toLowerCase() + "@" + dom, password: c});
+      if (!error) { uid = data.user.id; backedUp = true; duoCode = null; await loadMe(); return me ? "" : "That account was deleted."; }
+      if (error.status === 429) return "Too many tries. Wait a few minutes and try again.";
+    }
+    return "That code didn't work. Check it and try again.";
+  } catch (e) { console.error(e); return "Couldn't reach Lagta. Check your connection and try again."; }
 }
 async function saveProfileOnline(edit, handle, fareej, pfpBlob) {
   try {
@@ -547,13 +679,14 @@ async function saveProfileOnline(edit, handle, fareej, pfpBlob) {
   } catch (e) { console.error(e); return "Couldn't reach Lagta. Check your connection and try again."; }
 }
 function renderFeed() {
-  const now = Date.now(), qs = quests().slice(1);
+  const now = Date.now(), qs = sideQuests();
   let list;
   if (ONLINE) list = view.feed;
   else list = [...posts.filter(p => !p.vaulted && now - p.createdAt < DAY).map(p => ({...p, mineLocal: true})), ...liveSamples()].sort((a, b) => b.createdAt - a.createdAt);
   const postedToday = Object.keys(done).some(k => k.startsWith(dayKey()));
   const feed = list === null ? loadingView() : `${!postedToday ? `<div class="empty"><b>You haven't posted today</b><span class="small mute">Shoot a quest and your photo shows up here for 24 hours.</span></div>` : ""}${list.length ? list.map(postCard).join("") : ONLINE ? `<div class="empty"><b>No shots in the last 24 hours</b><span class="small mute">Be the first in Bahrain today.</span></div>` : ""}`;
   return topBar() + `<div class="wrap">${dropCard()}
+    <div class="sec">${alertsNudge()}${duoCard()}</div>
     <div class="sec"><div class="sec-h"><h3>Side quests</h3><small class="mute">Open all day</small></div><div class="sides">${qs.map(q => `<button class="side ${q.done ? "done" : ""}" ${q.done ? "disabled" : `data-shoot="${esc(q.key)}"`}><span class="k">${q.done ? "Done ✓" : "×1.5 max"}</span><b>${esc(q.prompt)}</b></button>`).join("")}</div></div>
     <div class="sec"><div class="sec-h"><h3>Last 24 hours</h3>${ONLINE ? `<button class="link" data-go="feed">Refresh</button>` : `<small class="mute">${list.length} shots live</small>`}</div>
     <div class="feed">${loadErr && list === null ? errorView() : feed}</div></div></div>`;
@@ -600,7 +733,8 @@ function renderQuests() {
   const sn = streakNow();
   return topBar() + `<div class="wrap" style="display:grid;gap:16px"><h1>Quests</h1>${dropCard()}
     <div class="card"><div class="sec-h"><h2>Side quests</h2><small class="mute">New ones daily</small></div>
-    ${qs.slice(1).map(q => `<div class="qrow"><div><b>${esc(q.prompt)}</b><small>${q.done ? "Done today" : "Up to ×1.5 for nailing it"}</small></div>${q.done ? `<span class="chip">✓</span>` : `<button class="btn sm" data-shoot="${esc(q.key)}">Shoot</button>`}</div>`).join("")}</div>
+    ${qs.filter(q => q.type === "side").map(q => `<div class="qrow"><div><b>${esc(q.prompt)}</b><small>${q.done ? "Done today" : "Up to ×1.5 for nailing it"}</small></div>${q.done ? `<span class="chip">✓</span>` : `<button class="btn sm" data-shoot="${esc(q.key)}">Shoot</button>`}</div>`).join("")}</div>
+    ${duoCard()}
     <div class="card" style="display:grid;gap:12px"><div class="sec-h"><h2>Streak</h2><b style="color:var(--lime)">${sn} day${sn === 1 ? "" : "s"}</b></div><div class="week">${days.join("")}</div><small class="mute">Post every day for +10 aura a day, up to +50.</small></div>
     <div class="card"><h2 style="margin-bottom:6px">How aura works</h2><div class="rules">
       <div><span>Funny, Creative, Aesthetic</span><b>0–100 each</b></div>
@@ -608,6 +742,7 @@ function renderQuests() {
       <div><span>Side quest, matched to the prompt</span><b>×1 to ×1.5</b></div>
       <div><span>Shot in the first 10 min of the Drop</span><b>+50</b></div>
       <div><span>Daily streak</span><b>+10/day, max +50</b></div>
+      <div><span>Duo sync: you and your duo both post the duo quest</span><b>+100 each</b></div>
       ${ONLINE ? `<div><span>Each reaction on your post</span><b>+2, max +100</b></div>` : ""}
       <div><span>Photo older than 15 minutes</span><b>×0.5</b></div>
     </div></div>
@@ -615,18 +750,58 @@ function renderQuests() {
 }
 function renderMe() {
   const now = Date.now(), live = posts.filter(p => !p.vaulted && now - p.createdAt < DAY).sort((a, b) => b.createdAt - a.createdAt), vault = posts.filter(p => p.vaulted).sort((a, b) => b.createdAt - a.createdAt);
-  const tile = (p, lbl) => `<div class="tile"><img src="${esc(p.img)}" alt=""><span>${lbl}</span></div>`;
+  const tile = (p, lbl, share) => `<div class="tile"><img src="${esc(p.img)}" alt=""><span>${lbl}</span>${share ? `<button class="share" data-share="${esc(p.id)}" aria-label="Share to your story" style="position:absolute;right:6px;top:6px;background:rgba(0,0,0,.55);width:32px;height:32px">${SHARE_ICON}</button>` : ""}</div>`;
   return topBar() + `<div class="wrap" style="display:grid;gap:16px">
     <div class="prof">${av(me)}<h2>@${esc(me.handle)}</h2><span class="mute">${esc(me.fareej)} · joined ${new Date(me.joined).toLocaleDateString("en-GB", {day: "numeric", month: "short"})}</span></div>
     <div class="stats"><div class="stat hl"><b>${fmtShort(me.aura)}</b><small>Aura</small></div><div class="stat"><b>${fmtShort(todayAura())}</b><small>Today</small></div><div class="stat"><b>${streakNow()}</b><small>Streak</small></div><div class="stat"><b>${fmtShort(me.best || 0)}</b><small>Best shot</small></div></div>
-    <div class="sec" style="margin:0"><div class="sec-h"><h3>Live now</h3><small class="mute">Public for 24h</small></div>${live.length ? `<div class="grid3">${live.map(p => tile(p, fmtLeft(p.createdAt + DAY - now) + " left")).join("")}</div>` : `<div class="empty"><span class="small mute">Nothing live from this phone. Your shots appear here until they vanish.</span><button class="btn sm" data-shoot>Shoot one</button></div>`}</div>
+    ${meDuoCard()}
+    <div class="sec" style="margin:0"><div class="sec-h"><h3>Live now</h3><small class="mute">Public for 24h</small></div>${live.length ? `<div class="grid3">${live.map(p => tile(p, fmtLeft(p.createdAt + DAY - now) + " left", true)).join("")}</div>` : `<div class="empty"><span class="small mute">Nothing live from this phone. Your shots appear here until they vanish.</span><button class="btn sm" data-shoot>Shoot one</button></div>`}</div>
+    ${appCard()}
+    ${backupCard()}
     <div class="card" style="display:grid;gap:12px"><div class="toggle"><div><b>Private vault</b><small class="mute" style="display:block">Keep your own shots on this phone after they vanish from the feed. Only you can see them.</small></div><label class="sw"><input type="checkbox" id="vaultSw" ${vaultOn ? "checked" : ""} aria-label="Private vault"><i></i></label></div>
-    ${vault.length ? `<div class="grid3">${vault.map(p => tile(p, "+" + fmtNum(p.total))).join("")}</div>` : `<small class="mute">Your vault is empty.</small>`}</div>
-    <div class="card qr">${INVITE_QR ? `<div class="code">${INVITE_QR}</div>` : `<div class="code"></div>`}<div style="display:grid;gap:6px"><h3>Invite your duo</h3><small class="mute">They scan this, pick a name and a pfp, and they're in.</small>${INVITE_URL ? `<span class="url">${esc(INVITE_URL)}</span>` : ""}</div></div>
-    ${ONLINE ? `<div class="card"><h3 style="margin-bottom:6px">Privacy</h3><p class="small mute">Public: your username, pfp, area, posts and aura. Posts and their photos are deleted after 24 hours. Lagta never tracks your location.</p></div>` : ""}
+    ${vault.length ? `<div class="grid3">${vault.map(p => tile(p, "+" + fmtNum(p.total), true)).join("")}</div>` : `<small class="mute">Your vault is empty.</small>`}</div>
+    ${me.duo ? `<div class="card qr">${INVITE_QR ? `<div class="code">${INVITE_QR}</div>` : `<div class="code"></div>`}<div style="display:grid;gap:6px"><h3>Invite friends</h3><small class="mute">They scan this, pick a name and a pfp, and they're in.</small>${INVITE_URL ? `<span class="url">${esc(INVITE_URL)}</span>` : ""}</div></div>` : ""}
+    ${ONLINE ? `<div class="card"><h3 style="margin-bottom:6px">Privacy</h3><p class="small mute">Public: your username, pfp, area, posts and aura. Posts and their photos are deleted after 24 hours. Lagta never tracks your location, and photos are stripped of hidden location data before upload.</p></div>` : ""}
     <div class="two"><button class="btn ghost" id="editBtn">Edit profile</button><button class="btn ghost" id="outBtn">${ONLINE ? "Delete account" : "Sign out"}</button></div>
-    <div class="card" id="outConfirm" hidden style="display:grid;gap:10px"><b>${ONLINE ? "Delete your account?" : "Sign out of this phone?"}</b><small class="mute">${ONLINE ? "There's no password, so this can't be undone. Your profile, aura and posts are deleted for good." : "In this test version your account only lives on this phone, so signing out deletes it, your aura and your vault."}</small><div class="two"><button class="btn ghost sm" id="outNo">Keep me in</button><button class="btn sm" id="outYes">${ONLINE ? "Delete" : "Sign out"}</button></div></div>
+    <div class="card" id="outConfirm" hidden style="display:grid;gap:10px"><b>${ONLINE ? "Delete your account?" : "Sign out of this phone?"}</b><small class="mute">${ONLINE ? "This can't be undone. Your profile, aura, posts, photos and backup code are deleted for good." : "In this test version your account only lives on this phone, so signing out deletes it, your aura and your vault."}</small><div class="two"><button class="btn ghost sm" id="outNo">Keep me in</button><button class="btn sm" id="outYes">${ONLINE ? "Delete" : "Sign out"}</button></div></div>
+    ${CFG.pwa ? `<div class="foot"><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html" target="_blank" rel="noopener">Terms</a></div>` : ""}
   </div>`;
+}
+function meDuoCard() {
+  if (me.duo) {
+    const since = me.duo.since ? new Date(me.duo.since).toLocaleDateString("en-GB", {day: "numeric", month: "short"}) : "";
+    return `<section class="duo" id="duoBox"><div class="sec-h"><span class="k">Your duo</span><span class="pair">${av(me)}${av(me.duo)}</span></div>
+      <p class="q">You + @${esc(me.duo.handle)}</p><small class="mute">${esc(me.duo.fareej || "")}${since ? ` · a duo since ${since}` : ""}. Post the duo quest on the same day for +100 each.</small>
+      <button class="btn ghost sm" id="leaveDuo" style="justify-self:start">${leaveArmed ? "Tap again to leave" : "Leave duo"}</button></section>`;
+  }
+  if (!ONLINE) return `<section class="duo" id="duoBox"><span class="k">Duos</span><p class="q">Pair up with a friend</p>
+    <small class="mute">Duos get one shared quest a day. When you both post it, you each get +100. On the live site you pair up with a code. In this test version, try it with a sample partner.</small>
+    <button class="btn pink" id="demoDuo">Try it with a sample duo</button></section>`;
+  const link = duoCode ? duoLink(duoCode) : "";
+  return `<section class="duo" id="duoBox"><span class="k">Duos</span><p class="q">Pair up with a friend</p>
+    <small class="mute">One shared quest a day. When you both post it, you each get +100. Send your friend this code or let them scan it.</small>
+    <div class="qr"><div class="code" id="duoQr" style="background:#fff;border-radius:14px;padding:8px;aspect-ratio:1"></div><div style="display:grid;gap:8px;justify-items:start"><span class="code6">${esc(duoCode || "······")}</span><button class="btn sm lime" id="shareDuo" ${duoCode ? "" : "disabled"}>Send invite</button></div></div>
+    <div class="field"><label for="joinIn">Got a friend's code?</label><div class="row2"><input class="input" id="joinIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234" style="text-transform:uppercase;letter-spacing:.1em;font-weight:800"><button class="btn sm" id="joinDuo">Join</button></div></div>
+    ${link ? `<span class="url">${esc(link)}</span>` : ""}</section>`;
+}
+function appCard() {
+  if (!CFG.pwa) return "";
+  const a = alertSupport(), inst = standalone();
+  const alerts = a === "ok" ? `<div class="toggle"><div><b>Drop alerts</b><small class="mute" style="display:block">A ping the second the Drop lands, and at 21:30 if your streak is about to end.</small></div><label class="sw"><input type="checkbox" id="alertSw" ${pushOn ? "checked" : ""} aria-label="Drop alerts"><i></i></label></div>`
+    : a === "denied" ? `<div><b>Drop alerts are blocked</b><small class="mute" style="display:block">Allow notifications for Lagta in your phone's settings, then come back here.</small></div>` : "";
+  let install = "";
+  if (!inst) {
+    if (installEvt) install = `<div class="toggle"><div><b>Add Lagta to your Home Screen</b><small class="mute" style="display:block">Opens full screen like a real app.</small></div><button class="btn sm lime" id="installBtn">Add</button></div>`;
+    else if (isIOS) install = `<div style="display:grid;gap:10px"><b>Put Lagta on your Home Screen</b><ol class="steps"><li><span>Save your backup code below first. The Home Screen app starts signed out.</span></li><li><span>In Safari, tap the <b>Share</b> button (the square with an arrow pointing up).</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li><li><span>Open Lagta from your Home Screen, tap <b>Restore your account</b>, enter your code, then turn on Drop alerts.</span></li></ol></div>`;
+    else install = `<div><b>Add Lagta to your Home Screen</b><small class="mute" style="display:block">Open your browser menu and tap Install app or Add to Home screen.</small></div>`;
+  }
+  if (!alerts && !install) return "";
+  return `<div class="card" id="appBox" style="display:grid;gap:14px">${install}${alerts}</div>`;
+}
+function backupCard() {
+  if (!ONLINE) return "";
+  if (freshCode) return `<div class="card" id="backupBox" style="display:grid;gap:10px"><b>Your backup code</b><div class="bcode">${esc(freshCode)}</div><small class="mute">Screenshot it or save it in Notes. It's the only way back into this account on a new phone, and anyone with it can sign in as you. It won't be shown again.</small><div class="two"><button class="btn ghost sm" id="copyCode">Copy</button><button class="btn sm lime" id="codeDone">I saved it</button></div></div>`;
+  return `<div class="card toggle" id="backupBox"><div><b>${backedUp ? "Account backed up ✓" : "Save your account"}</b><small class="mute" style="display:block">${backedUp ? "Your backup code signs you in on any phone. Lost it? Make a new one; the old one stops working." : "No password means clearing your browser loses your account. A backup code fixes that."}</small></div><button class="btn sm ${backedUp ? "ghost" : "lime"}" id="backupBtn" style="flex:none">${backedUp ? "New code" : "Get code"}</button></div>`;
 }
 
 /* ---------- navigation ---------- */
@@ -643,30 +818,107 @@ function go(t) {
   if (ONLINE) refresh(t);
 }
 function wireMe() {
+  const on = (id, f) => { const el = $("#" + id); if (el) el.onclick = f; };
   $("#vaultSw").onchange = e => { vaultOn = e.target.checked; LS.set("vault", vaultOn); toast(vaultOn ? "Vault on: your shots stay with you" : "Vault off: shots disappear for good"); };
-  $("#editBtn").onclick = () => renderOnboarding(true);
-  $("#outBtn").onclick = () => { const c = $("#outConfirm"); c.hidden = false; c.scrollIntoView({behavior: "smooth", block: "center"}); };
-  $("#outNo").onclick = () => $("#outConfirm").hidden = true;
-  $("#outYes").onclick = async () => {
+  on("editBtn", () => renderOnboarding(true));
+  on("outBtn", () => { const c = $("#outConfirm"); c.hidden = false; c.scrollIntoView({behavior: "smooth", block: "center"}); });
+  on("outNo", () => $("#outConfirm").hidden = true);
+  on("outYes", async () => {
     if (ONLINE) {
       $("#outYes").disabled = true;
       try {
-        const {data: rows} = await sb.from("posts").select("image_path").eq("user_id", uid);
-        if (rows && rows.length) await sb.storage.from("shots").remove(rows.map(r => r.image_path));
-        if (me.pfpPath) await sb.storage.from("pfps").remove([me.pfpPath]);
-        const {error} = await sb.from("profiles").delete().eq("id", uid);
+        await disablePush(true);
+        const {error} = await fn({action: "delete_account"});
         if (error) throw error;
-        await sb.auth.signOut();
+        await sb.auth.signOut({scope: "local"});
       } catch (e) { console.error(e); $("#outYes").disabled = false; return toast("Couldn't delete your account. Try again."); }
-      uid = null; view.feed = view.ranks = view.wars = null;
+      uid = null; duoCode = null; backedUp = false; view.feed = view.ranks = view.wars = null;
     }
     ["me", "done", "reacts", "ledger"].forEach(LS.del); await store.clear();
     me = null; posts = []; done = {}; reacts = {}; ledger = [];
     renderOnboarding(false);
-  };
+  });
+  // duo
+  on("demoDuo", () => { const d = DEMO[2]; me.duo = {handle: d.handle, fareej: d.fareej, hue: d.hue, since: Date.now()}; saveMe(); toast(`You and @${d.handle} are a duo now 👯`); paint(); });
+  on("leaveDuo", async () => {
+    if (!leaveArmed) { leaveArmed = true; return paint(); }
+    leaveArmed = false;
+    if (ONLINE) { const {error} = await sb.rpc("duo_leave"); if (error) return toast("Couldn't leave. Try again."); duoCode = null; await loadMe(); }
+    else { delete me.duo; saveMe(); }
+    toast("You left the duo."); paint();
+  });
+  on("shareDuo", async () => {
+    const url = duoLink(duoCode), text = `Be my duo on Lagta 👯 Code: ${duoCode}`;
+    try { if (navigator.share) return await navigator.share({title: "Lagta", text, url}); } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied"); } catch (e) { toast("Send them the code: " + duoCode); }
+  });
+  on("joinDuo", async () => {
+    const code = $("#joinIn").value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(code)) return toast("Duo codes have 6 letters and numbers.");
+    $("#joinDuo").disabled = true;
+    const {data, error} = await sb.rpc("duo_join", {p_code: code});
+    if (error) { $("#joinDuo").disabled = false; const m = String(error.message || ""); return toast(DUO_ERRORS[Object.keys(DUO_ERRORS).find(k => m.includes(k))] || "Couldn't join. Try again."); }
+    toast(`You and @${data.handle} are a duo now 👯`); await loadMe(); paint();
+  });
+  if ($("#duoQr") && duoCode) {
+    const box = $("#duoQr"), link = duoLink(duoCode);
+    loadQr().then(Q => Q.toString(link, {type: "svg", margin: 0, errorCorrectionLevel: "M", color: {dark: "#0e0e11", light: "#ffffff"}}))
+      .then(svg => { box.innerHTML = svg; const el = box.querySelector("svg"); if (el) { el.style.width = "100%"; el.style.height = "100%"; el.style.display = "block"; } })
+      .catch(() => box.remove());
+  }
+  // app, alerts, backup
+  on("installBtn", async () => { const ev = installEvt; installEvt = null; ev.prompt(); try { await ev.userChoice; } catch (e) {} paint(); });
+  const sw = $("#alertSw"); if (sw) sw.onchange = e => e.target.checked ? enablePush() : disablePush();
+  on("backupBtn", async () => {
+    const b = $("#backupBtn"); b.disabled = true; b.textContent = "…";
+    try { const {data, error} = await fn({action: "backup"}); if (error || !data.code) throw error; freshCode = data.code; backedUp = true; }
+    catch (e) { console.error(e); toast("Couldn't make a backup code. Try again."); }
+    paint(); const box = $("#backupBox"); if (box) box.scrollIntoView({block: "center"});
+  });
+  on("copyCode", async () => { try { await navigator.clipboard.writeText(freshCode); toast("Copied. Paste it somewhere safe."); } catch (e) { toast("Long-press the code to copy it."); } });
+  on("codeDone", () => { freshCode = null; paint(); });
+}
+let qrLib = null;
+const loadQr = () => qrLib || (qrLib = (window.QRCode ? Promise.resolve() : loadScript(CFG.qr || "vendor/qrcode.js")).then(() => window.QRCode));
+async function enablePush() {
+  try {
+    if (await Notification.requestPermission() !== "granted") { toast("Alerts are blocked. Allow notifications for Lagta in your settings."); return paint(); }
+    const reg = await navigator.serviceWorker.ready;
+    const {data, error} = await fn({action: "vapid"});
+    if (error || !data || !data.key) throw error || new Error("no key");
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options && sub.options.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))) !== btoa(String.fromCharCode(...unb64u(data.key)))) { await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(data.key)});
+    const j = sub.toJSON();
+    const {error: e2} = await sb.from("push_subs").insert({endpoint: j.endpoint, user_id: uid, p256dh: j.keys.p256dh, auth: j.keys.auth});
+    if (e2 && e2.code !== "23505") throw e2;
+    pushOn = true; LS.set("alertsHide", true);
+    toast("Drop alerts on. We'll ping you the second it lands.");
+  } catch (e) { console.error(e); toast("Couldn't turn on alerts. Try again."); }
+  if (!shoot && !$("#onbForm")) paint();
+}
+async function disablePush(quiet) {
+  try {
+    if (!("serviceWorker" in navigator)) return;
+    const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription();
+    if (sub) { await sb.from("push_subs").delete().eq("endpoint", sub.endpoint); await sub.unsubscribe(); }
+    pushOn = false; if (!quiet) toast("Drop alerts off.");
+  } catch (e) { console.error(e); }
+}
+async function checkPush() {
+  try {
+    if (alertSupport() !== "ok" || Notification.permission !== "granted") return;
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    const {data} = await sb.from("push_subs").select("endpoint").eq("endpoint", sub.endpoint);
+    pushOn = !!(data && data.length);
+  } catch (e) {}
 }
 document.addEventListener("click", e => {
-  const g = e.target.closest("[data-go]"); if (g) return go(g.dataset.go);
+  const g = e.target.closest("[data-go]");
+  if (g) { go(g.dataset.go); if (g.dataset.to) setTimeout(() => { const el = document.getElementById(g.dataset.to); if (el) el.scrollIntoView({behavior: "smooth", block: "center"}); }, 50); return; }
+  const al = e.target.closest("[data-alerts]"); if (al) return enablePush();
+  const sh = e.target.closest("[data-share]"); if (sh) return sharePost(sh.dataset.share);
   const s = e.target.closest("[data-shoot]"); if (s) return openShoot(s.dataset.shoot);
   const sc = e.target.closest("[data-scope]"); if (sc) { rankScope = sc.dataset.scope; view.ranks = null; return go("ranks"); }
   const ar = e.target.closest("[data-area]"); if (ar) { rankArea = ar.dataset.area; view.ranks = null; return go("ranks"); }
@@ -795,10 +1047,11 @@ function drawShoot() {
       ${r.judge === "Demo" ? `<small class="mute">Demo judge: the AI judge isn't connected yet, so these scores are placeholders.</small>` : ""}
       ${s.triesLeft != null ? `<small class="mute">Bin it to try again: ${s.triesLeft} ${s.triesLeft === 1 ? "try" : "tries"} left on this quest.</small>` : ""}
     </div>
-    <div class="two" style="grid-template-columns:1fr 2fr"><button class="btn ghost" id="binIt">Bin it</button><button class="btn" id="postIt">Post it · vanishes in 24h</button></div>`;
+    <div class="two" style="grid-template-columns:1fr 2fr"><button class="btn ghost" id="binIt">Bin it</button><button class="btn" id="postIt">Post it · vanishes in 24h</button></div>
+    <button class="btn ghost full" id="shareIt">${SHARE_ICON.replace("<svg", '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"')} Share your scorecard</button>`;
   }
-  $("#sheet").innerHTML = `<div class="in"><div class="bar1"><button class="x" id="closeShoot" aria-label="Close">×</button><b>${q.type === "drop" ? "Today's Drop" : "Side quest"}</b><span style="width:44px"></span></div>
-    ${s.stage === "pick" ? `<div class="qpick">${qs.map(x => `<button data-q="${esc(x.key)}" class="${x.key === q.key ? "on" : ""}" ${!x.open || x.done ? "disabled" : ""}>${x.type === "drop" ? "Drop" : "Side " + (Number(x.key.slice(-1)) + 1)}${x.done ? " ✓" : ""}</button>`).join("")}</div>` : `<p style="font-weight:800">${esc(q.prompt)}</p>`}
+  $("#sheet").innerHTML = `<div class="in"><div class="bar1"><button class="x" id="closeShoot" aria-label="Close">×</button><b>${q.type === "drop" ? "Today's Drop" : q.type === "duo" ? "Duo quest" : "Side quest"}</b><span style="width:44px"></span></div>
+    ${s.stage === "pick" ? `<div class="qpick">${qs.map(x => `<button data-q="${esc(x.key)}" class="${x.key === q.key ? "on" : ""}" ${!x.open || x.done ? "disabled" : ""}>${x.type === "drop" ? "Drop" : x.type === "duo" ? "Duo" : "Side " + (Number(x.key.slice(-1)) + 1)}${x.done ? " ✓" : ""}</button>`).join("")}</div>` : `<p style="font-weight:800">${esc(q.prompt)}</p>`}
     <div class="vf">${stage}<div class="corners"><i></i><i></i><i></i><i></i></div></div>${below}</div>`;
   $("#closeShoot").onclick = closeShoot;
   $("#sheet").querySelectorAll("[data-q]").forEach(b => b.onclick = () => { shoot.quest = quests().find(x => x.key === b.dataset.q); drawShoot(); });
@@ -808,6 +1061,7 @@ function drawShoot() {
   const jb = $("#judgeBtn"); if (jb) jb.onclick = runJudge;
   const bi = $("#binIt"); if (bi) bi.onclick = binShot;
   const pi = $("#postIt"); if (pi) pi.onclick = postShot;
+  const si = $("#shareIt"); if (si) si.onclick = () => shareCard({img: s.img, prompt: q.prompt, total: s.result.total, result: s.result, caption: s.caption});
   if (s.stage === "result") animateScore();
 }
 $("#cam").onchange = async e => {
@@ -841,7 +1095,7 @@ async function runJudgeOnline(s) {
     const path = `${uid}/${(crypto.randomUUID ? crypto.randomUUID() : Date.now() + "x" + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9]/g, "")}.jpg`;
     const up = await sb.storage.from("shots").upload(path, s.blob, {contentType: "image/jpeg"});
     if (up.error) return fail("Couldn't upload your photo. Check your connection and try again.");
-    const {data, error} = await sb.functions.invoke("judge", {body: {quest_key: s.quest.key, caption: s.caption.trim(), image_path: path, fresh: s.fresh}});
+    const {data, error} = await fn({action: "judge", quest_key: s.quest.key, caption: s.caption.trim(), image_path: path, fresh: s.fresh});
     if (error) {
       let code = ""; try { code = (await error.context.json()).error; } catch (e2) {}
       sb.storage.from("shots").remove([path]);
@@ -867,27 +1121,91 @@ function binShot() {
 }
 async function postShot() {
   const s = shoot, r = s.result, btn = $("#postIt");
+  let synced = false;
   if (ONLINE) {
     btn.disabled = true; btn.textContent = "Posting…";
-    const {error} = await sb.rpc("publish_post", {p_id: s.postId});
+    const {data: pub, error} = await sb.rpc("publish_post", {p_id: s.postId});
+    synced = !!(pub && pub.synced);
     if (error) {
       btn.disabled = false; btn.textContent = "Post it · vanishes in 24h";
       const m = String(error.message || "");
       return toast(m.includes("expired") ? "That score expired. Shoot it again." : m.includes("already_posted") ? "You already posted this quest today." : "Couldn't post. Check your connection and try again.");
     }
   }
-  const p = {id: s.postId || "p" + Date.now(), img: s.img, caption: s.caption.trim(), prompt: s.quest.prompt, quest: s.quest.key, result: r, total: r.total, createdAt: Date.now(), base: {}};
+  if (!ONLINE && s.quest.type === "duo" && partnerPosted()) synced = true;
+  const bonus = synced ? 100 : 0;
+  const p = {id: s.postId || "p" + Date.now(), img: s.img, caption: s.caption.trim(), prompt: s.quest.prompt, quest: s.quest.key, result: r, total: r.total, createdAt: Date.now(), base: {}, duoHandle: s.quest.type === "duo" && me.duo ? me.duo.handle : null};
   await store.put(p); posts.push(p);
   done[s.quest.key] = true;
   if (!ONLINE) {
-    me.aura += r.total; me.best = Math.max(me.best || 0, r.total); me.shots = (me.shots || 0) + 1;
+    me.aura += r.total + bonus; me.best = Math.max(me.best || 0, r.total); me.shots = (me.shots || 0) + 1;
     saveMe(); LS.set("done", done);
-    ledger.push({day: dayKey(), total: r.total}); ledger = ledger.slice(-400); LS.set("ledger", ledger);
+    ledger.push({day: dayKey(), total: r.total + bonus}); ledger = ledger.slice(-400); LS.set("ledger", ledger);
   } else {
-    me.aura += r.total; me.today = (me.today || 0) + r.total; me.best = Math.max(me.best || 0, r.total);
+    me.aura += r.total + bonus; me.today = (me.today || 0) + r.total + bonus; me.best = Math.max(me.best || 0, r.total);
     if (!(me.days || []).includes(dayKey())) me.days = [dayKey(), ...(me.days || [])];
+    if (s.quest.type === "duo" && !synced) fn({action: "duo_ping"}).catch(() => {});
   }
-  closeShoot(); go("feed"); toast(`+${fmtNum(r.total)} aura. Your shot vanishes in 24h.`);
+  closeShoot(); go("feed");
+  toast(synced ? `Duo synced 👯 +${fmtNum(r.total + 100)} aura, and +100 for @${me.duo.handle}` : s.quest.type === "duo" ? `+${fmtNum(r.total)} aura. ${ONLINE ? `@${me.duo.handle} just got pinged` : `Now @${me.duo.handle} posts theirs`} for the +100 sync.` : `+${fmtNum(r.total)} aura. Your shot vanishes in 24h.`);
+}
+
+/* ---------- share card: a 9:16 image for stories ---------- */
+function sharePost(id) {
+  const local = posts.find(p => p.id === id), feedP = (view.feed || []).find(p => p.id === id);
+  const p = local || feedP; if (!p) return;
+  shareCard({img: local ? local.img : feedP.img, prompt: p.prompt, total: p.total, result: p.result, caption: p.caption, remote: !local});
+}
+function wrapText(x, text, maxW, maxLines) {
+  const words = String(text).split(/\s+/), lines = [];
+  let line = "";
+  for (const w of words) { const t = line ? line + " " + w : w; if (x.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "…"; }
+  return lines;
+}
+async function shareCard(p) {
+  try {
+    await Promise.all(["800 64px Unbounded", "800 40px Manrope", "700 36px Manrope"].map(f => document.fonts && document.fonts.load(f).catch(() => {})));
+    const img = new Image(); if (p.remote) img.crossOrigin = "anonymous"; img.src = p.img; await img.decode();
+    const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    x.fillStyle = "#0e0e11"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#ff2d4b"; x.beginPath(); x.arc(W - 40, 40, 260, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#0e0e11"; x.beginPath(); x.arc(W - 40, 40, 170, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#f6f5f2"; x.font = "800 84px Unbounded, sans-serif"; x.textBaseline = "alphabetic"; x.fillText("lagta", 90, 200);
+    const lw = x.measureText("lagta").width; x.fillStyle = "#ff2d4b"; x.beginPath(); x.arc(90 + lw + 22, 186, 13, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#ff6fb5"; x.font = "800 40px Manrope, sans-serif";
+    wrapText(x, p.prompt, W - 180, 2).forEach((l, i) => x.fillText(l, 90, 290 + i * 52));
+    const px = 90, py = 410, pw = W - 180, ph = Math.round(pw * 5 / 4), r = 48;
+    x.save(); x.beginPath(); x.roundRect ? x.roundRect(px, py, pw, ph, r) : x.rect(px, py, pw, ph); x.clip();
+    const s = Math.max(pw / img.naturalWidth, ph / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+    x.drawImage(img, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih); x.restore();
+    const score = "+" + fmtNum(p.total);
+    x.font = "800 76px Unbounded, sans-serif"; const sw = x.measureText(score).width + 64;
+    x.fillStyle = "#c8ff2e"; x.beginPath(); x.roundRect ? x.roundRect(px + 32, py + ph - 182, sw, 150, 32) : x.rect(px + 32, py + ph - 182, sw, 150); x.fill();
+    x.fillStyle = "#111"; x.fillText(score, px + 64, py + ph - 92); x.font = "800 26px Manrope, sans-serif"; x.fillText("AURA", px + 66, py + ph - 52);
+    const res = p.result || {};
+    x.font = "800 34px Manrope, sans-serif"; x.fillStyle = "#f6f5f2";
+    x.fillText(`😂 ${Number(res.funny) || 0}    🎨 ${Number(res.creative) || 0}    ✨ ${Number(res.aesthetic) || 0}`, 90, py + ph + 80);
+    if (res.comment) { x.fillStyle = "#a09fac"; x.font = "700 34px Manrope, sans-serif"; wrapText(x, "Judge: " + res.comment, W - 180, 2).forEach((l, i) => x.fillText(l, 90, py + ph + 140 + i * 46)); }
+    x.fillStyle = "#c8ff2e"; x.font = "800 34px Manrope, sans-serif"; x.fillText("Shoot the Drop. Beat my score.", 90, H - 110);
+    x.fillStyle = "#a09fac"; x.font = "700 30px Manrope, sans-serif"; x.fillText((INVITE_URL || "lagta").replace(/^https?:\/\//, "").replace(/\/$/, ""), 90, H - 64);
+    const blob = await new Promise((res2, rej) => c.toBlob(b => b ? res2(b) : rej(new Error("no image")), "image/png"));
+    const file = new File([blob], "lagta-shot.png", {type: "image/png"});
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file]}); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const dl = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null;
+    if (dl) {
+      try { const r = await dl.save({filename: "lagta-shot.png", data: blob}); if (r.status === "saved") toast("Saved your card. Post it to your story."); }
+      catch (e) { if (!e || e.code !== "declined") toast(e && e.code === "rate_limited" ? "One second, then try again." : "Couldn't save the card here."); }
+      return;
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "lagta-shot.png"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    toast("Saved your card. Post it to your story.");
+  } catch (e) { console.error(e); toast("Couldn't make the share card."); }
 }
 
 /* ---------- vanish after 24h (your own copies on this phone) ---------- */
@@ -932,7 +1250,14 @@ function art(kind, uid) {
 }
 
 /* ---------- boot ---------- */
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (me && tab === "me" && !shoot && !$("#onbForm")) paint(); });
+addEventListener("appinstalled", () => { installEvt = null; toast("Lagta is on your Home Screen. Open it from there."); });
 (async () => {
+  try {
+    const u = new URL(location.href), dc = (u.searchParams.get("duo") || "").toUpperCase();
+    if (/^[A-Z0-9]{6}$/.test(dc)) { LS.set("pendingDuo", dc); u.searchParams.delete("duo"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+  } catch (e) {}
+  if (CFG.pwa && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("service worker", e));
   posts = await store.all();
   await sweep();
   const h = (location.hash || "").slice(1), first = ["feed", "ranks", "quests", "me"].includes(h) ? h : "feed";
@@ -942,16 +1267,18 @@ function art(kind, uid) {
       await loadScript(CFG.lib || "vendor/supabase.js");
       sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: false}});
       const {data: {session}} = await sb.auth.getSession();
-      if (session) { uid = session.user.id; await loadMe(); }
+      if (session) { uid = session.user.id; backedUp = !!session.user.email; await loadMe(); }
     } catch (e) {
       console.error(e);
       $("#app").innerHTML = `<div class="wrap onb"><span class="logo">lagta<i></i></span><div class="empty"><b>Couldn't reach Lagta</b><span class="small mute">Check your connection and try again.</span><button class="btn sm" id="reloadBtn">Try again</button></div></div>`;
       $("#reloadBtn").onclick = () => location.reload();
       return;
     }
-    if (me) go(first); else renderOnboarding(false);
+    if (me) { go(first); tryPendingDuo(); checkPush().then(() => { if (pushOn && !shoot && !$("#onbForm")) paint(); }); }
+    else renderOnboarding(false);
     return;
   }
+  if (me && LS.get("pendingDuo", null)) { LS.del("pendingDuo"); setTimeout(() => toast("Duo invites work on the live site. Here, try a sample duo on the Me tab."), 600); }
   if (me) go(first); else renderOnboarding(false);
   try {
     if (window.claude && window.claude.use) {
